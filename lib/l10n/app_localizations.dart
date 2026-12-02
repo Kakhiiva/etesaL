@@ -3140,25 +3140,25 @@ abstract class AppLocalizations {
   /// No description provided for @desktopTunServiceMessage.
   ///
   /// In en, this message translates to:
-  /// **'TUN mode runs through the etesaL service. It is installed once: Windows asks for permission, and after that TUN turns on without it and without a restart.'**
+  /// **'TUN mode runs through the EtesaL service. It is installed once: Windows asks for permission, and after that TUN turns on without it and without a restart.'**
   String get desktopTunServiceMessage;
 
   /// No description provided for @desktopTunServiceUpdateMessage.
   ///
   /// In en, this message translates to:
-  /// **'The app was updated, and the etesaL service for TUN needs updating too. Windows asks for permission.'**
+  /// **'The app was updated, and the EtesaL service for TUN needs updating too. Windows asks for permission.'**
   String get desktopTunServiceUpdateMessage;
 
   /// No description provided for @desktopTunServiceMessageMacos.
   ///
   /// In en, this message translates to:
-  /// **'TUN mode runs through the etesaL service. It is installed once: macOS asks for an administrator password, and after that TUN turns on without it and without a restart.'**
+  /// **'TUN mode runs through the EtesaL service. It is installed once: macOS asks for an administrator password, and after that TUN turns on without it and without a restart.'**
   String get desktopTunServiceMessageMacos;
 
   /// No description provided for @desktopTunServiceUpdateMessageMacos.
   ///
   /// In en, this message translates to:
-  /// **'The app was updated, and the etesaL service for TUN needs updating too. macOS asks for an administrator password.'**
+  /// **'The app was updated, and the EtesaL service for TUN needs updating too. macOS asks for an administrator password.'**
   String get desktopTunServiceUpdateMessageMacos;
 
   /// No description provided for @desktopTunServiceInstall.
@@ -3680,7 +3680,7 @@ abstract class AppLocalizations {
   /// No description provided for @tvReceiveHint.
   ///
   /// In en, this message translates to:
-  /// **'Scan the code in etesaL on your phone. The phone and the TV must be on the same Wi-Fi network.'**
+  /// **'Scan the code in EtesaL on your phone. The phone and the TV must be on the same Wi-Fi network.'**
   String get tvReceiveHint;
 
   /// No description provided for @tvReceiveWaiting.
@@ -6290,13 +6290,13 @@ abstract class AppLocalizations {
   /// No description provided for @backupTransferNotOurCode.
   ///
   /// In en, this message translates to:
-  /// **'This is not a etesaL backup code'**
+  /// **'This is not an EtesaL backup code'**
   String get backupTransferNotOurCode;
 
   /// No description provided for @backupTransferUnreachable.
   ///
   /// In en, this message translates to:
-  /// **'The device does not answer. Both must be on the same Wi-Fi network, and on a computer etesaL must be allowed in the firewall'**
+  /// **'The device does not answer. Both must be on the same Wi-Fi network, and on a computer EtesaL must be allowed in the firewall'**
   String get backupTransferUnreachable;
 
   /// No description provided for @backupTransferExpired.
@@ -6314,7 +6314,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupFromReleaseBuild.
   ///
   /// In en, this message translates to:
-  /// **'This backup was made by a etesaL release, and this build does not have its key'**
+  /// **'This backup was made by an EtesaL release, and this build does not have its key'**
   String get backupFromReleaseBuild;
 }
 
