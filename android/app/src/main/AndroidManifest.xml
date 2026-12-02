@@ -152,7 +152,7 @@
         <service
             android:name=".VpnQuickTileService"
             android:label="EtesaL"
-            android:icon="@drawable/ic_notification"
+            android:icon="@mipmap/ic_launcher"
             android:exported="true"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

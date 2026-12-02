@@ -89,13 +89,13 @@ flutter_launcher_icons:
 flutter_native_splash:
   color: "#F3FAFC"
   color_dark: "#0B1418"
-  image: assets/icon.png
-  image_dark: assets/icon.png
+  image: assets/etesal_splash_light.png
+  image_dark: assets/etesal_splash.png
   android_12:
     color: "#F3FAFC"
     color_dark: "#0B1418"
-    image: assets/icon.png
-    image_dark: assets/icon.png
+    image: assets/etesal_splash_light.png
+    image_dark: assets/etesal_splash.png
 
 flutter:
   generate: true
