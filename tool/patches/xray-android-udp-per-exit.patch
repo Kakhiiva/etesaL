@@ -18,7 +18,7 @@ own. The router runs once per source and destination, 4096 pairs kept.
 Off without the mark, and udp_fullcone.go then works as upstream: P2P traffic
 that learns its address from a STUN server on one exit and reaches the peer
 through another no longer gets through directly (checked on a netns lab with
-pion ICE, 2026-10-17). keqdroid adds the outbound, a blackhole nothing routes
+pion ICE, 2026-10-17). etesaL adds the outbound, a blackhole nothing routes
 to, from Settings, core settings.
 
 Android and desktop: since the move off keqrnel the desktop TUN is xray's own
@@ -33,7 +33,7 @@ index 59b643b..733aa7b 100644
  	uplinkCounter   stats.Counter
  	downlinkCounter stats.Counter
 +
-+	// keqdroid, udp_exit.go
++	// etesaL, udp_exit.go
 +	instance *core.Instance
 +	exits    udpExits
  }
@@ -95,10 +95,10 @@ index 0000000..4e55a85
 +	routing_session "github.com/xtls/xray-core/features/routing/session"
 +)
 +
-+// keqdroid: an outbound with this tag turns the per-exit flows of
++// etesaL: an outbound with this tag turns the per-exit flows of
 +// udp_fullcone.go on. Off by default: P2P traffic that learns its address from
 +// a STUN server on one exit and reaches the peer through another no longer
-+// gets through directly. keqdroid adds the outbound (a blackhole nothing
++// gets through directly. etesaL adds the outbound (a blackhole nothing
 +// routes to) when its setting is on.
 +const udpPerExitTag = "keq-udp-per-exit"
 +
@@ -203,7 +203,7 @@ index 0000000..3673918
 +	return len(h.udpConns)
 +}
 +
-+// keqdroid, xray-android-udp-per-exit.patch: one flow per exit, not per address
++// etesaL, xray-android-udp-per-exit.patch: one flow per exit, not per address
 +func TestUDPFlowPerExit(t *testing.T) {
 +	exits := map[string]string{"1.1.1.1": "proxy", "2.2.2.2": "keq-srv-0", "3.3.3.3": "proxy"}
 +	got := udpFlowsFor(func(_ net.Destination, dst net.Destination) string {
@@ -227,7 +227,7 @@ index 6a71f4b..039dd16 100644
  	"github.com/xtls/xray-core/common/net"
  )
  
-+// keqdroid: a flow keyed by the source alone went out through whatever its
++// etesaL: a flow keyed by the source alone went out through whatever its
 +// first datagram matched, and an address routed to another outbound later on
 +// rode along. Keyed by source and exit, a socket that stays on one exit keeps
 +// one flow (full cone as before), and an address the rules send elsewhere

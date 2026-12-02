@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/app/app.dart';
-import 'package:keqdroid/models/app_settings.dart';
-import 'package:keqdroid/platform/platform_bootstrap.dart';
-import 'package:keqdroid/providers/providers.dart';
-import 'package:keqdroid/screens/settings_tab.dart';
-import 'package:keqdroid/services/vpn_engine.dart';
+import 'package:etesaL/app/app.dart';
+import 'package:etesaL/models/app_settings.dart';
+import 'package:etesaL/platform/platform_bootstrap.dart';
+import 'package:etesaL/providers/providers.dart';
+import 'package:etesaL/screens/settings_tab.dart';
+import 'package:etesaL/services/vpn_engine.dart';
 
 import '../helpers/fake_tunnel_backend.dart';
 import '../helpers/test_storage.dart';
@@ -38,7 +38,7 @@ Future<void> _pump(
           VpnEngine.withBackend(FakeTunnelBackend()),
         ),
       ],
-      child: KeqdroidApp(home: home),
+      child: EtesaLApp(home: home),
     ),
   );
   await _frames(tester);

@@ -15,7 +15,7 @@ void main() {
       json['owner'],
       isA<String>().having((s) => s, 'non-empty', isNotEmpty),
     );
-    expect(json['repo'], 'keqdroid');
+    expect(json['repo'], 'etesaL');
     expect(json['version'], matches(RegExp(r'^[0-9]+\.[0-9]+(\.[0-9]+)?$')));
     final hash = json['hash'] as String;
     expect(hash, startsWith('sha256-'));
@@ -63,9 +63,9 @@ void main() {
       final linuxScript = File('tool/package_linux.sh').readAsStringSync();
 
       for (final scheme in [
-        'x-scheme-handler/keqdroid',
+        'x-scheme-handler/etesal',
         'x-scheme-handler/keqdis',
-        'com.keqdroid.keqdroid',
+        'com.etesaL.etesaL',
       ]) {
         expect(linuxScript, contains(scheme));
         expect(pkg, contains(scheme));
@@ -80,7 +80,7 @@ void main() {
     () {
       final mod = File('tool/nix/nix/module.nix').readAsStringSync();
 
-      expect(mod, contains('options.programs.keqdroid'));
+      expect(mod, contains('options.programs.etesaL'));
       expect(mod, contains('options ? security.polkit.enablePkexecWrapper'));
       expect(mod, contains('enablePkexecWrapper = lib.mkDefault true;'));
       expect(

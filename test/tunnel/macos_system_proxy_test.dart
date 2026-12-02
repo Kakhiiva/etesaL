@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/tunnel/macos_system_proxy.dart';
+import 'package:etesaL/tunnel/macos_system_proxy.dart';
 
 class _ServiceProxy {
   bool webEnabled = false;

@@ -1,18 +1,18 @@
 ﻿<#
 .SYNOPSIS
-  Build keqdroid for every platform, package the release assets and write one
+  Build etesaL for every platform, package the release assets and write one
   SHA256SUMS that covers all of them.
 
 .DESCRIPTION
   Produces, under release\<version>\:
-    keqdroid-<version>-android.apk              (Android, arm64-v8a)
-    keqdroid-<version>-armeabi-v7a-android.apk  (Android on a 32-bit firmware)
-    keqdroid-windows-x64-<version>.zip          (Windows portable)
-    keqdroid-windows-x64-<version>-setup.exe    (Windows installer)
-    keqdroid-<version>-x86_64.AppImage          (Linux)
-    keqdroid_<version>_amd64.deb                (Debian / Ubuntu)
-    keqdroid-<version>-1.x86_64.rpm             (Fedora / openSUSE)
-    keqdroid-<version>-linux-x64.tar.gz         (Linux portable, the AUR source)
+    etesaL-<version>-android.apk              (Android, arm64-v8a)
+    etesaL-<version>-armeabi-v7a-android.apk  (Android on a 32-bit firmware)
+    etesaL-windows-x64-<version>.zip          (Windows portable)
+    etesaL-windows-x64-<version>-setup.exe    (Windows installer)
+    etesaL-<version>-x86_64.AppImage          (Linux)
+    etesaL_<version>_amd64.deb                (Debian / Ubuntu)
+    etesaL-<version>-1.x86_64.rpm             (Fedora / openSUSE)
+    etesaL-<version>-linux-x64.tar.gz         (Linux portable, the AUR source)
     PKGBUILD                                    (Arch, for a manual makepkg)
     aur\PKGBUILD, aur\.SRCINFO                  (what tool/publish_aur.sh pushes)
     geoip.dat, geoip.dat.sha256                 (full geo database for Android)
@@ -100,7 +100,7 @@ Set-Location $repoRoot
 # Without it the release would write backups that any build can open.
 $backupKeyFile = Join-Path $repoRoot 'secrets\backup_key.json'
 if (-not (Test-Path -LiteralPath $backupKeyFile)) {
-  throw "secrets\backup_key.json is missing. Restore it (in CI: the KEQDROID_BACKUP_KEY secret). Do not make a new one: backups of earlier releases need the old key."
+  throw "secrets\backup_key.json is missing. Restore it (in CI: the ETESAL_BACKUP_KEY secret). Do not make a new one: backups of earlier releases need the old key."
 }
 $backupKeyDefine = "--dart-define-from-file=$backupKeyFile"
 
@@ -171,7 +171,7 @@ function Assert-ApkAbi([string]$apk, [string]$abi) {
   if ($abis.Count -ne 1 -or $abis[0] -ne $abi) {
     throw "APK for $abi must carry only lib/$abi, found: $($abis -join ', ')"
   }
-  foreach ($so in @('libflutter.so', 'libapp.so', 'libxray.so', 'libmihomo.so', 'libkeqdroid_native.so')) {
+  foreach ($so in @('libflutter.so', 'libapp.so', 'libxray.so', 'libmihomo.so', 'libetesaL_native.so')) {
     if ($libs -notcontains "lib/$abi/$so") { throw "APK for $abi lacks lib/$abi/$so" }
   }
   Write-Host "    lib/$abi only, all native code present"
@@ -300,8 +300,8 @@ if ($LASTEXITCODE -ne 0) { throw "flutter pub get failed" }
 # a published APK), and app/build.gradle.kts picks the APK's ABI from it.
 if (-not $SkipAndroid) {
   $apks = @(
-    @{ Platform = 'android-arm64'; Abi = 'arm64-v8a';   Name = "keqdroid-$version-android.apk" },
-    @{ Platform = 'android-arm';   Abi = 'armeabi-v7a'; Name = "keqdroid-$version-armeabi-v7a-android.apk" }
+    @{ Platform = 'android-arm64'; Abi = 'arm64-v8a';   Name = "etesaL-$version-android.apk" },
+    @{ Platform = 'android-arm';   Abi = 'armeabi-v7a'; Name = "etesaL-$version-armeabi-v7a-android.apk" }
   )
   if ([string]::Compare($apks[0].Name, $apks[1].Name, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
     throw "$($apks[1].Name) must sort after $($apks[0].Name): older updaters take the first APK"
@@ -333,8 +333,8 @@ if (-not $SkipWindows) {
   if ($LASTEXITCODE -ne 0) { throw "flutter build windows failed" }
 
   $relDir = Join-Path $repoRoot 'build\windows\x64\runner\Release'
-  if (-not (Test-Path -LiteralPath (Join-Path $relDir 'keqdroid.exe'))) {
-    throw "keqdroid.exe not found in $relDir"
+  if (-not (Test-Path -LiteralPath (Join-Path $relDir 'etesaL.exe'))) {
+    throw "etesaL.exe not found in $relDir"
   }
   foreach ($geo in @('geoip.dat', 'geosite.dat')) {
     $geoPath = Join-Path $relDir $geo
@@ -349,7 +349,7 @@ if (-not $SkipWindows) {
   }
   # Fail closed if the cores are missing: a zip without them generates a valid
   # sha256 but ships a broken app (no cores, no TUN adapter).
-  # CMake copies assets/bin/windows/*.{exe,dll} next to keqdroid.exe.
+  # CMake copies assets/bin/windows/*.{exe,dll} next to etesaL.exe.
   foreach ($core in @('xray.exe', 'mihomo.exe', 'wintun.dll')) {
     $corePath = Join-Path $relDir $core
     if (-not (Test-Path -LiteralPath $corePath)) {
@@ -364,7 +364,7 @@ if (-not $SkipWindows) {
   # A clean Windows has no VC++ runtime; without these the exe does not start.
   foreach ($dll in @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
     if (-not (Test-Path -LiteralPath (Join-Path $relDir $dll))) {
-      throw "Missing $dll in Windows build output ($relDir). windows/CMakeLists.txt installs the VC++ runtime next to keqdroid.exe."
+      throw "Missing $dll in Windows build output ($relDir). windows/CMakeLists.txt installs the VC++ runtime next to etesaL.exe."
     }
   }
   Write-Host "    VC++ runtime OK"
@@ -396,10 +396,10 @@ if (-not $SkipWindows) {
   powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'shake_icon_font.ps1') -BundleDir $relDir
   if ($LASTEXITCODE -ne 0) { throw "shake_icon_font.ps1 failed" }
 
-  $zipOut = Join-Path $outDir "keqdroid-windows-x64-$version.zip"
+  $zipOut = Join-Path $outDir "etesaL-windows-x64-$version.zip"
   if (Test-Path -LiteralPath $zipOut) { Remove-Item -LiteralPath $zipOut -Force }
-  # Zip the contents so keqdroid.exe sits at the archive root (the updater's
-  # findPayloadRoot expects keqdroid.exe at root or in a single subfolder).
+  # Zip the contents so etesaL.exe sits at the archive root (the updater's
+  # findPayloadRoot expects etesaL.exe at root or in a single subfolder).
   Compress-Archive -Path (Join-Path $relDir '*') -DestinationPath $zipOut
   Invoke-Repack $zipOut
   Write-Host "    $(Split-Path $zipOut -Leaf) ($([math]::Round((Get-Item -LiteralPath $zipOut).Length / 1MB, 1)) MB)"
@@ -418,10 +418,10 @@ if (-not $SkipLinux) {
   wsl -d $WslDistro -e bash "$wslRepo/tool/build_linux_native.sh"
   if ($LASTEXITCODE -ne 0) { throw "Linux build in WSL failed" }
   foreach ($f in @(
-      "keqdroid-$version-x86_64.AppImage",
-      "keqdroid_$($version)_amd64.deb",
-      "keqdroid-$version-1.x86_64.rpm",
-      "keqdroid-$version-linux-x64.tar.gz",
+      "etesaL-$version-x86_64.AppImage",
+      "etesaL_$($version)_amd64.deb",
+      "etesaL-$version-1.x86_64.rpm",
+      "etesaL-$version-linux-x64.tar.gz",
       'PKGBUILD',
       'aur\PKGBUILD',
       'aur\.SRCINFO')) {

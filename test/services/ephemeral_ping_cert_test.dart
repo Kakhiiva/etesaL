@@ -2,23 +2,23 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/core/app_logger.dart';
-import 'package:keqdroid/services/ephemeral_xray_ping.dart';
+import 'package:etesaL/core/app_logger.dart';
+import 'package:etesaL/services/ephemeral_xray_ping.dart';
 
 // Проба пинга открывает TLS на сыром сокете, мимо WindowsSystemTrust. На
 // свежей Windows Dart не доверял сайту проверки, пока Windows сама не
 // докачает корень, и прокси-пинг давал N/A всему списку. Отказ Dart проба
 // переспрашивает у Windows, но чужой сертификат по-прежнему не принимает.
 
-// Самоподписанный localhost на 100 лет, PKCS12 с паролем keqdroid.
+// Самоподписанный localhost на 100 лет, PKCS12 с паролем etesaL.
 const _selfSigned =
-    'MIIEPAIBAzCCA/IGCSqGSIb3DQEHAaCCA+MEggPfMIID2zCCAooGCSqGSIb3DQEHBqCCAnswggJ3AgEAMIICcAYJKoZIhvcNAQcBMF8GCSqGSIb3DQEFDTBSMDEGCSqGSIb3DQEFDDAkBBB+CE+bUGDShFuxjdIkLzDxAgIIADAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQeOFL1lb3qJ4uCRx0jdWRdoCCAgCIamFNBja8j1PjIdIWscGOiNUNwHfcUCqWevgqzqHqBZLoqS4P/n+pBHjA/Y7zvLPO4IJ+wvOtzheioWYRj7j+HHxH9O2lJUQNn85WcJjiaYbJMG4t4wtsoc4YIOok94Flk/OBbJw8QMvhQAONXefnah/dU/WBl4aKLwkTtCPlDn9CnMTeyNpsyV410kHu9G98XEFDue6gP2tOJ8p4Tc7tVw4QrdDSMh7+iXXKw4prRTSZ2Antst2UxWTE0oVgyAHQu2wn3EBuLclayTOmv74Pd65HJc6JgyGbQ7vv8Y5sj5fBwZmJVWvBUQNJd6V287i4K8aotc3Mx3xfZYQLBregAeE2dx6HQu86pGBXfynyFmPwlmJmN0yAFtRQpL0OzexJ3OiVjzuUdb74xfCSZuapUlwVNPJNaN63NHoCLxk8o7/SbqNKyVUW4stnZm7DEY85Cf4BTm2vkl8Sq8cYEmvu9ct8GO3WjT+kz5SZSautik9e1TI5g1MDMlSgrHwBdUYFFmmfETcZ6H/Jp7IFShT7wpZ/CJJvoAbdaShO3ohveAJv2VIrFVFWa5SCm40/QOAV/q3edQ424159bfeCqMKfxI6Z9URtbI/RH3tXT6HhlJZOEaguVUjXhwcDAOKdK2SJYxdkypl+5/SrCUs9giTjI2HxUROpNMWWUQbQFhHaNzCCAUkGCSqGSIb3DQEHAaCCAToEggE2MIIBMjCCAS4GCyqGSIb3DQEMCgECoIH3MIH0MF8GCSqGSIb3DQEFDTBSMDEGCSqGSIb3DQEFDDAkBBC3GhQvfKdcxnPVy7GnSDVHAgIIADAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQfy0mgqZZRTgZfenuYISmjwSBkI92yce+XGjfj3kwEdl2LESNqcL3+lgKyfD1ravWnzb2CzoVoervcG6MyG/QUN38Ueq/BIjOdgLmkTyx50jN9uiVbiUNGLYip1JpXInVGEehGD2qx+XQY+aK+PcI+tHxGUz3cPN+b54yNeyI41hDhqvHK9pU4DmaFXEhVAXLf7yrovo1iWvadcalJ7s0aleSQDElMCMGCSqGSIb3DQEJFTEWBBThwKTfJrAVJByVHNUwmLpLA7kiljBBMDEwDQYJYIZIAWUDBAIBBQAEIOBDF442JRElaP8kwY9daHQ9vm8eAxMr5JHEbXlUiUM+BAhKY1hx+/uULwICCAA=';
+    'MIIDogIBAzCCA2AGCSqGSIb3DQEHAaCCA1EEggNNMIIDSTCCAj8GCSqGSIb3DQEHBqCCAjAwggIsAgEAMIICJQYJKoZIhvcNAQcBMBwGCiqGSIb3DQEMAQMwDgQIiORVXbrZ5IACAggAgIIB+FGorI04q4lSrHQMk+3tV+IXot0EcDfyHGtK2zfKUUq9hjCSB+rK1JXjPyAoAeU0wbq/HkGQLBivbmh7VMKi0ASvyS5KttFNXD9tjfb6AJ0Yx/+w/Vf46ivhq9PYPbPRVdr39hcfRkxfn6zpCbtsUhVcTqdiDzoT5xtPTJBd89LAW7zvCu8BPR7FTCafXm3H2gbnyduSxbJpUbyE4eOxICI+GjLsHG/jiGzFcGpc9UlQ2/tJGyK6K7Wjo2/tVTWCVKycQO0rN2u+A+mKRnLeuiRBhY+upVZLuE569zC3SG2hG5paG2JsQ8odiLYiJ1AJITO/8g2+bjo1KAX5dp0g3SZeW69pwz1BHZ0ZTvmcEgcFVFs8EQTNlEm5jkEGzUI+t5qcyTqMqBFsYWOu758jg+CGO+yBA7hQEHyvgOADajdWHdwHDr4PlFIujgvFtyjvhlA2WCbB6nv4XcFNAyIWbCyQaTy/Gg25DGv+PDM99UYLsksaHNzl3yatBkinKG09YLfjl9dAtFJcEf0YqtKJE6p7ZRcOZJ1Ow5Jr0W8WYO2o72+0aiYL56aStyqVKc5/jze/ehJKNws+TlfNQtifcCt+QjAxpHyuH00Csq2HQCjcjIPd4MsyZbdawfF4//vlBvRaqLd8UGuP/JTZnrMYAx/F0iPnZgY1UDCCAQIGCSqGSIb3DQEHAaCB9ASB8TCB7jCB6wYLKoZIhvcNAQwKAQKggbQwgbEwHAYKKoZIhvcNAQwBAzAOBAiPUBtN6oCeNwICCAAEgZAzIycKKlXOq1N/NCVgNRQ5eY16M17gW9MQreGDZUgYHrQhrekIVNh6HxgPL7+7bBoLtZi9gGPijXXS4mUCOGAU0qCsJsblrpzYLqvXc88eQSE7WJITK+gYqa9Kg7fDRUHgfsh6dCFeQUC/u18klYClrbC4goJiRjtgwOaUrsycv+8tmk47tpQOQaUmmUbQymoxJTAjBgkqhkiG9w0BCRUxFgQU4cCk3yawFSQclRzVMJi6SwO5IpYwOTAhMAkGBSsOAwIaBQAEFILr3DwykPWTFg8Nt78sTrsoRdAgBBDjN5T/8piBV8MgcN3Gt3cgAgIIAA==';
 
 void main() {
   late Directory logDir;
 
   setUp(() {
-    logDir = Directory.systemTemp.createTempSync('keqdroid_probe_cert');
+    logDir = Directory.systemTemp.createTempSync('etesaL_probe_cert');
     AppLogger.instance.enableFileLogIn(logDir);
   });
 
@@ -33,8 +33,8 @@ void main() {
     () async {
       final p12 = base64.decode(_selfSigned);
       final context = SecurityContext()
-        ..useCertificateChainBytes(p12, password: 'keqdroid')
-        ..usePrivateKeyBytes(p12, password: 'keqdroid');
+        ..useCertificateChainBytes(p12, password: 'etesaL')
+        ..usePrivateKeyBytes(p12, password: 'etesaL');
       final site = await SecureServerSocket.bind(
         InternetAddress.loopbackIPv4,
         0,

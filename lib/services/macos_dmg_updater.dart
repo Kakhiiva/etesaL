@@ -19,8 +19,8 @@ typedef MacosDetachedLauncher =
 class MacosDmgUpdater {
   MacosDmgUpdater._();
 
-  static const appBundleName = 'keqdroid.app';
-  static const executableName = 'keqdroid';
+  static const appBundleName = 'etesaL.app';
+  static const executableName = 'etesaL';
 
   @visibleForTesting
   static String Function() executablePath = () => Platform.resolvedExecutable;
@@ -78,7 +78,7 @@ class MacosDmgUpdater {
   }
 
   static bool isWritableDir(String dir) {
-    final probe = File(p.join(dir, '.keqdroid_write_probe_${currentPid()}'));
+    final probe = File(p.join(dir, '.etesaL_write_probe_${currentPid()}'));
     try {
       probe.writeAsStringSync('');
       probe.deleteSync();
@@ -153,8 +153,8 @@ class MacosDmgUpdater {
 
     final parentDir = p.dirname(targetApp);
     final stamp = DateTime.now().millisecondsSinceEpoch;
-    final stagedApp = p.join(parentDir, '.keqdroid_update_$stamp.app');
-    final mountDir = await tempDir().createTemp('keqdroid_update_mnt_');
+    final stagedApp = p.join(parentDir, '.etesaL_update_$stamp.app');
+    final mountDir = await tempDir().createTemp('etesaL_update_mnt_');
     var mounted = false;
 
     try {
@@ -236,7 +236,7 @@ class MacosDmgUpdater {
     }
 
     final scriptFile = File(
-      p.join(tempDir().path, 'keqdroid_update_$stamp.sh'),
+      p.join(tempDir().path, 'etesaL_update_$stamp.sh'),
     );
     try {
       await beforeRestart?.call();
@@ -285,7 +285,7 @@ STAGED="\$2"
 TARGET="\$3"
 DMG="\${4:-}"
 SCRIPT="\$0"
-LOG="\${TMPDIR:-/tmp}/keqdroid_update.log"
+LOG="\${TMPDIR:-/tmp}/etesaL_update.log"
 BACKUP="\${TARGET}.old.\$\$"
 trap 'rm -f "\$SCRIPT" 2>/dev/null' EXIT
 

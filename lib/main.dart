@@ -129,7 +129,7 @@ Future<void> main(List<String> args) async {
       runApp(
         ProviderScope(
           overrides: [storageProvider.overrideWithValue(storage)],
-          child: KeqdroidApp(home: home),
+          child: EtesaLApp(home: home),
         ),
       );
 

@@ -1,8 +1,8 @@
 Reset, instead of accepting, a TCP connection that an app outside the VPN
-pushes into the tun on Android, behind keqdroid's outside-vpn rule.
+pushes into the tun on Android, behind etesaL's outside-vpn rule.
 
 An app excluded from the VPN can still bind a socket to tun0 (SO_BINDTODEVICE
-needs no rights since Linux 5.7). keqdroid writes a first rule, tagged
+needs no rights since Linux 5.7). etesaL writes a first rule, tagged
 outside-vpn, that blocks connections the app names as outside the VPN (see
 xray-android-uid-owner.patch and ConnectionOwnerServer.kt). But the stack
 completes the TCP handshake before routing runs (proxy/tun/stack.go, gVisor
@@ -47,7 +47,7 @@ index 0000000..9fbd194
 +	"github.com/xtls/xray-core/testing/mocks"
 +)
 +
-+// keqdroid: the tun asks only the tagged rule before a handshake, so a rule
++// etesaL: the tun asks only the tagged rule before a handshake, so a rule
 +// above it must not decide, see tool/patches/xray-owner-guard.patch.
 +func TestMatchRuleTagAppliesOnlyThatRule(t *testing.T) {
 +	config := &Config{
@@ -102,7 +102,7 @@ index cd695d8..497a3da 100644
  	return r.ReloadRules(config, false)
  }
  
-+// MatchRuleTag applies only the rule tagged tag. keqdroid: the tun asks it
++// MatchRuleTag applies only the rule tagged tag. etesaL: the tun asks it
 +// before a TCP handshake, see tool/patches/xray-owner-guard.patch.
 +func (r *Router) MatchRuleTag(ctx routing.Context, tag string) bool {
 +	for _, rule := range *r.rules.Load() {
@@ -143,7 +143,7 @@ index 0000000..83b5379
 +	routing_session "github.com/xtls/xray-core/features/routing/session"
 +)
 +
-+// keqdroid, see tool/patches/xray-owner-guard.patch: the rule keqdroid writes
++// etesaL, see tool/patches/xray-owner-guard.patch: the rule etesaL writes
 +// first when it protects the server address from apps outside the VPN.
 +const outsideVPNRuleTag = "outside-vpn"
 +
@@ -218,7 +218,7 @@ index 0000000..cd163e6
 +
 +func (g testGuard) rejectBeforeHandshake(src, _ net.Destination) bool { return g.reject(src) }
 +
-+// keqdroid, xray-owner-guard.patch: a SYN of an app outside the VPN gets a
++// etesaL, xray-owner-guard.patch: a SYN of an app outside the VPN gets a
 +// reset, and the loop that reads the tun goes on while the app is asked
 +func TestOwnerGuardBeforeHandshake(t *testing.T) {
 +	conns := make(chan accepted, 2)
@@ -291,12 +291,12 @@ index 8f98890..3291516 100644
  
  	icmp *icmpDirect
 +
-+	// keqdroid, owner_guard_android.go: guarding are the SYNs whose owner is being asked about
++	// etesaL, owner_guard_android.go: guarding are the SYNs whose owner is being asked about
 +	guard    handshakeGuard
 +	guarding map[flow]struct{}
 +}
 +
-+// keqdroid patch, see tool/patches/xray-owner-guard.patch
++// etesaL patch, see tool/patches/xray-owner-guard.patch
 +type handshakeGuard interface {
 +	guarded() bool
 +	rejectBeforeHandshake(src, dst net.Destination) bool
@@ -316,7 +316,7 @@ index 8f98890..3291516 100644
  		return
  	}
 -	c = newTCPConn(s, f)
-+	// keqdroid patch, see tool/patches/xray-owner-guard.patch: the owner is asked
++	// etesaL patch, see tool/patches/xray-owner-guard.patch: the owner is asked
 +	// of the app, and the loop that reads the tun does not wait for the answer
 +	if s.guard != nil && s.guard.guarded() {
 +		s.mu.Lock()

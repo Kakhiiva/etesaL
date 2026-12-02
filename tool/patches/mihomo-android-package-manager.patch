@@ -43,7 +43,7 @@ diff --git a/listener/sing_tun/server_android.go b/listener/sing_tun/server_andr
  }
 
  func (l *Listener) buildAndroidRules(tunOptions *tun.Options) error {
-+	// keqdroid: the package manager exists to turn package names into UIDs.
++	// etesaL: the package manager exists to turn package names into UIDs.
 +	// With no package rules there is nothing to turn, and reading the list is
 +	// not permitted for an ordinary app at all: SELinux keeps
 +	// /data/system/packages.xml readable by system only, so Start() fails with

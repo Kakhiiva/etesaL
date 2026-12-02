@@ -1,4 +1,4 @@
-# Build the mihomo core for Keqdroid.
+# Build the mihomo core for EtesaL.
 #
 # Three targets, one source tree:
 #
@@ -115,7 +115,7 @@ Write-Host "Downloading github.com/metacubex/mihomo@$Version ..."
 Push-Location $BuildDir
 try {
     if (-not (Test-Path (Join-Path $BuildDir "go.mod"))) {
-        & $go.Source mod init keqdroid-mihomo-build | Out-Null
+        & $go.Source mod init etesaL-mihomo-build | Out-Null
     }
     # No -x, and no stderr redirection: -x writes its trace to stderr, and
     # redirecting a native command's stderr in PowerShell 5.1 wraps every line

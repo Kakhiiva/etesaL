@@ -22,7 +22,7 @@ source past every source rule and showed the real address. On its own the
 rule would also take replies of a server run by a user (Sunshine, a game
 server, a seeding torrent client) to a client from outside into the TUN, since
 a policy rule cannot tell a reply from a new connection. Conntrack can: the
-nftables table keqdroid_xray (inet, a route chain on output) marks every
+nftables table etesaL_xray (inet, a route chain on output) marks every
 packet that leaves in the reply direction with 0x2026, the kernel looks its
 route up again, and the first rule of the range sends that mark to main. This
 is how sing-tun's auto_redirect leaves replies alone (output_prematch, ct
@@ -107,7 +107,7 @@ index 970cb4c..6f44be1 100644
 +// reply). A packet that already has a mark is not touched.
 +const (
 +	replyMark      = 0x2026
-+	replyMarkTable = "keqdroid_xray"
++	replyMarkTable = "etesaL_xray"
 +)
 +
 +func replyMarkExprs() []expr.Any {

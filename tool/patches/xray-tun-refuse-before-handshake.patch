@@ -1,8 +1,8 @@
-Reset, instead of accepting, a TCP connection from the tun that keqdroid's
+Reset, instead of accepting, a TCP connection from the tun that etesaL's
 tun-ipv6 rule closes, so the app goes on to its IPv4 address.
 
 On the desktop, with a global IPv6 address on the machine and "Keep IPv6
-inside the tunnel" on, keqdroid routes ::/0 into the TUN and closes it with a
+inside the tunnel" on, etesaL routes ::/0 into the TUN and closes it with a
 rule tagged tun-ipv6 that leads to a blackhole. The stack answers a SYN before
 routing runs (proxy/tun/stack.go, and gVisor did so as well), so the app saw a
 connection open and then close. Happy Eyeballs had already settled on IPv6 and
@@ -45,7 +45,7 @@ index 0000000..d916a45
 +	"github.com/xtls/xray-core/testing/mocks"
 +)
 +
-+// keqdroid: the tun asks the rule tagged tun-ipv6 before a handshake, see
++// etesaL: the tun asks the rule tagged tun-ipv6 before a handshake, see
 +// tool/patches/xray-tun-refuse-before-handshake.patch. It takes IPv6 that
 +// comes through the tun, NAT64 addresses as well, and nothing else.
 +func TestMatchRuleTagTunIPv6(t *testing.T) {
@@ -107,8 +107,8 @@ index 0000000..d8f01e3
 +	routing_session "github.com/xtls/xray-core/features/routing/session"
 +)
 +
-+// keqdroid, see tool/patches/xray-tun-refuse-before-handshake.patch: the rule
-+// keqdroid writes on the desktop to close IPv6 inside the TUN
++// etesaL, see tool/patches/xray-tun-refuse-before-handshake.patch: the rule
++// etesaL writes on the desktop to close IPv6 inside the TUN
 +const refusedRuleTag = "tun-ipv6"
 +
 +type tagRouter interface {
@@ -152,7 +152,7 @@ index 0000000..1169ec2
 +
 +func (r testRefuser) refusedBeforeHandshake(src, dst net.Destination) bool { return r(src, dst) }
 +
-+// keqdroid, xray-tun-refuse-before-handshake.patch: a SYN that the config
++// etesaL, xray-tun-refuse-before-handshake.patch: a SYN that the config
 +// closes gets a reset and no connection, others open as before
 +func TestRefusedBeforeHandshake(t *testing.T) {
 +	conns := make(chan accepted, 2)
@@ -188,20 +188,20 @@ index 3291516..01ac8f8 100644
 --- a/proxy/tun/stack.go
 +++ b/proxy/tun/stack.go
 @@ -95,6 +95,14 @@ type stack struct {
- 	// keqdroid, owner_guard_android.go: guarding are the SYNs whose owner is being asked about
+ 	// etesaL, owner_guard_android.go: guarding are the SYNs whose owner is being asked about
  	guard    handshakeGuard
  	guarding map[flow]struct{}
 +
-+	// keqdroid, refuse_rule.go: what the config closes gets a reset instead of a handshake
++	// etesaL, refuse_rule.go: what the config closes gets a reset instead of a handshake
 +	refuser handshakeRefuser
 +}
 +
-+// keqdroid patch, see tool/patches/xray-tun-refuse-before-handshake.patch
++// etesaL patch, see tool/patches/xray-tun-refuse-before-handshake.patch
 +type handshakeRefuser interface {
 +	refusedBeforeHandshake(src, dst net.Destination) bool
  }
  
- // keqdroid patch, see tool/patches/xray-owner-guard.patch
+ // etesaL patch, see tool/patches/xray-owner-guard.patch
 @@ -134,6 +142,7 @@ func NewStack(ctx context.Context, options StackOptions, handler ConnectionHandl
  			// the tun inbound only, the stack of a WireGuard peer answers itself
  			s.icmp = newICMPDirect(s)
@@ -214,7 +214,7 @@ index 3291516..01ac8f8 100644
  		return
  	}
  
-+	// keqdroid patch, see tool/patches/xray-tun-refuse-before-handshake.patch: routing runs after the
++	// etesaL patch, see tool/patches/xray-tun-refuse-before-handshake.patch: routing runs after the
 +	// handshake, so a blocked connection opened and died, and Happy Eyeballs never tried the next address
 +	if s.refuser != nil {
 +		src := net.TCPDestination(net.IPAddress(f.src.Addr().AsSlice()), net.Port(f.src.Port()))

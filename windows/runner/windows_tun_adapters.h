@@ -5,7 +5,7 @@
 #include <vector>
 
 // instance_ids вида SWD\Wintun\{GUID}, возвращает удалённые
-std::vector<std::wstring> KeqdroidRemoveStaleWintunAdapters(
+std::vector<std::wstring> EtesaLRemoveStaleWintunAdapters(
     const std::vector<std::wstring>& instance_ids);
 
 #endif  // RUNNER_WINDOWS_TUN_ADAPTERS_H_

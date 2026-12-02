@@ -8,4 +8,4 @@
 - [ ] `flutter test` passes
 - [ ] I have reviewed and tested these changes in the application myself
 
-Before the pull request can be merged, everyone who made commits in it signs the [Contributor License Agreement](https://github.com/Lemonochka/keqdroid/blob/master/CLA.md). A bot will post the instructions below.
+Before the pull request can be merged, everyone who made commits in it signs the [Contributor License Agreement](https://github.com/Kakhiiva/etesaL/blob/master/CLA.md). A bot will post the instructions below.

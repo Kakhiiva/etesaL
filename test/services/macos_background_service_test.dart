@@ -4,10 +4,10 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/platform/vpn_native_bridge.dart';
-import 'package:keqdroid/services/macos_autostart.dart';
-import 'package:keqdroid/services/macos_background_service.dart';
-import 'package:keqdroid/services/storage_service.dart';
+import 'package:etesaL/platform/vpn_native_bridge.dart';
+import 'package:etesaL/services/macos_autostart.dart';
+import 'package:etesaL/services/macos_background_service.dart';
+import 'package:etesaL/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

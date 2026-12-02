@@ -1,4 +1,4 @@
-// keqdroid-tun.exe: служба SYSTEM, через которую приложение без прав администратора поднимает ядро в режиме TUN.
+// etesaL-tun.exe: служба SYSTEM, через которую приложение без прав администратора поднимает ядро в режиме TUN.
 // модель как у FlClash services/helper и хелпера Linux: запускаются только ядра из сборки (sha256 вшиты при сборке),
 // из своей копии в каталоге, куда пишут только SYSTEM и администраторы
 #include <windows.h>
@@ -25,11 +25,11 @@
 
 namespace {
 
-constexpr wchar_t kServiceName[] = L"KeqdroidTun";
-constexpr wchar_t kDisplayName[] = L"keqdroid TUN";
-constexpr wchar_t kPipeName[] = L"\\\\.\\pipe\\keqdroid-tun";
+constexpr wchar_t kServiceName[] = L"EtesaLTun";
+constexpr wchar_t kDisplayName[] = L"etesaL TUN";
+constexpr wchar_t kPipeName[] = L"\\\\.\\pipe\\etesaL-tun";
 constexpr wchar_t kParamsKey[] =
-    L"SYSTEM\\CurrentControlSet\\Services\\KeqdroidTun\\Parameters";
+    L"SYSTEM\\CurrentControlSet\\Services\\EtesaLTun\\Parameters";
 constexpr DWORD kMaxFrame = 64u << 20;
 constexpr uint64_t kMaxCoreBytes = 256ull << 20;
 constexpr uint64_t kMaxGeoBytes = 256ull << 20;
@@ -82,12 +82,12 @@ std::wstring KnownFolder(REFKNOWNFOLDERID id, const wchar_t* fallback) {
 
 std::wstring InstallDir() {
   return KnownFolder(FOLDERID_ProgramFiles, L"C:\\Program Files") +
-         L"\\keqdroid TUN";
+         L"\\etesaL TUN";
 }
 
 std::wstring RunDir() { return InstallDir() + L"\\run"; }
 
-std::wstring ServiceExePath() { return InstallDir() + L"\\keqdroid-tun.exe"; }
+std::wstring ServiceExePath() { return InstallDir() + L"\\etesaL-tun.exe"; }
 
 std::wstring SelfPath() {
   std::wstring buf(MAX_PATH, L'\0');
@@ -637,7 +637,7 @@ void ServeClient(HANDLE handle) {
                  KEQ_XRAY_SHA256 + "\n" + KEQ_MIHOMO_SHA256 + "\n" +
                  KEQ_WINTUN_SHA256);
     } else if (frame.rfind("removeAdapters", 0) == 0) {
-      const auto removed = KeqdroidRemoveStaleWintunAdapters(AdapterIds(frame));
+      const auto removed = EtesaLRemoveStaleWintunAdapters(AdapterIds(frame));
       std::string reply = "removed";
       for (const auto& id : removed) reply += "\n" + WideToUtf8(id);
       pipe.Write(reply);
@@ -842,7 +842,7 @@ int Install(const std::wstring& sid) {
     return 5;
   }
   SERVICE_DESCRIPTIONW description = {
-      const_cast<wchar_t*>(L"Runs the keqdroid core in TUN mode for the user "
+      const_cast<wchar_t*>(L"Runs the etesaL core in TUN mode for the user "
                            L"who installed it.")};
   ::ChangeServiceConfig2W(service, SERVICE_CONFIG_DESCRIPTION, &description);
 

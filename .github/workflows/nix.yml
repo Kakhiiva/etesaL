@@ -61,7 +61,7 @@ jobs:
               return;
             }
             const version = tagMatch[1];
-            const tarballName = `keqdroid-${version}-linux-x64.tar.gz`;
+            const tarballName = `etesaL-${version}-linux-x64.tar.gz`;
             const byName = (name) =>
               (release.assets || []).find((a) => (a.name || '').toLowerCase() === name.toLowerCase());
 
@@ -183,7 +183,7 @@ jobs:
                 commit_sha: parentSha,
               });
               if (current.tree.sha === tree.sha) {
-                core.notice(`${BRANCH} branch is already at keqdroid ${version}`);
+                core.notice(`${BRANCH} branch is already at etesaL ${version}`);
                 return;
               }
             } catch (e) {
@@ -195,7 +195,7 @@ jobs:
               repo,
               tree: tree.sha,
               parents: parentSha ? [parentSha] : [],
-              message: `keqdroid ${version}`,
+              message: `etesaL ${version}`,
             });
 
             if (parentSha) {
@@ -213,4 +213,4 @@ jobs:
                 sha: commit.sha,
               });
             }
-            core.notice(`Updated ${BRANCH} branch to keqdroid ${version} (${sri})`);
+            core.notice(`Updated ${BRANCH} branch to etesaL ${version} (${sri})`);

@@ -44,7 +44,7 @@ class NativeLogTest {
         NativeLog.e("T", "boom", IllegalStateException("why"))
         val text = NativeLog.read()
         assertTrue(text, text.contains("[ERROR] T: boom\njava.lang.IllegalStateException: why"))
-        assertTrue(text, text.contains("\tat com.keqdroid.keqdroid.NativeLogTest"))
+        assertTrue(text, text.contains("\tat com.etesaL.etesaL.NativeLogTest"))
     }
 
     @Test

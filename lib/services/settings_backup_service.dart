@@ -14,12 +14,12 @@ import 'storage_service.dart';
 
 enum BackupSection { splitTunneling, subscriptions, servers, appSettings }
 
-class KeqdroidBackup {
+class EtesaLBackup {
   final int version;
   final DateTime exportedAt;
   final Map<String, dynamic> data;
 
-  const KeqdroidBackup({
+  const EtesaLBackup({
     required this.version,
     required this.exportedAt,
     required this.data,
@@ -41,7 +41,7 @@ class KeqdroidBackup {
 
   // после первого объекта бывает хвост старого файла, экспорт на Android раньше не обрезал файл;
   // режем до декодирования UTF-8, потому что граница хвоста бывает посреди буквы
-  static KeqdroidBackup parse(List<int> bytes) {
+  static EtesaLBackup parse(List<int> bytes) {
     Object? parsed;
     try {
       parsed = jsonDecode(utf8.decode(bytes));
@@ -99,10 +99,10 @@ class KeqdroidBackup {
     return null;
   }
 
-  static KeqdroidBackup fromJson(Map<String, dynamic> json) {
+  static EtesaLBackup fromJson(Map<String, dynamic> json) {
     final format = json['format'];
     if (format != 'keqdis_backup') {
-      throw FormatException('Not a keqdroid backup file');
+      throw FormatException('Not a etesaL backup file');
     }
     final version = (json['version'] as num?)?.toInt() ?? 0;
     if (version <= 0) {
@@ -113,16 +113,16 @@ class KeqdroidBackup {
     if (exportedAt == null || data is! Map<String, dynamic>) {
       throw FormatException('Invalid backup payload');
     }
-    return KeqdroidBackup(version: version, exportedAt: exportedAt, data: data);
+    return EtesaLBackup(version: version, exportedAt: exportedAt, data: data);
   }
 }
 
 class SettingsBackupService {
   static const int currentVersion = 1;
 
-  static const fileExtension = 'keqdroid';
+  static const fileExtension = 'etesaL';
 
-  static Future<Uint8List> encodeFile(KeqdroidBackup backup) =>
+  static Future<Uint8List> encodeFile(EtesaLBackup backup) =>
       BackupCrypto.seal(
         utf8.encode(backup.toJsonString(pretty: false)),
         keyId: BackupKeys.writeKeyId,
@@ -130,9 +130,9 @@ class SettingsBackupService {
       );
 
   // файлы до шифрования (.json, .keqdis) открываются как раньше
-  static Future<KeqdroidBackup> decodeFile(List<int> bytes) async {
-    if (!BackupCrypto.isSealed(bytes)) return KeqdroidBackup.parse(bytes);
-    return KeqdroidBackup.parse(
+  static Future<EtesaLBackup> decodeFile(List<int> bytes) async {
+    if (!BackupCrypto.isSealed(bytes)) return EtesaLBackup.parse(bytes);
+    return EtesaLBackup.parse(
       await BackupCrypto.open(bytes, keyFor: BackupKeys.forReading),
     );
   }
@@ -184,7 +184,7 @@ class SettingsBackupService {
     'appLanguageCode',
   };
 
-  static Future<KeqdroidBackup> buildBackup(
+  static Future<EtesaLBackup> buildBackup(
     StorageService storage, {
     required Set<BackupSection> sections,
   }) async {
@@ -226,14 +226,14 @@ class SettingsBackupService {
       ];
     }
 
-    return KeqdroidBackup(
+    return EtesaLBackup(
       version: currentVersion,
       exportedAt: DateTime.now(),
       data: data,
     );
   }
 
-  static Set<BackupSection> detectSections(KeqdroidBackup backup) {
+  static Set<BackupSection> detectSections(EtesaLBackup backup) {
     final s = <BackupSection>{};
     if (backup.data['splitTunneling'] is Map) {
       s.add(BackupSection.splitTunneling);
@@ -248,7 +248,7 @@ class SettingsBackupService {
 
   static Future<void> applyBackup(
     StorageService storage, {
-    required KeqdroidBackup backup,
+    required EtesaLBackup backup,
     required Set<BackupSection> sections,
   }) async {
     if (sections.contains(BackupSection.splitTunneling)) {

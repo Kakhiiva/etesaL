@@ -2,7 +2,7 @@
 
 #include <windows.h>
 
-bool KeqdroidCaptureScreenGray(std::vector<uint8_t>* gray, int* width,
+bool EtesaLCaptureScreenGray(std::vector<uint8_t>* gray, int* width,
                                int* height) {
   // процесс PerMonitorV2 (runner.exe.manifest), поэтому метрики в физических пикселях всех мониторов
   const int left = ::GetSystemMetrics(SM_XVIRTUALSCREEN);

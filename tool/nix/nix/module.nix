@@ -6,22 +6,22 @@
   ...
 }:
 let
-  cfg = config.programs.keqdroid;
+  cfg = config.programs.etesaL;
   hasPkexecWrapperOpt = options ? security.polkit.enablePkexecWrapper;
 in
 {
-  options.programs.keqdroid = {
-    enable = lib.mkEnableOption "keqdroid proxy and VPN client";
+  options.programs.etesaL = {
+    enable = lib.mkEnableOption "etesaL proxy and VPN client";
 
     package = lib.mkOption {
       type = lib.types.package;
       default = pkgs.callPackage ./package.nix { };
       defaultText = lib.literalExpression "pkgs.callPackage ./package.nix { }";
       description = ''
-        The keqdroid package to install. Defaults to evaluating the bundled
+        The etesaL package to install. Defaults to evaluating the bundled
         binary derivation against the host `pkgs` so no second `nixpkgs`
         instance is pulled in. Can be overridden with
-        `inputs.keqdroid.packages.''${pkgs.stdenv.hostPlatform.system}.default`.
+        `inputs.etesaL.packages.''${pkgs.stdenv.hostPlatform.system}.default`.
       '';
     };
 
@@ -56,8 +56,8 @@ in
     warnings =
       lib.optional (cfg.tun.enable && hasPkexecWrapperOpt && !config.security.polkit.enablePkexecWrapper)
         ''
-          programs.keqdroid.tun.enable is true, but security.polkit.enablePkexecWrapper is false.
-          TUN mode requires /run/wrappers/bin/pkexec; enable security.polkit.enablePkexecWrapper or set programs.keqdroid.tun.enable = false.
+          programs.etesaL.tun.enable is true, but security.polkit.enablePkexecWrapper is false.
+          TUN mode requires /run/wrappers/bin/pkexec; enable security.polkit.enablePkexecWrapper or set programs.etesaL.tun.enable = false.
         ''
       ++
         lib.optional
@@ -70,7 +70,7 @@ in
             )
           )
           ''
-            programs.keqdroid.tun.enable is enabled while networking.firewall.checkReversePath is strict.
+            programs.etesaL.tun.enable is enabled while networking.firewall.checkReversePath is strict.
             If TUN traffic is dropped by the firewall, set networking.firewall.checkReversePath = "loose".
           '';
   };

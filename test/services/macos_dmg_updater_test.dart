@@ -1,21 +1,21 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/services/macos_dmg_updater.dart';
+import 'package:etesaL/services/macos_dmg_updater.dart';
 import 'package:path/path.dart' as p;
 
 Directory _createFakeAppBundle(
   Directory parent, {
-  String name = 'keqdroid.app',
+  String name = 'etesaL.app',
   String version = '0.40.1',
 }) {
   final app = Directory(p.join(parent.path, name));
   final macosDir = Directory(p.join(app.path, 'Contents', 'MacOS'))
     ..createSync(recursive: true);
-  File(p.join(macosDir.path, 'keqdroid')).writeAsStringSync('bin-$version');
+  File(p.join(macosDir.path, 'etesaL')).writeAsStringSync('bin-$version');
   File(p.join(app.path, 'Contents', 'Info.plist')).writeAsStringSync(
     '<plist><dict><key>CFBundleIdentifier</key>'
-    '<string>com.keqdroid.keqdroid</string>'
+    '<string>com.etesaL.etesaL</string>'
     '<key>CFBundlePackageType</key><string>APPL</string>'
     '<key>CFBundleShortVersionString</key>'
     '<string>$version</string></dict></plist>',
@@ -54,7 +54,7 @@ void main() {
   group('currentAppBundlePath', () {
     test('resolves a normal installed .app bundle', () {
       final app = _createFakeAppBundle(tmp);
-      final exe = p.join(app.path, 'Contents', 'MacOS', 'keqdroid');
+      final exe = p.join(app.path, 'Contents', 'MacOS', 'etesaL');
       expect(
         MacosDmgUpdater.currentAppBundlePath(resolvedExecutable: exe),
         app.path,
@@ -65,20 +65,20 @@ void main() {
       expect(
         MacosDmgUpdater.currentAppBundlePath(
           resolvedExecutable:
-              '/Volumes/keqdroid 0.40.1/keqdroid.app/Contents/MacOS/keqdroid',
+              '/Volumes/etesaL 0.40.1/etesaL.app/Contents/MacOS/etesaL',
         ),
         isNull,
       );
       expect(
         MacosDmgUpdater.currentAppBundlePath(
           resolvedExecutable:
-              '/private/var/folders/xx/AppTranslocation/ABC/d/keqdroid.app/Contents/MacOS/keqdroid',
+              '/private/var/folders/xx/AppTranslocation/ABC/d/etesaL.app/Contents/MacOS/etesaL',
         ),
         isNull,
       );
       expect(
         MacosDmgUpdater.currentAppBundlePath(
-          resolvedExecutable: '/usr/local/bin/keqdroid',
+          resolvedExecutable: '/usr/local/bin/etesaL',
         ),
         isNull,
       );
@@ -87,9 +87,9 @@ void main() {
     test('rejects symlinked .app bundles', () {
       if (Platform.isWindows) return;
       final real = _createFakeAppBundle(tmp, name: 'real.app');
-      final link = Link(p.join(tmp.path, 'keqdroid.app'))
+      final link = Link(p.join(tmp.path, 'etesaL.app'))
         ..createSync(real.path);
-      final exe = p.join(link.path, 'Contents', 'MacOS', 'keqdroid');
+      final exe = p.join(link.path, 'Contents', 'MacOS', 'etesaL');
       expect(
         MacosDmgUpdater.currentAppBundlePath(resolvedExecutable: exe),
         isNull,
@@ -98,7 +98,7 @@ void main() {
   });
 
   group('findAppBundleInMount', () {
-    test('finds keqdroid.app or single valid .app bundle', () {
+    test('finds etesaL.app or single valid .app bundle', () {
       final mount = Directory(p.join(tmp.path, 'mnt'))..createSync();
       final app = _createFakeAppBundle(mount);
       expect(MacosDmgUpdater.findAppBundleInMount(mount), app.path);
@@ -117,11 +117,11 @@ void main() {
           installRoot,
           version: '0.40.1',
         );
-        final dmgFile = File(p.join(tmp.path, 'keqdroid-0.40.2.dmg'))
+        final dmgFile = File(p.join(tmp.path, 'etesaL-0.40.2.dmg'))
           ..writeAsStringSync('fake-dmg');
 
         MacosDmgUpdater.executablePath = () =>
-            p.join(installedApp.path, 'Contents', 'MacOS', 'keqdroid');
+            p.join(installedApp.path, 'Contents', 'MacOS', 'etesaL');
 
         final calls = <String>[];
         final detachedArgs = <List<String>>[];
@@ -200,11 +200,11 @@ void main() {
       () async {
         final installRoot = Directory(p.join(tmp.path, 'Apps'))..createSync();
         final installedApp = _createFakeAppBundle(installRoot);
-        final dmgFile = File(p.join(tmp.path, 'keqdroid.dmg'))
+        final dmgFile = File(p.join(tmp.path, 'etesaL.dmg'))
           ..writeAsStringSync('fake-dmg');
 
         MacosDmgUpdater.executablePath = () =>
-            p.join(installedApp.path, 'Contents', 'MacOS', 'keqdroid');
+            p.join(installedApp.path, 'Contents', 'MacOS', 'etesaL');
 
         var detached = false;
         var beforeRestartCalled = false;
@@ -241,7 +241,7 @@ void main() {
         expect(launchedScript, isFalse);
         expect(
           installRoot.listSync().where(
-            (e) => p.basename(e.path).startsWith('.keqdroid_update_'),
+            (e) => p.basename(e.path).startsWith('.etesaL_update_'),
           ),
           isEmpty,
         );
@@ -251,10 +251,10 @@ void main() {
     test('rejects a broken app signature before removing quarantine', () async {
       final installRoot = Directory(p.join(tmp.path, 'Apps'))..createSync();
       final installedApp = _createFakeAppBundle(installRoot);
-      final dmgFile = File(p.join(tmp.path, 'keqdroid.dmg'))
+      final dmgFile = File(p.join(tmp.path, 'etesaL.dmg'))
         ..writeAsStringSync('fake-dmg');
       MacosDmgUpdater.executablePath = () =>
-          p.join(installedApp.path, 'Contents', 'MacOS', 'keqdroid');
+          p.join(installedApp.path, 'Contents', 'MacOS', 'etesaL');
 
       var quarantineRemoved = false;
       var beforeRestartCalled = false;
@@ -303,7 +303,7 @@ void main() {
       expect(dmgFile.existsSync(), isTrue);
       expect(
         installRoot.listSync().where(
-          (e) => p.basename(e.path).startsWith('.keqdroid_update_'),
+          (e) => p.basename(e.path).startsWith('.etesaL_update_'),
         ),
         isEmpty,
       );
@@ -312,10 +312,10 @@ void main() {
     test('keeps the verified DMG when beforeRestart fails', () async {
       final installRoot = Directory(p.join(tmp.path, 'Apps'))..createSync();
       final installedApp = _createFakeAppBundle(installRoot);
-      final dmgFile = File(p.join(tmp.path, 'keqdroid.dmg'))
+      final dmgFile = File(p.join(tmp.path, 'etesaL.dmg'))
         ..writeAsStringSync('fake-dmg');
       MacosDmgUpdater.executablePath = () =>
-          p.join(installedApp.path, 'Contents', 'MacOS', 'keqdroid');
+          p.join(installedApp.path, 'Contents', 'MacOS', 'etesaL');
 
       var launchedScript = false;
       MacosDmgUpdater.runProcess = (exe, args) async {
@@ -349,7 +349,7 @@ void main() {
       expect(launchedScript, isFalse);
       expect(
         installRoot.listSync().where(
-          (e) => p.basename(e.path).startsWith('.keqdroid_update_'),
+          (e) => p.basename(e.path).startsWith('.etesaL_update_'),
         ),
         isEmpty,
       );
@@ -358,10 +358,10 @@ void main() {
     test(
       'returns false for fallback when running from a mounted /Volumes DMG',
       () async {
-        final dmgFile = File(p.join(tmp.path, 'keqdroid.dmg'))
+        final dmgFile = File(p.join(tmp.path, 'etesaL.dmg'))
           ..writeAsStringSync('fake-dmg');
         MacosDmgUpdater.executablePath = () =>
-            '/Volumes/keqdroid 0.40.1/keqdroid.app/Contents/MacOS/keqdroid';
+            '/Volumes/etesaL 0.40.1/etesaL.app/Contents/MacOS/etesaL';
 
         var ranProcess = false;
         MacosDmgUpdater.runProcess = (_, _) async {
@@ -387,7 +387,7 @@ void main() {
         final target = _createFakeAppBundle(apps, version: '0.40.1');
         final staged = _createFakeAppBundle(
           apps,
-          name: '.keqdroid_update_test.app',
+          name: '.etesaL_update_test.app',
           version: '0.40.2',
         );
         final script = File(p.join(tmp.path, 'swap.sh'))
@@ -405,7 +405,7 @@ void main() {
         expect(res.exitCode, 0, reason: '${res.stderr}');
         expect(
           File(
-            p.join(target.path, 'Contents', 'MacOS', 'keqdroid'),
+            p.join(target.path, 'Contents', 'MacOS', 'etesaL'),
           ).readAsStringSync(),
           'bin-0.40.2',
         );
@@ -424,7 +424,7 @@ void main() {
         final target = _createFakeAppBundle(apps, version: '0.40.1');
         final staged = _createFakeAppBundle(
           apps,
-          name: '.keqdroid_update_test.app',
+          name: '.etesaL_update_test.app',
           version: '0.40.2',
         );
         final script = File(p.join(tmp.path, 'swap.sh'))
@@ -456,7 +456,7 @@ exec /bin/mv "$@"
         expect(res.exitCode, 1, reason: '${res.stderr}');
         expect(
           File(
-            p.join(target.path, 'Contents', 'MacOS', 'keqdroid'),
+            p.join(target.path, 'Contents', 'MacOS', 'etesaL'),
           ).readAsStringSync(),
           'bin-0.40.1',
         );
@@ -474,7 +474,7 @@ exec /bin/mv "$@"
         final target = _createFakeAppBundle(apps, version: '0.40.1');
         final staged = _createFakeAppBundle(
           apps,
-          name: '.keqdroid_update_test.app',
+          name: '.etesaL_update_test.app',
           version: '0.40.2',
         );
         final launched = File(p.join(tmp.path, 'launched'));
@@ -483,7 +483,7 @@ exec /bin/mv "$@"
         final fakeOpen = File(p.join(tmp.path, 'open'))
           ..writeAsStringSync(r'''#!/bin/sh
 set -eu
-bin=$(cat "$2/Contents/MacOS/keqdroid")
+bin=$(cat "$2/Contents/MacOS/etesaL")
 printf '%s\n' "$bin" >> "$KEQ_OPEN_LOG"
 [ "$bin" = bin-0.40.1 ]
 ''');
@@ -507,7 +507,7 @@ printf '%s\n' "$bin" >> "$KEQ_OPEN_LOG"
         expect(launched.readAsLinesSync(), ['bin-0.40.2', 'bin-0.40.1']);
         expect(
           File(
-            p.join(target.path, 'Contents', 'MacOS', 'keqdroid'),
+            p.join(target.path, 'Contents', 'MacOS', 'etesaL'),
           ).readAsStringSync(),
           'bin-0.40.1',
         );
@@ -528,7 +528,7 @@ printf '%s\n' "$bin" >> "$KEQ_OPEN_LOG"
           sourceApp.path,
           'Contents',
           'MacOS',
-          'keqdroid',
+          'etesaL',
         );
         await Process.run('/bin/chmod', ['+x', sourceExe]);
         final sign = await Process.run('/usr/bin/codesign', [
@@ -544,7 +544,7 @@ printf '%s\n' "$bin" >> "$KEQ_OPEN_LOG"
         final create = await Process.run('/usr/bin/hdiutil', [
           'create',
           '-volname',
-          'keqdroid test',
+          'etesaL test',
           '-srcfolder',
           srcFolder.path,
           '-fs',
@@ -564,7 +564,7 @@ printf '%s\n' "$bin" >> "$KEQ_OPEN_LOG"
         );
 
         MacosDmgUpdater.executablePath = () =>
-            p.join(installedApp.path, 'Contents', 'MacOS', 'keqdroid');
+            p.join(installedApp.path, 'Contents', 'MacOS', 'etesaL');
         MacosDmgUpdater.runProcess = realRunProcess;
         MacosDmgUpdater.exitProcess = (_) {};
 
@@ -579,7 +579,7 @@ printf '%s\n' "$bin" >> "$KEQ_OPEN_LOG"
         final stagedApp = capturedArgs![2];
         expect(
           File(
-            p.join(stagedApp, 'Contents', 'MacOS', 'keqdroid'),
+            p.join(stagedApp, 'Contents', 'MacOS', 'etesaL'),
           ).readAsStringSync(),
           'bin-0.40.2',
         );

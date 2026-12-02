@@ -23,11 +23,11 @@ class BackupTransferScreen extends ConsumerStatefulWidget {
 
   final BackupTransferDirection direction;
 
-  static Future<KeqdroidBackup?> open(
+  static Future<EtesaLBackup?> open(
     BuildContext context,
     BackupTransferDirection direction,
   ) => Navigator.of(context).push(
-    MaterialPageRoute<KeqdroidBackup>(
+    MaterialPageRoute<EtesaLBackup>(
       builder: (_) => BackupTransferScreen(direction: direction),
     ),
   );
@@ -106,9 +106,9 @@ class _BackupTransferScreenState extends ConsumerState<BackupTransferScreen> {
   }
 
   Future<void> _onReceived(Uint8List plain) async {
-    final KeqdroidBackup backup;
+    final EtesaLBackup backup;
     try {
-      backup = KeqdroidBackup.parse(plain);
+      backup = EtesaLBackup.parse(plain);
     } catch (e, st) {
       AppLogger.instance.warn(
         'Received backup could not be read',

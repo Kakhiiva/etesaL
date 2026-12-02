@@ -18,7 +18,7 @@ void HideWindowToTray(HWND hwnd) {
   g_window_hidden_in_tray = true;
   ::ShowWindow(hwnd, SW_HIDE);
   // жизненный цикл Flutter отдаёт SW_HIDE как inactive, и в трее шла бы отрисовка 60 кадров
-  KeqdroidNotifyWindowVisibility(false);
+  EtesaLNotifyWindowVisibility(false);
 }
 
 }  // namespace
@@ -47,7 +47,7 @@ bool WindowsTrayActivateMainWindow() {
     // дольше не ждём: окно появится, а остаток подтянется в фоне
     PrefetchOwnMemory(150);
   }
-  KeqdroidNotifyWindowVisibility(true);
+  EtesaLNotifyWindowVisibility(true);
   g_window_hidden_in_tray = false;
   if (g_first_show_command != 0) {
     ::ShowWindow(g_tray_hwnd, g_first_show_command);
@@ -79,7 +79,7 @@ bool WindowsTrayToggleMainWindow() {
     return false;
   }
   if (::IsWindowVisible(g_tray_hwnd) && !::IsIconic(g_tray_hwnd)) {
-    KeqdroidSaveWindowPlacement(g_tray_hwnd);
+    EtesaLSaveWindowPlacement(g_tray_hwnd);
     HideWindowToTray(g_tray_hwnd);
     return true;
   }
@@ -87,7 +87,7 @@ bool WindowsTrayToggleMainWindow() {
 }
 
 void WindowsTrayExitApplication(HWND hwnd) {
-  KeqdroidSaveWindowPlacement(hwnd);
+  EtesaLSaveWindowPlacement(hwnd);
   if (hwnd != nullptr && ::IsWindow(hwnd)) {
     ::DestroyWindow(hwnd);
   }
@@ -139,7 +139,7 @@ bool WindowsTrayHandleMessage(HWND hwnd,
   }
 
   if (message == WM_CLOSE) {
-    KeqdroidSaveWindowPlacement(hwnd);
+    EtesaLSaveWindowPlacement(hwnd);
     if (g_minimize_to_tray) {
       HideWindowToTray(hwnd);
     } else {

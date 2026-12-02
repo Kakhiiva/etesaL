@@ -68,8 +68,8 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
-  RegisterKeqdroidTunnelChannel(flutter_controller_->engine());
-  RegisterKeqdroidTunServiceChannel(flutter_controller_->engine());
+  RegisterEtesaLTunnelChannel(flutter_controller_->engine());
+  RegisterEtesaLTunServiceChannel(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -88,13 +88,13 @@ bool FlutterWindow::OnCreate() {
   flutter_controller_->ForceRedraw();
 
   WindowsTrayInit(GetHandle());
-  KeqdroidAllowDeepLinkMessages(GetHandle());
+  EtesaLAllowDeepLinkMessages(GetHandle());
 
   return true;
 }
 
 void FlutterWindow::OnDestroy() {
-  KeqdroidUnregisterAllHotkeys(GetHandle());
+  EtesaLUnregisterAllHotkeys(GetHandle());
   WindowsTrayDispose(GetHandle());
 
   if (flutter_controller_) {
@@ -111,10 +111,10 @@ void FlutterWindow::ReportStartupFailure(HWND hwnd) {
   ::SetForegroundWindow(hwnd);
   ::MessageBoxW(
       hwnd,
-      L"keqdroid запустился, но не смог показать интерфейс.\n\n"
+      L"etesaL запустился, но не смог показать интерфейс.\n\n"
       L"Закройте это окно и пришлите файл app.log из папки\n"
-      L"%APPDATA%\\com.keqdroid\\keqdroid — по нему видно, что сломалось.",
-      L"keqdroid", MB_OK | MB_ICONERROR);
+      L"%APPDATA%\\com.etesaL\\etesaL — по нему видно, что сломалось.",
+      L"etesaL", MB_OK | MB_ICONERROR);
 }
 
 LRESULT
@@ -123,7 +123,7 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               LPARAM const lparam) noexcept {
   // до Flutter и плагинов: любой может ответить сам, и прокси повис бы; на WM_QUERYENDSESSION рано, выключение ещё отменят
   if (message == WM_ENDSESSION && wparam) {
-    KeqdroidClearSystemProxyOnSessionEnd();
+    EtesaLClearSystemProxyOnSessionEnd();
   }
   // тоже до плагинов: window_manager отвечает на WM_GETMINMAXINFO сам и дальше не пускает
   if (message == WM_GETMINMAXINFO) {
@@ -150,23 +150,23 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
 
   switch (message) {
     case kAutostartConnectMsg:
-      KeqdroidRequestAutostartConnect();
+      EtesaLRequestAutostartConnect();
       return 0;
     case WM_COPYDATA: {
       std::string url;
-      if (KeqdroidDeepLinkFromCopyData(lparam, &url)) {
+      if (EtesaLDeepLinkFromCopyData(lparam, &url)) {
         // из трея поднимаемся сами: только этот процесс знает, спрятано ли окно, а итог импорта должно быть видно
         WindowsTrayActivateMainWindow();
-        KeqdroidRequestDeepLink(url);
+        EtesaLRequestDeepLink(url);
         return TRUE;
       }
       break;
     }
     case WM_HOTKEY: {
       const std::string action =
-          KeqdroidHotkeyActionForId(static_cast<int>(wparam));
+          EtesaLHotkeyActionForId(static_cast<int>(wparam));
       if (!action.empty()) {
-        KeqdroidNotifyHotkeyPressed(action);
+        EtesaLNotifyHotkeyPressed(action);
         return 0;
       }
       break;

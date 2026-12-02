@@ -1,6 +1,6 @@
 Process rules and the access log for the desktop tun inbound.
 
-When keqdroid moved desktop TUN from sing-box to xray's own tun inbound, xray
+When etesaL moved desktop TUN from sing-box to xray's own tun inbound, xray
 had to take over what sing-box's process rules did. Three things were missing:
 
 - "Only the selected apps" sends every other program direct. mihomo writes it
@@ -44,7 +44,7 @@ index 0000000..592b864
 +// the access log name the programs of local SOCKS and HTTP clients too
 +const processLogTag = "keq-process-log"
 +
-+// keqdroid patch, see tool/patches/xray-desktop-process.patch: the access log
++// etesaL patch, see tool/patches/xray-desktop-process.patch: the access log
 +// names the program of a connection, from the same cached lookup the process
 +// rules use. TUN connections always, as sing-box's find_process did there;
 +// local SOCKS and HTTP clients only with the processLogTag outbound, as sing-box
@@ -105,7 +105,7 @@ index 99ab6eb..d1ae091 100644
  	AbsPaths      []string
  	Folders       []string
  	MatchXraySelf bool
-+	// keqdroid patch, see tool/patches/xray-desktop-process.patch: entries
++	// etesaL patch, see tool/patches/xray-desktop-process.patch: entries
 +	// written as "!name" make the rule match processes outside them, the way
 +	// mihomo's NOT does, so "only the selected apps" fits in one rule
 +	Negated *ProcessNameMatcher
@@ -276,7 +276,7 @@ index 0000000..c831f7b
 +	routing_session "github.com/xtls/xray-core/features/routing/session"
 +)
 +
-+// keqdroid patch, see tool/patches/xray-desktop-process.patch. The test opens a
++// etesaL patch, see tool/patches/xray-desktop-process.patch. The test opens a
 +// TCP connection to itself, so the system tables name this test binary.
 +func selfConnContext(t *testing.T) *routing_session.Context {
 +	t.Helper()
@@ -366,7 +366,7 @@ index 0000000..afa994d
 +	"testing"
 +)
 +
-+// keqdroid patch, see tool/patches/xray-desktop-process.patch
++// etesaL patch, see tool/patches/xray-desktop-process.patch
 +func TestTrimExe(t *testing.T) {
 +	cases := map[string]string{
 +		"curl.exe":  "curl",
@@ -394,7 +394,7 @@ index 204212d..bd92523 100644
  	Reason interface{}
  	Email  string
  	Detour string
-+	// keqdroid patch, see tool/patches/xray-desktop-process.patch: the program
++	// etesaL patch, see tool/patches/xray-desktop-process.patch: the program
 +	// behind a TUN connection, printed last since a path may hold spaces
 +	Process string
  }
@@ -427,7 +427,7 @@ index 0000000..9ad0d82
 +	"time"
 +)
 +
-+// keqdroid patch, see tool/patches/xray-desktop-process.patch. Every process
++// etesaL patch, see tool/patches/xray-desktop-process.patch. Every process
 +// rule of a connection used to search the system tables again, and so did the
 +// access log: one search per connection now, kept for a moment.
 +

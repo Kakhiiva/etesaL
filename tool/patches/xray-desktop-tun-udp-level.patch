@@ -2,7 +2,7 @@ UDP flows of the tun inbound get an idle timer of their own.
 
 An idle TUN flow is closed by the outbound's timer, freedom's userLevel or the
 proxy user's level, the same for TCP and UDP; the inbound's level only picks
-stats, and the stack's IdleTimeout is set but never read. keqdroid has a UDP
+stats, and the stack's IdleTimeout is set but never read. etesaL has a UDP
 timeout of its own in the TUN settings (sing-box's udp_timeout before the move
 to xray). A UDP flow now also ends after connIdle of level userLevel + 1 with
 no datagram either way. The outbound's timer still runs, so the flow ends at
@@ -63,7 +63,7 @@ index 733aa7b..1029b3c 100644
 +		if t.downlinkCounter != nil {
 +			writer = &tunUDPStatsWriter{writer: writer, counter: t.downlinkCounter}
 +		}
-+		// keqdroid patch, see tool/patches/xray-desktop-tun-udp-level.patch: a UDP
++		// etesaL patch, see tool/patches/xray-desktop-tun-udp-level.patch: a UDP
 +		// flow ends after connIdle of level userLevel+1 with no datagram either
 +		// way. The outbound keeps its own timer, so this only ends it sooner
 +		timer := signal.CancelAfterInactivity(ctx, cancel, t.policyManager.ForLevel(t.config.UserLevel+1).Timeouts.ConnectionIdle)

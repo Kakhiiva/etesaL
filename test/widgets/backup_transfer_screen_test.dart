@@ -6,17 +6,17 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/l10n/app_localizations.dart';
-import 'package:keqdroid/models/subscription.dart';
-import 'package:keqdroid/platform/platform_bootstrap.dart';
-import 'package:keqdroid/providers/providers.dart';
-import 'package:keqdroid/screens/backup_transfer_flow.dart';
-import 'package:keqdroid/screens/backup_transfer_screen.dart';
-import 'package:keqdroid/screens/settings_tab.dart';
-import 'package:keqdroid/services/backup_transfer.dart';
-import 'package:keqdroid/services/settings_backup_service.dart';
-import 'package:keqdroid/services/vpn_engine.dart';
-import 'package:keqdroid/shared/ui/expressive_group.dart';
+import 'package:etesaL/l10n/app_localizations.dart';
+import 'package:etesaL/models/subscription.dart';
+import 'package:etesaL/platform/platform_bootstrap.dart';
+import 'package:etesaL/providers/providers.dart';
+import 'package:etesaL/screens/backup_transfer_flow.dart';
+import 'package:etesaL/screens/backup_transfer_screen.dart';
+import 'package:etesaL/screens/settings_tab.dart';
+import 'package:etesaL/services/backup_transfer.dart';
+import 'package:etesaL/services/settings_backup_service.dart';
+import 'package:etesaL/services/vpn_engine.dart';
+import 'package:etesaL/shared/ui/expressive_group.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../helpers/fake_tunnel_backend.dart';
@@ -107,7 +107,7 @@ class _Opener extends StatefulWidget {
 }
 
 class _OpenerState extends State<_Opener> {
-  KeqdroidBackup? result;
+  EtesaLBackup? result;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -207,7 +207,7 @@ void main() {
     expect(find.text(_en.backupTransferWaitingReceive), findsOneWidget);
 
     final link = _shownLink(tester);
-    final payload = KeqdroidBackup(
+    final payload = EtesaLBackup(
       version: 1,
       exportedAt: DateTime.utc(2026, 11, 18),
       data: {
@@ -237,7 +237,7 @@ void main() {
     final plain = await _exchange(tester, () => fetchBackup(link));
     await _settle(tester);
 
-    final backup = KeqdroidBackup.parse(plain);
+    final backup = EtesaLBackup.parse(plain);
     final subs = backup.data['subscriptions'] as List;
     expect(subs.single['url'], _sub.url);
     expect(find.text(_en.backupTransferGiven), findsOneWidget);

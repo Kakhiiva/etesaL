@@ -34,7 +34,7 @@ import 'xray_desktop_config.dart';
 class WindowsTunnelBackend
     with DesktopTrafficStats, DesktopCoreSession
     implements TunnelBackend {
-  static const _method = MethodChannel('keqdroid_vpn_channel');
+  static const _method = MethodChannel('etesaL_vpn_channel');
 
   static WindowsTunnelBackend? activeInstance;
 
@@ -69,7 +69,7 @@ class WindowsTunnelBackend
   ConnectionMode? get activeMode => _activeMode;
   final StringBuffer _xrayLog = StringBuffer();
 
-  // TUN без прав администратора: ядро поднимает служба KeqdroidTun от имени SYSTEM
+  // TUN без прав администратора: ядро поднимает служба EtesaLTun от имени SYSTEM
   bool _viaService = false;
 
   // отмена во время паузы между попытками: без счётчика повтор поднял бы ядро после нажатого Отключить
@@ -185,7 +185,7 @@ class WindowsTunnelBackend
           throw const VpnStartException(
             'TUN mode needs administrator rights: the wintun adapter and the '
             'system route table cannot be set up without them. Turn TUN on '
-            'again in the app to install the keqdroid service, or use Proxy '
+            'again in the app to install the etesaL service, or use Proxy '
             'mode.',
           );
         }

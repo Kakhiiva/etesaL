@@ -11,17 +11,17 @@
 namespace {
 
 // имя видно в Планировщике заданий, поэтому человеческое
-constexpr wchar_t kTaskName[] = L"KeqDroid Autostart";
+constexpr wchar_t kTaskName[] = L"EtesaL Autostart";
 
 constexpr wchar_t kRunKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-constexpr wchar_t kRunValue[] = L"KeqDroid";
+constexpr wchar_t kRunValue[] = L"EtesaL";
 // выключатель вкладки Автозагрузка в Диспетчере задач, переживает удаление значения из Run
 constexpr wchar_t kApprovedKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
 
 // тот же ключ, где window_placement.cpp держит границы окна
-constexpr wchar_t kSettingsKey[] = L"Software\\KeqDroid";
+constexpr wchar_t kSettingsKey[] = L"Software\\EtesaL";
 constexpr wchar_t kInTrayValue[] = L"AutostartInTray";
 
 // 7, умолчание планировщика, это BELOW_NORMAL_PRIORITY_CLASS, и его наследуют ядра. 4-6 интерактивные (TaskSettings.Priority)
@@ -184,7 +184,7 @@ std::wstring TempXmlPath() {
   wchar_t dir[MAX_PATH] = {};
   const DWORD len = ::GetTempPathW(MAX_PATH, dir);
   if (len == 0 || len >= MAX_PATH) return std::wstring();
-  return std::wstring(dir, len) + L"keqdroid_autostart.xml";
+  return std::wstring(dir, len) + L"etesaL_autostart.xml";
 }
 
 // UTF-16 с BOM, иначе schtasks файл не читает
@@ -216,7 +216,7 @@ std::wstring BuildTaskXml() {
       L"xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\n";
   xml += L"  <RegistrationInfo>\n";
   xml +=
-      L"    <Description>Starts KeqDroid at sign-in with administrator "
+      L"    <Description>Starts EtesaL at sign-in with administrator "
       L"rights.</Description>\n";
   xml += L"  </RegistrationInfo>\n";
   xml += L"  <Triggers>\n    <LogonTrigger>\n      <Enabled>true</Enabled>\n";
@@ -356,22 +356,22 @@ bool RunValueMatchesThisExe() {
 
 }  // namespace
 
-void KeqdroidRemoveAutostartOfThisExe() {
+void EtesaLRemoveAutostartOfThisExe() {
   if (TaskMatchesThisExe(ReadElevatedTask().exe)) DeleteElevatedTask();
   if (RunValueMatchesThisExe()) SetRunValue(false);
 }
 
-void KeqdroidAdoptElevatedAutostart() {
+void EtesaLAdoptElevatedAutostart() {
   const ElevatedTask task = ReadElevatedTask();
   if (task.exe.empty() || TaskMatchesThisExe(task.exe)) return;
   if (CreateElevatedTask()) SetRunValue(false);
 }
 
-bool KeqdroidIsAutostartElevated() {
+bool EtesaLIsAutostartElevated() {
   return TaskMatchesThisExe(ReadElevatedTask().exe);
 }
 
-bool KeqdroidIsAutostartEnabled() {
+bool EtesaLIsAutostartEnabled() {
   HKEY key = nullptr;
   if (::RegOpenKeyExW(HKEY_CURRENT_USER, kRunKey, 0, KEY_QUERY_VALUE, &key) !=
       ERROR_SUCCESS) {
@@ -385,11 +385,11 @@ bool KeqdroidIsAutostartEnabled() {
   return status == ERROR_SUCCESS && type == REG_SZ;
 }
 
-bool KeqdroidIsAutostartBlocked() {
+bool EtesaLIsAutostartBlocked() {
   return RunValueDisabledByUser();
 }
 
-void KeqdroidUnblockAutostart() {
+void EtesaLUnblockAutostart() {
   if (!RunValueDisabledByUser()) return;
   HKEY key = nullptr;
   if (::RegOpenKeyExW(HKEY_CURRENT_USER, kApprovedKey, 0, KEY_SET_VALUE,
@@ -402,7 +402,7 @@ void KeqdroidUnblockAutostart() {
   ::RegCloseKey(key);
 }
 
-void KeqdroidSetAutostartInTray(bool enabled) {
+void EtesaLSetAutostartInTray(bool enabled) {
   HKEY key = nullptr;
   if (::RegCreateKeyExW(HKEY_CURRENT_USER, kSettingsKey, 0, nullptr, 0,
                         KEY_SET_VALUE, nullptr, &key,
@@ -419,7 +419,7 @@ void KeqdroidSetAutostartInTray(bool enabled) {
   ::RegCloseKey(key);
 }
 
-bool KeqdroidAutostartInTray() {
+bool EtesaLAutostartInTray() {
   DWORD value = 0;
   DWORD size = sizeof(value);
   return ::RegGetValueW(HKEY_CURRENT_USER, kSettingsKey, kInTrayValue,
@@ -428,7 +428,7 @@ bool KeqdroidAutostartInTray() {
          value != 0;
 }
 
-bool KeqdroidApplyAutostart(bool enabled, bool elevated, bool allow_elevation) {
+bool EtesaLApplyAutostart(bool enabled, bool elevated, bool allow_elevation) {
   const bool want_task = enabled && elevated;
   // выключая, сносим любую задачу, иначе после переезда папки осталась бы чужая; включая, пересоздаём при другом пути
   const ElevatedTask task = ReadElevatedTask();

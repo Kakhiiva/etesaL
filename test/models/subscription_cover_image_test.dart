@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/models/subscription_card_theme.dart';
-import 'package:keqdroid/services/subscription_accent_service.dart';
+import 'package:etesaL/models/subscription_card_theme.dart';
+import 'package:etesaL/services/subscription_accent_service.dart';
 
 Future<String> _png(Directory dir, int width, int height) async {
   final recorder = ui.PictureRecorder();

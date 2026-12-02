@@ -2,15 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/models/app_settings.dart';
-import 'package:keqdroid/models/routing_profile.dart';
-import 'package:keqdroid/models/subscription.dart';
-import 'package:keqdroid/models/subscription_card_layout.dart';
-import 'package:keqdroid/models/subscription_card_theme.dart';
-import 'package:keqdroid/models/traffic_route.dart';
-import 'package:keqdroid/services/card_image_service.dart';
-import 'package:keqdroid/services/settings_backup_service.dart';
-import 'package:keqdroid/services/storage_service.dart';
+import 'package:etesaL/models/app_settings.dart';
+import 'package:etesaL/models/routing_profile.dart';
+import 'package:etesaL/models/subscription.dart';
+import 'package:etesaL/models/subscription_card_layout.dart';
+import 'package:etesaL/models/subscription_card_theme.dart';
+import 'package:etesaL/models/traffic_route.dart';
+import 'package:etesaL/services/card_image_service.dart';
+import 'package:etesaL/services/settings_backup_service.dart';
+import 'package:etesaL/services/storage_service.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 
@@ -122,7 +122,7 @@ void main() {
         isNot(contains('hunter2')),
         reason: 'пароль LAN не должен попадать в файл, которым делятся',
       );
-      final backup = KeqdroidBackup.fromJson(
+      final backup = EtesaLBackup.fromJson(
         jsonDecode(text) as Map<String, dynamic>,
       );
       expect(
@@ -191,7 +191,7 @@ void main() {
       when(() => to.saveRoutingProfiles(any())).thenAnswer((_) async {});
       await SettingsBackupService.applyBackup(
         to,
-        backup: KeqdroidBackup.fromJson(json),
+        backup: EtesaLBackup.fromJson(json),
         sections: {BackupSection.appSettings},
       );
 
@@ -203,7 +203,7 @@ void main() {
     late Directory dir;
 
     setUp(() async {
-      dir = await Directory.systemTemp.createTemp('keqdroid_cards');
+      dir = await Directory.systemTemp.createTemp('etesaL_cards');
       SubscriptionCardTheme.customDirectory = dir.path;
     });
 
@@ -229,7 +229,7 @@ void main() {
         from,
         sections: {BackupSection.subscriptions},
       );
-      final backup = KeqdroidBackup.fromJson(
+      final backup = EtesaLBackup.fromJson(
         jsonDecode(built.toJsonString()) as Map<String, dynamic>,
       );
 
@@ -271,7 +271,7 @@ void main() {
         from,
         sections: {BackupSection.subscriptions},
       );
-      final backup = KeqdroidBackup.fromJson(
+      final backup = EtesaLBackup.fromJson(
         jsonDecode(built.toJsonString()) as Map<String, dynamic>,
       );
 
@@ -311,7 +311,7 @@ void main() {
     test(
       'бэкап без картинок читается — старые файлы никуда не делись',
       () async {
-        final backup = KeqdroidBackup.fromJson(
+        final backup = EtesaLBackup.fromJson(
           jsonDecode(
                 jsonEncode({
                   'format': 'keqdis_backup',
@@ -407,7 +407,7 @@ void main() {
     // Правила маршрутизации лежат в бэкапе строкой с JSON внутри: отсюда
     // экранированные кавычки и скобки внутри строк, как на жалобе
     // (}omain:rshb.ru\",\n …).
-    KeqdroidBackup backupWithRules(List<String> rules) => KeqdroidBackup(
+    EtesaLBackup backupWithRules(List<String> rules) => EtesaLBackup(
       version: 1,
       exportedAt: DateTime.utc(2026, 9, 28),
       data: {
@@ -415,7 +415,7 @@ void main() {
       },
     );
 
-    List<int> bytesOf(KeqdroidBackup backup) =>
+    List<int> bytesOf(EtesaLBackup backup) =>
         utf8.encode(backup.toJsonString());
 
     // Ровно то, что оставляет запись без обрезки: новый файл с начала, дальше
@@ -427,7 +427,7 @@ void main() {
 
     test('целый файл читается как раньше', () {
       final text = backupWithRules(['domain:rt.ru']).toJsonString();
-      final backup = KeqdroidBackup.parse(utf8.encode(text));
+      final backup = EtesaLBackup.parse(utf8.encode(text));
       expect(backup.data, jsonDecode(text)['data']);
     });
 
@@ -443,7 +443,7 @@ void main() {
       final onDisk = overwritten(bytesOf(fresh), old);
       expect(() => jsonDecode(utf8.decode(onDisk)), throwsFormatException);
 
-      expect(KeqdroidBackup.parse(onDisk).data, fresh.data);
+      expect(EtesaLBackup.parse(onDisk).data, fresh.data);
     });
 
     test('хвост, начатый с середины русской буквы, тоже отрезается', () {
@@ -452,7 +452,7 @@ void main() {
       );
       // Подбираем длину нового так, чтобы граница пришлась на второй байт
       // кириллической буквы старого файла.
-      late KeqdroidBackup fresh;
+      late EtesaLBackup fresh;
       late List<int> freshBytes;
       for (var pad = 0; ; pad++) {
         fresh = backupWithRules(['domain:${'x' * pad}.ru']);
@@ -463,13 +463,13 @@ void main() {
       final onDisk = overwritten(freshBytes, old);
       expect(() => utf8.decode(onDisk), throwsFormatException);
 
-      expect(KeqdroidBackup.parse(onDisk).data, fresh.data);
+      expect(EtesaLBackup.parse(onDisk).data, fresh.data);
     });
 
     test('оборванный файл по-прежнему не читается', () {
       final bytes = bytesOf(backupWithRules(['domain:rt.ru']));
       expect(
-        () => KeqdroidBackup.parse(bytes.sublist(0, bytes.length - 10)),
+        () => EtesaLBackup.parse(bytes.sublist(0, bytes.length - 10)),
         throwsFormatException,
       );
     });
@@ -479,14 +479,14 @@ void main() {
         'domain:rt.ru',
       ]).toJsonString().replaceFirst('"version"', 'version');
       expect(
-        () => KeqdroidBackup.parse(utf8.encode('$text tail')),
+        () => EtesaLBackup.parse(utf8.encode('$text tail')),
         throwsFormatException,
       );
     });
 
     test('не объект — не бэкап', () {
       expect(
-        () => KeqdroidBackup.parse(utf8.encode('[1, 2]')),
+        () => EtesaLBackup.parse(utf8.encode('[1, 2]')),
         throwsFormatException,
       );
     });

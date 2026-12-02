@@ -39,7 +39,7 @@ static gboolean startup_watchdog_cb(gpointer user_data) {
   g_autofree gchar* dir =
       g_build_filename(g_get_user_data_dir(), APPLICATION_ID, nullptr);
   g_autofree gchar* text = g_strdup_printf(
-      "keqdroid запустился, но не смог показать интерфейс.\n\n"
+      "etesaL запустился, но не смог показать интерфейс.\n\n"
       "Закройте это окно и пришлите файл app.log из каталога\n"
       "%s — по нему видно, что сломалось.",
       dir);
@@ -150,11 +150,11 @@ static void my_application_activate(GApplication* application) {
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "keqdroid");
+    gtk_header_bar_set_title(header_bar, "etesaL");
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
   } else {
-    gtk_window_set_title(window, "keqdroid");
+    gtk_window_set_title(window, "etesaL");
   }
 
   // как на Windows: 920x720 по центру, умолчание GTK 1280x720 в углу выглядело огромным
@@ -190,8 +190,8 @@ static void my_application_activate(GApplication* application) {
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
   FlBinaryMessenger* messenger =
       fl_engine_get_binary_messenger(fl_view_get_engine(view));
-  keqdroid_global_hotkeys_register(messenger);
-  keqdroid_screen_capture_register(messenger);
+  etesaL_global_hotkeys_register(messenger);
+  etesaL_screen_capture_register(messenger);
 
   self->window = window;
   self->start_in_tray = starts_in_tray(self->dart_entrypoint_arguments);

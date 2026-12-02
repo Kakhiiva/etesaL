@@ -3,7 +3,7 @@
 
 #include <flutter/flutter_engine.h>
 
-// канал keqdroid/tun_service: служба KeqdroidTun поднимает ядро в TUN, когда у приложения нет прав администратора
-void RegisterKeqdroidTunServiceChannel(flutter::FlutterEngine* engine);
+// канал etesaL/tun_service: служба EtesaLTun поднимает ядро в TUN, когда у приложения нет прав администратора
+void RegisterEtesaLTunServiceChannel(flutter::FlutterEngine* engine);
 
 #endif  // RUNNER_WINDOWS_TUN_SERVICE_CLIENT_H_

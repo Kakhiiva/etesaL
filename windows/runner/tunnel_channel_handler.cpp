@@ -44,7 +44,7 @@
 
 namespace {
 
-constexpr char kChannel[] = "keqdroid_vpn_channel";
+constexpr char kChannel[] = "etesaL_vpn_channel";
 
 static const wchar_t kProxyBypass[] = L"127.0.0.1;<local>;::1;localhost";
 // per-connection API WinINet отвергает <local> с 0x57
@@ -358,7 +358,7 @@ bool SetPerConnectionProxy(bool enabled,
   list.pOptions = options;
 
   // до инициализации модуля WinINet может отвергать per-connection
-  HINTERNET session = InternetOpenW(L"KeqdroidProxy", INTERNET_OPEN_TYPE_PRECONFIG,
+  HINTERNET session = InternetOpenW(L"EtesaLProxy", INTERNET_OPEN_TYPE_PRECONFIG,
                                     nullptr, nullptr, 0);
   if (session == nullptr) {
     if (out_error != nullptr) {
@@ -887,7 +887,7 @@ void EnsureMarshalWindow() {
   WNDCLASSW wc = {};
   wc.lpfnWndProc = MarshalWndProc;
   wc.hInstance = GetModuleHandleW(nullptr);
-  wc.lpszClassName = L"KeqdroidProxyMarshalWindow";
+  wc.lpszClassName = L"EtesaLProxyMarshalWindow";
   RegisterClassW(&wc);
   g_marshal_window =
       CreateWindowExW(0, wc.lpszClassName, L"", 0, 0, 0, 0, 0, HWND_MESSAGE,
@@ -971,44 +971,44 @@ void DispatchWindowVisibilityToDart(bool visible) {
 
 }  // namespace
 
-void KeqdroidPostToPlatformThread(std::function<void()> task) {
+void EtesaLPostToPlatformThread(std::function<void()> task) {
   PostToPlatformThread(std::move(task));
 }
 
-bool KeqdroidProcessIsAdmin() {
+bool EtesaLProcessIsAdmin() {
   return IsProcessElevated();
 }
 
-void KeqdroidRequestAutostartConnect() {
+void EtesaLRequestAutostartConnect() {
   PostToPlatformThread([]() { DispatchAutostartConnectToDart(); });
 }
 
-void KeqdroidSetPendingDeepLink(const std::string& url) {
+void EtesaLSetPendingDeepLink(const std::string& url) {
   g_pending_deep_link = url;
 }
 
-void KeqdroidRequestDeepLink(const std::string& url) {
+void EtesaLRequestDeepLink(const std::string& url) {
   PostToPlatformThread([url]() {
     g_pending_deep_link = url;
     DispatchDeepLinkToDart();
   });
 }
 
-void KeqdroidNotifyHotkeyPressed(const std::string& action) {
+void EtesaLNotifyHotkeyPressed(const std::string& action) {
   PostToPlatformThread([action]() { DispatchHotkeyToDart(action); });
 }
 
-void KeqdroidNotifyWindowVisibility(bool visible) {
+void EtesaLNotifyWindowVisibility(bool visible) {
   PostToPlatformThread([visible]() { DispatchWindowVisibilityToDart(visible); });
 }
 
-void KeqdroidClearStaleSystemProxy() {
+void EtesaLClearStaleSystemProxy() {
   CleanupStaleSystemProxy();
 }
 
 // Без WM_SETTINGCHANGE: сеанс кончается, а две рассылки по закрывающимся окнам съели бы до десяти секунд на выход.
 // Без самой уборки после перезагрузки системный трафик шёл в мёртвый порт до открытия приложения
-void KeqdroidClearSystemProxyOnSessionEnd() {
+void EtesaLClearSystemProxyOnSessionEnd() {
   std::wstring server;
   if (!OurSystemProxyActive(&server)) {
     return;
@@ -1022,12 +1022,12 @@ void KeqdroidClearSystemProxyOnSessionEnd() {
   SetWinHttpProxy(false, L"");
 }
 
-void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
+void RegisterEtesaLTunnelChannel(flutter::FlutterEngine* engine) {
   if (engine == nullptr) {
     return;
   }
 
-  KeqdroidInitCoreProcessGuard();
+  EtesaLInitCoreProcessGuard();
   // сироты ядер убиты выше, а их системный прокси снимаем здесь
   CleanupStaleSystemProxy();
 
@@ -1256,7 +1256,7 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
               enabled = value != nullptr && *value;
             }
           }
-          KeqdroidSetAutostartInTray(enabled);
+          EtesaLSetAutostartInTray(enabled);
           result->Success();
           return;
         }
@@ -1267,7 +1267,7 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
         }
 
         if (call.method_name() == "setGlobalHotkeys") {
-          std::vector<KeqdroidHotkeySpec> specs;
+          std::vector<EtesaLHotkeySpec> specs;
           const auto* args =
               std::get_if<flutter::EncodableList>(call.arguments());
           if (args != nullptr) {
@@ -1276,7 +1276,7 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
               if (map == nullptr) {
                 continue;
               }
-              KeqdroidHotkeySpec spec;
+              EtesaLHotkeySpec spec;
               auto action_it = map->find(flutter::EncodableValue("action"));
               if (action_it != map->end()) {
                 const auto* action =
@@ -1306,7 +1306,7 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
             }
           }
           const std::vector<std::string> failed =
-              KeqdroidApplyHotkeys(WindowsTrayGetMainHwnd(), specs);
+              EtesaLApplyHotkeys(WindowsTrayGetMainHwnd(), specs);
           flutter::EncodableList failed_list;
           for (const auto& action : failed) {
             failed_list.push_back(flutter::EncodableValue(action));
@@ -1343,28 +1343,28 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
             return value != nullptr && *value;
           };
           // UAC только по переключателю в настройках, на старте задачу планировщика не трогаем
-          const bool ok = KeqdroidApplyAutostart(
+          const bool ok = EtesaLApplyAutostart(
               flag("enabled"), flag("elevated"), flag("allowElevation"));
-          if (flag("enabled") && flag("approve")) KeqdroidUnblockAutostart();
+          if (flag("enabled") && flag("approve")) EtesaLUnblockAutostart();
           result->Success(flutter::EncodableValue(ok));
           return;
         }
 
         if (call.method_name() == "isLaunchAtStartupBlocked") {
           result->Success(
-              flutter::EncodableValue(KeqdroidIsAutostartBlocked()));
+              flutter::EncodableValue(EtesaLIsAutostartBlocked()));
           return;
         }
 
         if (call.method_name() == "isLaunchAtStartup") {
           result->Success(
-              flutter::EncodableValue(KeqdroidIsAutostartEnabled()));
+              flutter::EncodableValue(EtesaLIsAutostartEnabled()));
           return;
         }
 
         if (call.method_name() == "isLaunchAtStartupElevated") {
           result->Success(
-              flutter::EncodableValue(KeqdroidIsAutostartElevated()));
+              flutter::EncodableValue(EtesaLIsAutostartElevated()));
           return;
         }
 
@@ -1387,7 +1387,7 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
 
         if (call.method_name() == "restartAsAdministrator") {
           // хоткеи снять до старта процесса с правами, иначе RegisterHotKey там получит сочетание занято
-          KeqdroidUnregisterAllHotkeys(WindowsTrayGetMainHwnd());
+          EtesaLUnregisterAllHotkeys(WindowsTrayGetMainHwnd());
           if (!RestartAsAdministrator()) {
             result->Error("ELEVATION_FAILED",
                           "Failed to restart as administrator");
@@ -1401,7 +1401,7 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
         }
 
         if (call.method_name() == "initCoreProcessGuard") {
-          KeqdroidInitCoreProcessGuard();
+          EtesaLInitCoreProcessGuard();
           result->Success();
           return;
         }
@@ -1415,7 +1415,7 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
               pid = static_cast<int32_t>(std::get<int32_t>(it->second));
             }
           }
-          KeqdroidAttachCoreProcess(static_cast<DWORD>(pid));
+          EtesaLAttachCoreProcess(static_cast<DWORD>(pid));
           result->Success();
           return;
         }
@@ -1434,14 +1434,14 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
               singbox_pid = static_cast<int32_t>(std::get<int32_t>(sing_it->second));
             }
           }
-          KeqdroidRegisterSessionCoreProcesses(static_cast<DWORD>(xray_pid),
+          EtesaLRegisterSessionCoreProcesses(static_cast<DWORD>(xray_pid),
                                              static_cast<DWORD>(singbox_pid));
           result->Success();
           return;
         }
 
         if (call.method_name() == "clearSessionCoreProcesses") {
-          KeqdroidClearSessionCoreProcesses();
+          EtesaLClearSessionCoreProcesses();
           result->Success();
           return;
         }
@@ -1466,7 +1466,7 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
               shared_result = std::move(result);
           std::thread([ids, shared_result]() {
             flutter::EncodableList removed;
-            for (const auto& id : KeqdroidRemoveStaleWintunAdapters(ids)) {
+            for (const auto& id : EtesaLRemoveStaleWintunAdapters(ids)) {
               removed.emplace_back(WideToUtf8(id));
             }
             PostToPlatformThread([shared_result, removed]() {
@@ -1673,7 +1673,7 @@ void RegisterKeqdroidTunnelChannel(flutter::FlutterEngine* engine) {
             std::vector<uint8_t> gray;
             int width = 0;
             int height = 0;
-            const bool ok = KeqdroidCaptureScreenGray(&gray, &width, &height);
+            const bool ok = EtesaLCaptureScreenGray(&gray, &width, &height);
             PostToPlatformThread([shared_result, hwnd, hide, ok,
                                   gray = std::move(gray), width, height]() {
               if (hide && ::IsWindow(hwnd)) {

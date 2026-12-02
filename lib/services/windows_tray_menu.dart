@@ -55,7 +55,7 @@ class WindowsTrayMenu with TrayListener {
             ? _connectedIconAsset
             : _iconAsset,
       );
-      await trayManager.setToolTip('KeqDroid');
+      await trayManager.setToolTip('EtesaL');
     } catch (e, st) {
       AppLogger.instance.warn(
         'Tray icon init failed',

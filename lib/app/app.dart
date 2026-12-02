@@ -145,7 +145,34 @@ ColorScheme _pumpkinNightScheme(Brightness brightness) {
   );
 }
 
+// EtesaL brand palette: turquoise-blue, deep-navy surfaces (security + speed)
+ColorScheme _etesalScheme(Brightness brightness) {
+  final teal = ColorScheme.fromSeed(
+    seedColor: const Color(0xFF00BCD4),
+    brightness: brightness,
+    dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+  );
+  final light = brightness == Brightness.light;
+  return teal.copyWith(
+    surface: light ? const Color(0xFFF3FAFC) : const Color(0xFF0B1418),
+    surfaceContainerLowest: light
+        ? const Color(0xFFE6F2F6)
+        : const Color(0xFF070E11),
+    surfaceContainerHigh: light
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF14242B),
+    surfaceContainer: light ? const Color(0xFFF7FCFE) : const Color(0xFF0F1D23),
+  );
+}
+
 const kThemePresets = <ThemePreset>[
+  ThemePreset(
+    id: 'etesaL',
+    name: 'EtesaL',
+    seed: Color(0xFF00BCD4),
+    schemeBuilder: _etesalScheme,
+    variant: DynamicSchemeVariant.fidelity,
+  ),
   ThemePreset(id: 'ocean', name: 'Ocean', seed: Color(0xFF3A86FF)),
   ThemePreset(id: 'sunset', name: 'Sunset', seed: Color(0xFFEF476F)),
   ThemePreset(id: 'violet', name: 'Violet', seed: Color(0xFF7B2CBF)),
@@ -370,9 +397,9 @@ ThemeData _buildAppTheme(
   );
 }
 
-class KeqdroidApp extends ConsumerWidget {
+class EtesaLApp extends ConsumerWidget {
   final Widget home;
-  const KeqdroidApp({super.key, required this.home});
+  const EtesaLApp({super.key, required this.home});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

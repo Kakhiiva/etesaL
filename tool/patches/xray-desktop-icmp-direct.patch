@@ -2,7 +2,7 @@ Echo requests from the desktop tun inbound go out as real ICMP, past the tunnel.
 
 The stack answers every echo request itself (handleICMP in stack.go, gVisor's
 BuildLocalEchoReply before xray 26.10.21), so with the TUN up, ping and tracert
-showed about 1 ms and an answer for any address, a dead one included. keqdroid
+showed about 1 ms and an answer for any address, a dead one included. etesaL
 ran desktop TUN on sing-box before the move to xray, and its route sent ICMP to
 the direct outbound: ping measured the real path past the VPN, and tracert
 listed the hops.
@@ -45,7 +45,7 @@ index 0000000..08be313
 +	"golang.org/x/net/ipv6"
 +)
 +
-+// keqdroid patch, see tool/patches/xray-desktop-icmp-direct.patch: echo
++// etesaL patch, see tool/patches/xray-desktop-icmp-direct.patch: echo
 +// requests from the TUN go out as real ICMP past the tunnel, on the interface
 +// autoOutboundsInterface found, the way sing-box's direct route sent them.
 +// Replies, and the errors routers send for them (traceroute), come back into
@@ -415,7 +415,7 @@ index 0000000..b924705
 +
 +package tun
 +
-+// keqdroid patch, see tool/patches/xray-desktop-icmp-direct.patch: Windows and
++// etesaL patch, see tool/patches/xray-desktop-icmp-direct.patch: Windows and
 +// Linux only, elsewhere the stack answers echo locally
 +
 +type icmpDirect struct{}
@@ -598,7 +598,7 @@ index 697d20e..7263fe7 100644
  	more     bool
  	offset   int
  	id       uint32
-+	// keqdroid, icmp_direct.go: TTL or hop limit, an echo request goes out with it
++	// etesaL, icmp_direct.go: TTL or hop limit, an echo request goes out with it
 +	ttl byte
  }
  
@@ -655,7 +655,7 @@ index b6712d2..8f98890 100644
  		// a stack that takes no connections is one host, not all of them
  		return
  	}
-+	// keqdroid patch, see tool/patches/xray-desktop-icmp-direct.patch
++	// etesaL patch, see tool/patches/xray-desktop-icmp-direct.patch
 +	if s.icmp.forward(p) {
 +		return
 +	}

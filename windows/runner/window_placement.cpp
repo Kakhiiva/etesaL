@@ -2,7 +2,7 @@
 
 namespace {
 
-constexpr wchar_t kRegistryKey[] = L"Software\\KeqDroid";
+constexpr wchar_t kRegistryKey[] = L"Software\\EtesaL";
 constexpr wchar_t kPlacementValue[] = L"MainWindowPlacement";
 
 // меньше этого запись битая, такого размера пользователь окну не тянул
@@ -47,7 +47,7 @@ bool LoadSavedPlacement(WINDOWPLACEMENT* out) {
 
 }  // namespace
 
-bool KeqdroidRestoreWindowPlacement(HWND hwnd, bool* out_maximized) {
+bool EtesaLRestoreWindowPlacement(HWND hwnd, bool* out_maximized) {
   if (out_maximized != nullptr) {
     *out_maximized = false;
   }
@@ -73,7 +73,7 @@ bool KeqdroidRestoreWindowPlacement(HWND hwnd, bool* out_maximized) {
   return ::SetWindowPlacement(hwnd, &wp) != FALSE;
 }
 
-void KeqdroidSaveWindowPlacement(HWND hwnd) {
+void EtesaLSaveWindowPlacement(HWND hwnd) {
   if (hwnd == nullptr || !::IsWindow(hwnd)) {
     return;
   }

@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/l10n/app_localizations.dart';
-import 'package:keqdroid/models/app_settings.dart';
-import 'package:keqdroid/providers/providers.dart';
-import 'package:keqdroid/services/storage_service.dart';
-import 'package:keqdroid/services/update_service.dart';
-import 'package:keqdroid/shared/ui/update_dialog.dart';
-import 'package:keqdroid/tunnel/tunnel_state.dart';
+import 'package:etesaL/l10n/app_localizations.dart';
+import 'package:etesaL/models/app_settings.dart';
+import 'package:etesaL/providers/providers.dart';
+import 'package:etesaL/services/storage_service.dart';
+import 'package:etesaL/services/update_service.dart';
+import 'package:etesaL/shared/ui/update_dialog.dart';
+import 'package:etesaL/tunnel/tunnel_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _notesWithBadgeTable = '''
@@ -20,19 +20,19 @@ const _notesWithBadgeTable = '''
 <table>
   <thead>
     <tr>
-      <th align="center"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/icon-android.svg" width="16" height="16" align="absmiddle" alt=""> &nbsp;Android</th>
-      <th align="center"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/icon-windows.svg" width="15" height="15" align="absmiddle" alt=""> &nbsp;Windows</th>
-      <th align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/icon-apple-dark.svg"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/icon-apple-light.svg" width="15" height="15" align="absmiddle" alt=""></picture> &nbsp;macOS</th>
-      <th align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/icon-linux-dark.svg"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/icon-linux-light.svg" width="16" height="16" align="absmiddle" alt=""></picture> &nbsp;Linux</th>
-      <th align="center"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/icon-telegram.svg" width="15" height="15" align="absmiddle" alt=""> &nbsp;Telegram</th>
+      <th align="center"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/icon-android.svg" width="16" height="16" align="absmiddle" alt=""> &nbsp;Android</th>
+      <th align="center"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/icon-windows.svg" width="15" height="15" align="absmiddle" alt=""> &nbsp;Windows</th>
+      <th align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/icon-apple-dark.svg"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/icon-apple-light.svg" width="15" height="15" align="absmiddle" alt=""></picture> &nbsp;macOS</th>
+      <th align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/icon-linux-dark.svg"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/icon-linux-light.svg" width="16" height="16" align="absmiddle" alt=""></picture> &nbsp;Linux</th>
+      <th align="center"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/icon-telegram.svg" width="15" height="15" align="absmiddle" alt=""> &nbsp;Telegram</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td align="center"><a href="https://github.com/Lemonochka/keqdroid/releases/download/v0.39.3/keqdroid-0.39.3-android.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/64bit-dark.svg"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/64bit-light.svg" height="26" align="absmiddle" alt="64-bit"></picture></a>&nbsp;<a href="https://github.com/Lemonochka/keqdroid/releases/download/v0.39.3/keqdroid-0.39.3-armeabi-v7a-android.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/32bit-dark.svg"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/32bit-light.svg" height="26" align="absmiddle" alt="32-bit"></picture></a></td>
-      <td align="center"><a href="https://github.com/Lemonochka/keqdroid/releases/download/v0.39.3/keqdroid-windows-x64-0.39.3-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/installer-dark.svg"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/installer-light.svg" height="26" align="absmiddle" alt="Installer"></picture></a>&nbsp;<a href="https://github.com/Lemonochka/keqdroid/releases/download/v0.39.3/keqdroid-windows-x64-0.39.3.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/zip-dark.svg"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/zip-light.svg" height="26" align="absmiddle" alt="ZIP"></picture></a></td>
-      <td align="center"><a href="https://github.com/Lemonochka/keqdroid/releases/download/v0.39.3/keqdroid-0.39.3-x86_64.AppImage"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/appimage-dark.svg"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/appimage-light.svg" height="26" align="absmiddle" alt="AppImage"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
-      <td align="center"><a href="https://t.me/keqdroid"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/telegram-dark.svg"><img src="https://raw.githubusercontent.com/Lemonochka/keqdroid/master/.github/badges/telegram-light.svg" height="26" align="absmiddle" alt="@keqdroid"></picture></a></td>
+      <td align="center"><a href="https://github.com/Kakhiiva/etesaL/releases/download/v0.39.3/etesaL-0.39.3-android.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/64bit-dark.svg"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/64bit-light.svg" height="26" align="absmiddle" alt="64-bit"></picture></a>&nbsp;<a href="https://github.com/Kakhiiva/etesaL/releases/download/v0.39.3/etesaL-0.39.3-armeabi-v7a-android.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/32bit-dark.svg"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/32bit-light.svg" height="26" align="absmiddle" alt="32-bit"></picture></a></td>
+      <td align="center"><a href="https://github.com/Kakhiiva/etesaL/releases/download/v0.39.3/etesaL-windows-x64-0.39.3-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/installer-dark.svg"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/installer-light.svg" height="26" align="absmiddle" alt="Installer"></picture></a>&nbsp;<a href="https://github.com/Kakhiiva/etesaL/releases/download/v0.39.3/etesaL-windows-x64-0.39.3.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/zip-dark.svg"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/zip-light.svg" height="26" align="absmiddle" alt="ZIP"></picture></a></td>
+      <td align="center"><a href="https://github.com/Kakhiiva/etesaL/releases/download/v0.39.3/etesaL-0.39.3-x86_64.AppImage"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/appimage-dark.svg"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/appimage-light.svg" height="26" align="absmiddle" alt="AppImage"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+      <td align="center"><a href="https://t.me/etesaL"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/telegram-dark.svg"><img src="https://raw.githubusercontent.com/Kakhiiva/etesaL/master/.github/badges/telegram-light.svg" height="26" align="absmiddle" alt="@etesaL"></picture></a></td>
     </tr>
   </tbody>
 </table>
@@ -42,7 +42,7 @@ const _notesWithBadgeTable = '''
 
 ## macOS
 
-- keqdroid is available on macOS 13 and later with Xray and mihomo.
+- etesaL is available on macOS 13 and later with Xray and mihomo.
 
 ## Settings and diagnostics
 
@@ -56,8 +56,8 @@ const _notesWithBadgeTable = '''
 const _notesWithShieldsBadges = '''
 <div align="center">
 
-[![Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Lemonochka/keqdroid/releases/download/v0.39.0/keqdroid-0.39.0-android.apk)
-[![Telegram](https://img.shields.io/badge/Telegram-chat-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/keqdroid)
+[![Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Kakhiiva/etesaL/releases/download/v0.39.0/etesaL-0.39.0-android.apk)
+[![Telegram](https://img.shields.io/badge/Telegram-chat-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/etesaL)
 
 </div>
 
@@ -91,7 +91,7 @@ void main() {
     final info = UpdateInfo(
       currentVersion: '0.26.0',
       latestVersion: '0.27.0',
-      downloadUrl: 'https://example.invalid/keqdroid.apk',
+      downloadUrl: 'https://example.invalid/etesaL.apk',
       apkSize: 40 * 1024 * 1024,
     );
     await tester.pumpWidget(
@@ -195,7 +195,7 @@ void main() {
     final info = UpdateInfo(
       currentVersion: '0.39.2',
       latestVersion: '0.39.3',
-      downloadUrl: 'https://example.invalid/keqdroid-setup.exe',
+      downloadUrl: 'https://example.invalid/etesaL-setup.exe',
       apkSize: 49 * 1024 * 1024,
       releaseNotes: _notesWithBadgeTable,
     );

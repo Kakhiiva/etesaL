@@ -20,8 +20,8 @@
 
 namespace {
 
-constexpr wchar_t kServiceName[] = L"KeqdroidTun";
-constexpr wchar_t kPipeName[] = L"\\\\.\\pipe\\keqdroid-tun";
+constexpr wchar_t kServiceName[] = L"EtesaLTun";
+constexpr wchar_t kPipeName[] = L"\\\\.\\pipe\\etesaL-tun";
 constexpr uint32_t kMaxFrame = 64u << 20;
 constexpr size_t kMaxQueuedOutput = 512u << 10;
 
@@ -153,7 +153,7 @@ class ClientPipe {
       }
       ::Sleep(100);
     }
-    *error = "the keqdroid TUN service does not answer";
+    *error = "the etesaL TUN service does not answer";
     return false;
   }
 
@@ -217,11 +217,11 @@ class ClientPipe {
     SC_HANDLE service = ::OpenServiceW(scm, kServiceName, SERVICE_START);
     bool ok = false;
     if (!service) {
-      *error = "the keqdroid TUN service is not installed";
+      *error = "the etesaL TUN service is not installed";
     } else {
       ok = ::StartServiceW(service, 0, nullptr) ||
            ::GetLastError() == ERROR_SERVICE_ALREADY_RUNNING;
-      if (!ok) *error = "could not start the keqdroid TUN service";
+      if (!ok) *error = "could not start the etesaL TUN service";
       ::CloseServiceHandle(service);
     }
     ::CloseServiceHandle(scm);
@@ -323,17 +323,17 @@ void QueueOutput(const std::shared_ptr<OutputBatch>& batch,
     }
   }
   if (schedule) {
-    KeqdroidPostToPlatformThread([batch]() { FlushOutputBatch(batch); });
+    EtesaLPostToPlatformThread([batch]() { FlushOutputBatch(batch); });
   }
 }
 
 void Reply(Result result, flutter::EncodableValue value) {
-  KeqdroidPostToPlatformThread([result, value]() { result->Success(value); });
+  EtesaLPostToPlatformThread([result, value]() { result->Success(value); });
 }
 
 void ReplyError(Result result, const std::string& code,
                 const std::string& message) {
-  KeqdroidPostToPlatformThread(
+  EtesaLPostToPlatformThread(
       [result, code, message]() { result->Error(code, message); });
 }
 
@@ -381,9 +381,9 @@ void Status(Result result) {
 void Install(Result result) {
   std::thread([result]() {
     const std::wstring sid = CurrentUserSid();
-    const std::wstring exe = ExeDir() + L"\\keqdroid-tun.exe";
+    const std::wstring exe = ExeDir() + L"\\etesaL-tun.exe";
     if (sid.empty() || ::GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES) {
-      ReplyError(result, "NO_SERVICE_EXE", "keqdroid-tun.exe is missing next to the app");
+      ReplyError(result, "NO_SERVICE_EXE", "etesaL-tun.exe is missing next to the app");
       return;
     }
     // SID свой, а не того администратора, чей пароль введут в окне UAC: службой пользоваться этому пользователю
@@ -392,7 +392,7 @@ void Install(Result result) {
     info.cbSize = sizeof(info);
     info.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
     // приложение, запущенное старой задачей планировщика, уже с правами: ставит службу без окна UAC
-    info.lpVerb = KeqdroidProcessIsAdmin() ? L"open" : L"runas";
+    info.lpVerb = EtesaLProcessIsAdmin() ? L"open" : L"runas";
     info.lpFile = exe.c_str();
     info.lpParameters = params.c_str();
     info.nShow = SW_HIDE;
@@ -460,7 +460,7 @@ void StartCore(const flutter::EncodableMap& args, Result result) {
     }
     if (!pipe->Write(start) || !pipe->Read(&frame)) {
       ReplyError(result, "SERVICE_UNAVAILABLE",
-                 "the keqdroid TUN service closed the connection");
+                 "the etesaL TUN service closed the connection");
       return;
     }
     const auto head = SplitLines(frame);
@@ -500,7 +500,7 @@ void StartCore(const flutter::EncodableMap& args, Result result) {
       if (g_session == pipe) g_session.reset();
     }
     pipe->Close();
-    KeqdroidPostToPlatformThread([output, exit_code]() {
+    EtesaLPostToPlatformThread([output, exit_code]() {
       FlushOutputBatch(output);
       if (!g_channel) return;
       flutter::EncodableMap done;
@@ -528,10 +528,10 @@ void StopCore(bool graceful) {
 
 }  // namespace
 
-void RegisterKeqdroidTunServiceChannel(flutter::FlutterEngine* engine) {
+void RegisterEtesaLTunServiceChannel(flutter::FlutterEngine* engine) {
   if (engine == nullptr) return;
   g_channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-      engine->messenger(), "keqdroid/tun_service",
+      engine->messenger(), "etesaL/tun_service",
       &flutter::StandardMethodCodec::GetInstance());
   g_channel->SetMethodCallHandler(
       [](const flutter::MethodCall<flutter::EncodableValue>& call,

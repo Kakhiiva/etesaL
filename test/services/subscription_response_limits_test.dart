@@ -5,11 +5,11 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/core/exceptions.dart';
-import 'package:keqdroid/models/app_settings.dart';
-import 'package:keqdroid/models/subscription.dart';
-import 'package:keqdroid/services/storage_service.dart';
-import 'package:keqdroid/services/subscription_service.dart';
+import 'package:etesaL/core/exceptions.dart';
+import 'package:etesaL/models/app_settings.dart';
+import 'package:etesaL/models/subscription.dart';
+import 'package:etesaL/services/storage_service.dart';
+import 'package:etesaL/services/subscription_service.dart';
 import 'package:mocktail/mocktail.dart';
 
 const _limit = 10 * 1024 * 1024;

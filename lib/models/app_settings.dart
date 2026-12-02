@@ -118,7 +118,7 @@ class AppSettings {
     this.darkTheme = false,
     bool? followSystemBrightness,
     this.followSystemTheme = true,
-    this.themePresetId = 'ocean',
+    this.themePresetId = 'etesaL',
     this.customThemeSeed = '',
     this.customThemeVariant = 'tonalSpot',
     this.iconShapeId = 'circle',
@@ -274,7 +274,7 @@ class AppSettings {
       // старые настройки писали false по умолчанию, только true отличим от отсутствия выбора
       followSystemBrightness: json['followSystemBrightness'] as bool?,
       followSystemTheme: json['followSystemTheme'] as bool? ?? true,
-      themePresetId: json['themePresetId'] as String? ?? 'ocean',
+      themePresetId: json['themePresetId'] as String? ?? 'etesaL',
       customThemeSeed: json['customThemeSeed'] as String? ?? '',
       customThemeVariant: json['customThemeVariant'] as String? ?? 'tonalSpot',
       iconShapeId: json['iconShapeId'] as String? ?? 'circle',

@@ -9,15 +9,15 @@ std::vector<std::string> g_registered_actions;
 
 }  // namespace
 
-void KeqdroidUnregisterAllHotkeys(HWND hwnd) {
+void EtesaLUnregisterAllHotkeys(HWND hwnd) {
   for (size_t i = 0; i < g_registered_actions.size(); ++i) {
     ::UnregisterHotKey(hwnd, kHotkeyIdBase + static_cast<int>(i));
   }
   g_registered_actions.clear();
 }
 
-std::vector<std::string> KeqdroidApplyHotkeys(
-    HWND hwnd, const std::vector<KeqdroidHotkeySpec>& specs) {
+std::vector<std::string> EtesaLApplyHotkeys(
+    HWND hwnd, const std::vector<EtesaLHotkeySpec>& specs) {
   std::vector<std::string> failed;
   if (hwnd == nullptr) {
     for (const auto& spec : specs) {
@@ -26,7 +26,7 @@ std::vector<std::string> KeqdroidApplyHotkeys(
     return failed;
   }
 
-  KeqdroidUnregisterAllHotkeys(hwnd);
+  EtesaLUnregisterAllHotkeys(hwnd);
 
   for (const auto& spec : specs) {
     if (spec.virtual_key == 0) {
@@ -44,7 +44,7 @@ std::vector<std::string> KeqdroidApplyHotkeys(
   return failed;
 }
 
-std::string KeqdroidHotkeyActionForId(int hotkey_id) {
+std::string EtesaLHotkeyActionForId(int hotkey_id) {
   const int index = hotkey_id - kHotkeyIdBase;
   if (index < 0 ||
       index >= static_cast<int>(g_registered_actions.size())) {

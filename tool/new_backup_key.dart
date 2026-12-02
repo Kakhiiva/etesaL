@@ -33,6 +33,6 @@ void main() {
   );
   stdout.writeln(
     'Written ${file.path}. Put its whole content into the '
-    'KEQDROID_BACKUP_KEY secret of the GitHub repository.',
+    'ETESAL_BACKUP_KEY secret of the GitHub repository.',
   );
 }

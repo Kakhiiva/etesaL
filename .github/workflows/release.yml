@@ -7,7 +7,7 @@
 #   ANDROID_KEY_PROPERTIES   android/key.properties as is (storeFile is replaced)
 #   UPDATE_SIGNING_KEY       Ed25519 PEM for tool/sign_sums.sh; the app checks
 #                            its public half (lib/services/release_signature.dart)
-#   KEQDROID_BACKUP_KEY      secrets/backup_key.json as is (tool/new_backup_key.dart),
+#   ETESAL_BACKUP_KEY      secrets/backup_key.json as is (tool/new_backup_key.dart),
 #                            the key of backup files; never replace it
 # Optional Windows code signing through SignPath Foundation, off until these
 # variables exist: SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
@@ -68,13 +68,13 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
-          KEQDROID_BACKUP_KEY: ${{ secrets.KEQDROID_BACKUP_KEY }}
+          ETESAL_BACKUP_KEY: ${{ secrets.ETESAL_BACKUP_KEY }}
         run: |
-          foreach ($n in 'ANDROID_KEYSTORE_BASE64', 'ANDROID_KEY_PROPERTIES', 'KEQDROID_BACKUP_KEY') {
+          foreach ($n in 'ANDROID_KEYSTORE_BASE64', 'ANDROID_KEY_PROPERTIES', 'ETESAL_BACKUP_KEY') {
             if (-not [Environment]::GetEnvironmentVariable($n)) { throw "secret $n is not set" }
           }
           New-Item -ItemType Directory -Force secrets | Out-Null
-          [IO.File]::WriteAllText("$PWD/secrets/backup_key.json", $env:KEQDROID_BACKUP_KEY)
+          [IO.File]::WriteAllText("$PWD/secrets/backup_key.json", $env:ETESAL_BACKUP_KEY)
           [IO.File]::WriteAllBytes("$PWD/android/app/upload-keystore.jks",
             [Convert]::FromBase64String(($env:ANDROID_KEYSTORE_BASE64 -replace '\s', '')))
           $props = @($env:ANDROID_KEY_PROPERTIES -split "`r?`n" |
@@ -99,16 +99,16 @@ jobs:
           path: release/${{ steps.version.outputs.version }}/
           if-no-files-found: error
 
-      # the first SignPath request: keqdroid.exe inside the zip and the uninstaller that setup.exe will carry
+      # the first SignPath request: etesaL.exe inside the zip and the uninstaller that setup.exe will carry
       - name: Files to sign
         shell: powershell
         env:
           VER: ${{ steps.version.outputs.version }}
         run: |
           New-Item -ItemType Directory -Force windows-files | Out-Null
-          Copy-Item "release\$env:VER\keqdroid-windows-x64-$env:VER.zip" windows-files\keqdroid-windows-x64.zip
+          Copy-Item "release\$env:VER\etesaL-windows-x64-$env:VER.zip" windows-files\etesaL-windows-x64.zip
           .\tool\build_windows_installer.ps1 -Version $env:VER -BuildDir build\windows\x64\runner\Release `
-            -ExportUninstaller windows-files\keqdroid-uninstaller.exe -Iscc '${{ steps.inno.outputs.iscc }}'
+            -ExportUninstaller windows-files\etesaL-uninstaller.exe -Iscc '${{ steps.inno.outputs.iscc }}'
 
       - id: files
         uses: actions/upload-artifact@v7
@@ -144,11 +144,11 @@ jobs:
       # tool/new_backup_key.dart: without it Linux backups would open in any build
       - name: Backup key
         env:
-          KEQDROID_BACKUP_KEY: ${{ secrets.KEQDROID_BACKUP_KEY }}
+          ETESAL_BACKUP_KEY: ${{ secrets.ETESAL_BACKUP_KEY }}
         run: |
-          if [ -z "$KEQDROID_BACKUP_KEY" ]; then echo "secret KEQDROID_BACKUP_KEY is not set" >&2; exit 1; fi
+          if [ -z "$ETESAL_BACKUP_KEY" ]; then echo "secret ETESAL_BACKUP_KEY is not set" >&2; exit 1; fi
           mkdir -p secrets
-          printf '%s' "$KEQDROID_BACKUP_KEY" > secrets/backup_key.json
+          printf '%s' "$ETESAL_BACKUP_KEY" > secrets/backup_key.json
 
       - name: Build and package
         env:
@@ -161,10 +161,10 @@ jobs:
         run: |
           VER="$(grep -E '^version:' pubspec.yaml | sed -E 's/^version:[[:space:]]*([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/')"
           mkdir -p dist-linux
-          cp "release/$VER/keqdroid-$VER-x86_64.AppImage" \
-             "release/$VER/keqdroid_${VER}_amd64.deb" \
-             "release/$VER/keqdroid-$VER-1.x86_64.rpm" \
-             "release/$VER/keqdroid-$VER-linux-x64.tar.gz" \
+          cp "release/$VER/etesaL-$VER-x86_64.AppImage" \
+             "release/$VER/etesaL_${VER}_amd64.deb" \
+             "release/$VER/etesaL-$VER-1.x86_64.rpm" \
+             "release/$VER/etesaL-$VER-linux-x64.tar.gz" \
              "release/$VER/PKGBUILD" dist-linux/
 
       - uses: actions/upload-artifact@v7
@@ -190,11 +190,11 @@ jobs:
 
       - name: Backup key
         env:
-          KEQDROID_BACKUP_KEY: ${{ secrets.KEQDROID_BACKUP_KEY }}
+          ETESAL_BACKUP_KEY: ${{ secrets.ETESAL_BACKUP_KEY }}
         run: |
-          if [ -z "$KEQDROID_BACKUP_KEY" ]; then echo "secret KEQDROID_BACKUP_KEY is not set" >&2; exit 1; fi
+          if [ -z "$ETESAL_BACKUP_KEY" ]; then echo "secret ETESAL_BACKUP_KEY is not set" >&2; exit 1; fi
           mkdir -p secrets
-          printf '%s' "$KEQDROID_BACKUP_KEY" > secrets/backup_key.json
+          printf '%s' "$ETESAL_BACKUP_KEY" > secrets/backup_key.json
 
       - name: Build and package Apple Silicon and Intel
         run: bash tool/package_macos.sh all
@@ -203,8 +203,8 @@ jobs:
         run: |
           VER="$(grep -E '^version:' pubspec.yaml | sed -E 's/^version:[[:space:]]*([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/')"
           mkdir -p dist-macos
-          cp "release/$VER/keqdroid-$VER-macos-arm64.dmg" \
-             "release/$VER/keqdroid-$VER-macos-x86_64.dmg" dist-macos/
+          cp "release/$VER/etesaL-$VER-macos-arm64.dmg" \
+             "release/$VER/etesaL-$VER-macos-x86_64.dmg" dist-macos/
 
       - uses: actions/upload-artifact@v7
         with:
@@ -268,8 +268,8 @@ jobs:
       - name: Build the installer
         shell: powershell
         run: |
-          Expand-Archive -LiteralPath files\keqdroid-windows-x64.zip -DestinationPath bundle
-          $signedUninstaller = if ($env:SIGNED -eq 'true') { 'files\keqdroid-uninstaller.exe' } else { '' }
+          Expand-Archive -LiteralPath files\etesaL-windows-x64.zip -DestinationPath bundle
+          $signedUninstaller = if ($env:SIGNED -eq 'true') { 'files\etesaL-uninstaller.exe' } else { '' }
           .\tool\build_windows_installer.ps1 -Version $env:VER -BuildDir bundle -OutputDir setup `
             -Iscc '${{ steps.inno.outputs.iscc }}' -SignedUninstaller $signedUninstaller
 
@@ -283,7 +283,7 @@ jobs:
       - id: setup
         uses: actions/upload-artifact@v7
         with:
-          path: setup/keqdroid-windows-x64-${{ env.VER }}-setup.exe
+          path: setup/etesaL-windows-x64-${{ env.VER }}-setup.exe
           archive: false
           if-no-files-found: error
 
@@ -367,16 +367,16 @@ jobs:
       - name: Take the signed Windows zip
         if: needs.sign-windows.result == 'success'
         run: |
-          [ -f signed/keqdroid-windows-x64.zip ] || { echo "SignPath returned no zip"; ls -la signed; exit 1; }
-          cp -f signed/keqdroid-windows-x64.zip "dist/keqdroid-windows-x64-$VER.zip"
+          [ -f signed/etesaL-windows-x64.zip ] || { echo "SignPath returned no zip"; ls -la signed; exit 1; }
+          cp -f signed/etesaL-windows-x64.zip "dist/etesaL-windows-x64-$VER.zip"
 
       - name: All Windows and macOS files are here
         run: |
           for f in \
-            "keqdroid-windows-x64-$VER.zip" \
-            "keqdroid-windows-x64-$VER-setup.exe" \
-            "keqdroid-$VER-macos-arm64.dmg" \
-            "keqdroid-$VER-macos-x86_64.dmg"; do
+            "etesaL-windows-x64-$VER.zip" \
+            "etesaL-windows-x64-$VER-setup.exe" \
+            "etesaL-$VER-macos-arm64.dmg" \
+            "etesaL-$VER-macos-x86_64.dmg"; do
             [ -f "dist/$f" ] || { echo "no $f"; ls -la dist; exit 1; }
           done
 
@@ -391,8 +391,8 @@ jobs:
         run: |
           command -v 7z >/dev/null || command -v 7zz >/dev/null || { sudo apt-get update -y && sudo apt-get install -y 7zip; }
           flutter pub get
-          dart run tool/repack_zip.dart --in "dist/keqdroid-windows-x64-$VER.zip" --out repacked.zip
-          mv -f repacked.zip "dist/keqdroid-windows-x64-$VER.zip"
+          dart run tool/repack_zip.dart --in "dist/etesaL-windows-x64-$VER.zip" --out repacked.zip
+          mv -f repacked.zip "dist/etesaL-windows-x64-$VER.zip"
 
       - name: SHA256SUMS
         shell: pwsh

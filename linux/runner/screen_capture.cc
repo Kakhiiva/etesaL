@@ -12,7 +12,7 @@
 
 namespace {
 
-constexpr char kChannel[] = "keqdroid/linux_screen";
+constexpr char kChannel[] = "etesaL/linux_screen";
 constexpr char kScreenshotIface[] = "org.freedesktop.portal.Screenshot";
 
 FlMethodChannel* g_channel = nullptr;
@@ -32,7 +32,7 @@ bool X11Capturable() { return false; }
 
 const char* Backend() {
   if (X11Capturable()) return "x11";
-  if (keqdroid_portal::HasInterface(kScreenshotIface)) return "portal";
+  if (etesaL_portal::HasInterface(kScreenshotIface)) return "portal";
   return "none";
 }
 
@@ -77,14 +77,14 @@ void CaptureX11(FlMethodCall* call) {
 // interactive false: GNOME один раз спрашивает разрешение, дальше снимает молча
 void CapturePortal(FlMethodCall* call) {
   FlMethodCall* pending = FL_METHOD_CALL(g_object_ref(call));
-  const std::string token = keqdroid_portal::NextToken();
+  const std::string token = etesaL_portal::NextToken();
   GVariantBuilder options;
   g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
   g_variant_builder_add(&options, "{sv}", "handle_token",
                         g_variant_new_string(token.c_str()));
   g_variant_builder_add(&options, "{sv}", "interactive",
                         g_variant_new_boolean(FALSE));
-  keqdroid_portal::Call(
+  etesaL_portal::Call(
       kScreenshotIface, "Screenshot", g_variant_new("(sa{sv})", "", &options),
       token, [pending](guint response, GVariant* results) {
         const gchar* uri = nullptr;
@@ -116,7 +116,7 @@ void HandleMethodCall(FlMethodChannel*, FlMethodCall* call, gpointer) {
   if (g_strcmp0(name, "capture") == 0) {
     if (X11Capturable()) {
       CaptureX11(call);
-    } else if (keqdroid_portal::HasInterface(kScreenshotIface)) {
+    } else if (etesaL_portal::HasInterface(kScreenshotIface)) {
       CapturePortal(call);
     } else {
       RespondCaptureError(call, "No way to capture the screen here");
@@ -128,7 +128,7 @@ void HandleMethodCall(FlMethodChannel*, FlMethodCall* call, gpointer) {
 
 }  // namespace
 
-void keqdroid_screen_capture_register(FlBinaryMessenger* messenger) {
+void etesaL_screen_capture_register(FlBinaryMessenger* messenger) {
   if (g_channel != nullptr) return;
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   g_channel =

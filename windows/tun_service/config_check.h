@@ -1,5 +1,5 @@
-#ifndef KEQDROID_TUN_CONFIG_CHECK_H_
-#define KEQDROID_TUN_CONFIG_CHECK_H_
+#ifndef ETESAL_TUN_CONFIG_CHECK_H_
+#define ETESAL_TUN_CONFIG_CHECK_H_
 
 #include <string>
 
@@ -11,4 +11,4 @@ bool XrayConfigIsSafe(const std::string& json);
 // mihomo держит пути внутри своего дома сам; отклоняем то, что меняет систему или открывает сокет на диске
 bool MihomoConfigIsSafe(const std::string& json);
 
-#endif  // KEQDROID_TUN_CONFIG_CHECK_H_
+#endif  // ETESAL_TUN_CONFIG_CHECK_H_

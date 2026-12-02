@@ -36,7 +36,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $outDir = Join-Path $root 'assets\bin\windows'
-$tmpDir = Join-Path $env:TEMP ('keqdroid_geo_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$tmpDir = Join-Path $env:TEMP ('etesaL_geo_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
 

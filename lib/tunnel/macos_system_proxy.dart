@@ -26,7 +26,7 @@ class MacosSystemProxy {
 
   static const _tool = '/usr/sbin/networksetup';
   static const _host = '127.0.0.1';
-  static const _appliedKey = '__keqdroid_applied__';
+  static const _appliedKey = '__etesaL_applied__';
   static const bypassDomains = [
     'localhost',
     '127.0.0.1',

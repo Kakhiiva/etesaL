@@ -25,13 +25,13 @@ import (
 )
 
 const (
-	serviceLabel = "com.keqdroid.tun"
-	plistPath    = "/Library/LaunchDaemons/com.keqdroid.tun.plist"
-	installDir   = "/Library/Application Support/keqdroid-tun"
+	serviceLabel = "com.etesaL.tun"
+	plistPath    = "/Library/LaunchDaemons/com.etesaL.tun.plist"
+	installDir   = "/Library/Application Support/etesaL-tun"
 	binDir       = installDir + "/bin"
 	runDir       = installDir + "/run"
 	uidPath      = installDir + "/allowed_uid"
-	sockDir      = "/var/run/keqdroid-tun"
+	sockDir      = "/var/run/etesaL-tun"
 	sockPath     = sockDir + "/tun.sock"
 	tunIfName    = "utun99"
 
@@ -44,10 +44,10 @@ const launchdPlist = `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>com.keqdroid.tun</string>
+	<string>com.etesaL.tun</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Library/Application Support/keqdroid-tun/bin/keqdroid-tun</string>
+		<string>/Library/Application Support/etesaL-tun/bin/etesaL-tun</string>
 		<string>--daemon</string>
 	</array>
 	<key>RunAtLoad</key>
@@ -109,7 +109,7 @@ func installDaemon(uid int, bundleBinDir string) error {
 		name string
 		data []byte
 	}{
-		{"keqdroid-tun", selfBytes},
+		{"etesaL-tun", selfBytes},
 		{"xray", xrayBytes},
 		{"mihomo", mihomoBytes},
 	} {
@@ -189,7 +189,7 @@ func startLaunchdJob() error {
 
 func unlockImmutableTree() {
 	_ = unix.Chflags(binDir, 0)
-	for _, name := range []string{"keqdroid-tun", "xray", "mihomo"} {
+	for _, name := range []string{"etesaL-tun", "xray", "mihomo"} {
 		_ = unix.Chflags(filepath.Join(binDir, name), 0)
 	}
 }

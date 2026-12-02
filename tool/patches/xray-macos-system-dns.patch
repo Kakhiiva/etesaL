@@ -400,7 +400,7 @@ index 0000000..6c405e3
 +	if _, err := rand.Read(id[:]); err != nil {
 +		return nil, err
 +	}
-+	storeKey := "State:/Network/Service/keqdroid-xray-" + hex.EncodeToString(id[:]) + "/DNS"
++	storeKey := "State:/Network/Service/etesaL-xray-" + hex.EncodeToString(id[:]) + "/DNS"
 +
 +	addrs := make([]string, len(servers))
 +	for i, s := range servers {
@@ -471,7 +471,7 @@ index 0000000..6c405e3
 +	}
 +	defer f.release(dict)
 +
-+	label, err := f.cfString("keqdroid-xray " + ifaceName)
++	label, err := f.cfString("etesaL-xray " + ifaceName)
 +	if err != nil {
 +		return nil, err
 +	}

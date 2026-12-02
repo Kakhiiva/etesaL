@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/models/app_settings.dart';
-import 'package:keqdroid/models/routing_profile.dart';
-import 'package:keqdroid/models/traffic_route.dart';
-import 'package:keqdroid/services/settings_backup_service.dart';
+import 'package:etesaL/models/app_settings.dart';
+import 'package:etesaL/models/routing_profile.dart';
+import 'package:etesaL/models/traffic_route.dart';
+import 'package:etesaL/services/settings_backup_service.dart';
 
 import '../helpers/test_storage.dart';
 
@@ -37,7 +37,7 @@ void main() {
       from,
       sections: {BackupSection.appSettings},
     );
-    final backup = KeqdroidBackup.fromJson(
+    final backup = EtesaLBackup.fromJson(
       jsonDecode(built.toJsonString()) as Map<String, dynamic>,
     );
 
@@ -65,7 +65,7 @@ void main() {
       from,
       sections: {BackupSection.appSettings},
     );
-    final backup = KeqdroidBackup.fromJson(
+    final backup = EtesaLBackup.fromJson(
       jsonDecode(built.toJsonString()) as Map<String, dynamic>,
     );
 
@@ -86,7 +86,7 @@ void main() {
     await to.saveRoutingProfiles(const [RoutingProfile(id: 'p', name: 'P')]);
     await SettingsBackupService.applyBackup(
       to,
-      backup: KeqdroidBackup(
+      backup: EtesaLBackup(
         version: 1,
         exportedAt: DateTime(2026, 10),
         data: {
@@ -102,7 +102,7 @@ void main() {
   test(
     'копия до маршрутов: списки становятся маршрутами, свои остаются',
     () async {
-      final backup = KeqdroidBackup(
+      final backup = EtesaLBackup(
         version: 1,
         exportedAt: DateTime(2026, 9),
         data: {
@@ -142,7 +142,7 @@ void main() {
   );
 
   test('копия без списков маршрутов не трогает', () async {
-    final backup = KeqdroidBackup(
+    final backup = EtesaLBackup(
       version: 1,
       exportedAt: DateTime(2026, 9),
       data: {

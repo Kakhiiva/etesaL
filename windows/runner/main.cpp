@@ -15,11 +15,11 @@
 namespace {
 
 constexpr wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
-constexpr wchar_t kWindowTitle[] = L"keqdroid";
-constexpr wchar_t kSingleInstanceMutex[] = L"Local\\KeqDroid.SingleInstance";
+constexpr wchar_t kWindowTitle[] = L"EtesaL";
+constexpr wchar_t kSingleInstanceMutex[] = L"Local\\EtesaL.SingleInstance";
 constexpr wchar_t kAdminRestartFlag[] = L"--admin-restart";
 constexpr wchar_t kAutostartFlag[] = L"--autostart";
-// зовёт установщик (windows/installer/keqdroid.iss), окно не создаётся
+// зовёт установщик (windows/installer/etesaL.iss), окно не создаётся
 constexpr wchar_t kUninstallCleanupFlag[] = L"--uninstall-cleanup";
 constexpr wchar_t kAdoptAutostartFlag[] = L"--adopt-autostart";
 constexpr UINT kAutostartConnectMsg = WM_APP + 100;
@@ -110,15 +110,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
   if (HasCommandLineFlag(kUninstallCleanupFlag)) {
-    KeqdroidKillOrphanCores();
-    KeqdroidClearStaleSystemProxy();
-    KeqdroidRemoveAutostartOfThisExe();
-    KeqdroidUnregisterUrlProtocols();
+    EtesaLKillOrphanCores();
+    EtesaLClearStaleSystemProxy();
+    EtesaLRemoveAutostartOfThisExe();
+    EtesaLUnregisterUrlProtocols();
     ::CoUninitialize();
     return EXIT_SUCCESS;
   }
   if (HasCommandLineFlag(kAdoptAutostartFlag)) {
-    KeqdroidAdoptElevatedAutostart();
+    EtesaLAdoptElevatedAutostart();
     ::CoUninitialize();
     return EXIT_SUCCESS;
   }
@@ -131,8 +131,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   const bool admin_restart = HasAdminRestartFlag();
-  const std::string deep_link = KeqdroidDeepLinkFromCommandLine();
-  const bool start_in_tray = HasAutostartFlag() && KeqdroidAutostartInTray();
+  const std::string deep_link = EtesaLDeepLinkFromCommandLine();
+  const bool start_in_tray = HasAutostartFlag() && EtesaLAutostartInTray();
 
   if (admin_restart) {
     for (int attempt = 0; attempt < 100; ++attempt) {
@@ -158,7 +158,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     if (g_instance_mutex != nullptr &&
         ::GetLastError() == ERROR_ALREADY_EXISTS) {
       if (!deep_link.empty()) {
-        KeqdroidForwardDeepLinkToRunningInstance(WaitForExistingWindow(),
+        EtesaLForwardDeepLinkToRunningInstance(WaitForExistingWindow(),
                                                  deep_link);
       }
       if (HasAutostartFlag()) {
@@ -175,20 +175,20 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   }
 
   // на каждом старте: приложение портативное и обновляет себя на месте, путь иначе никто не поправит
-  KeqdroidRegisterUrlProtocols();
+  EtesaLRegisterUrlProtocols();
   if (!deep_link.empty()) {
-    KeqdroidSetPendingDeepLink(deep_link);
+    EtesaLSetPendingDeepLink(deep_link);
   }
 
   FlutterWindow window(project);
   window.SetShowOnFirstFrame(!start_in_tray);
   const Win32Window::Size size(920, 720);
   const Win32Window::Point origin = Win32Window::ComputeCenteredOrigin(size);
-  if (!window.Create(L"keqdroid", origin, size)) {
+  if (!window.Create(L"etesaL", origin, size)) {
     return EXIT_FAILURE;
   }
   bool restore_maximized = false;
-  if (KeqdroidRestoreWindowPlacement(window.GetHandle(), &restore_maximized) &&
+  if (EtesaLRestoreWindowPlacement(window.GetHandle(), &restore_maximized) &&
       restore_maximized) {
     window.SetPreferredShowCommand(SW_SHOWMAXIMIZED);
   }

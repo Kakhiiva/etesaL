@@ -1,5 +1,5 @@
 {
-  description = "keqdroid proxy and VPN client";
+  description = "etesaL proxy and VPN client";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -9,33 +9,33 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       inherit (nixpkgs) lib;
-      keqdroid = pkgs.callPackage ./nix/package.nix { };
+      etesaL = pkgs.callPackage ./nix/package.nix { };
     in
     {
       packages.${system} = {
-        inherit keqdroid;
-        default = keqdroid;
+        inherit etesaL;
+        default = etesaL;
       };
 
       apps.${system} = {
-        keqdroid = {
+        etesaL = {
           type = "app";
-          program = lib.getExe keqdroid;
-          meta = keqdroid.meta;
+          program = lib.getExe etesaL;
+          meta = etesaL.meta;
         };
-        default = self.apps.${system}.keqdroid;
+        default = self.apps.${system}.etesaL;
       };
 
       overlays = {
-        keqdroid = final: _prev: {
-          keqdroid = final.callPackage ./nix/package.nix { };
+        etesaL = final: _prev: {
+          etesaL = final.callPackage ./nix/package.nix { };
         };
-        default = self.overlays.keqdroid;
+        default = self.overlays.etesaL;
       };
 
       nixosModules = {
-        keqdroid = import ./nix/module.nix;
-        default = self.nixosModules.keqdroid;
+        etesaL = import ./nix/module.nix;
+        default = self.nixosModules.etesaL;
       };
 
       formatter.${system} = pkgs.nixfmt-tree;

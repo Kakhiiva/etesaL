@@ -9,7 +9,7 @@
 
 // условие и удаление как в AdapterCleanupOrphanedDevices wintun 0.14.1; там уборку делает фоновый поток ядра,
 // и ядро, вышедшее или убитое сразу после неудачи, её не дожидается
-std::vector<std::wstring> KeqdroidRemoveStaleWintunAdapters(
+std::vector<std::wstring> EtesaLRemoveStaleWintunAdapters(
     const std::vector<std::wstring>& instance_ids) {
   std::vector<std::wstring> removed;
   HDEVINFO devices = ::SetupDiGetClassDevsExW(

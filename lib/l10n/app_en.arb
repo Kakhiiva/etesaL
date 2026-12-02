@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "keqdroid",
+  "appTitle": "EtesaL",
   "vpnConnectedTo": "Connected to: {serverName}",
   "@vpnConnectedTo": {
     "placeholders": {
@@ -102,7 +102,7 @@
   "settingsRoutingFinalTitle": "Everything else",
   "settingsRoutingReconnect": "Reconnect",
   "routingCheatSheetTitle": "How to write rules",
-  "routingCheatSheetBody": "A route reads “who → what → where”. In Custom sites each line is a domain, an IP, a geo tag or a link to a list, and where they go is the route’s own choice: direct, via VPN or blocked.\n\n## Domains\nvk.com — the domain itself and all its subdomains\nru — anything ending in .ru (a bare word, no dot)\n.example.com and *.example.com — the same as example.com\nfull:example.com — exactly this host, no subdomains\nregexp:… — a regex, if you really need to get fancy\n\n## IP addresses\n1.2.3.4 — a single address\n10.0.0.0/8 — a whole range (CIDR)\n\n## GeoIP: by country\ngeoip:ru — every Russian IP. Swap ru for any country: us, de, cn, ua, kz…\nPlus ready-made bundles: geoip:private (LAN), geoip:telegram, geoip:google.\nNeed it by country? This is the one, geoip knows them all.\n\n## GeoSite: ready-made lists\ngeosite:google, geosite:netflix, geosite:telegram, geosite:category-ads-all…\nThese aren't countries but service categories someone already put together for you.\nHardly any countries here (just geolocation-cn and geolocation-!cn), so by-country is really geoip's job.\n\n## On PC\nGeo works the same as on the phone. It just needs geoip.dat and geosite.dat sitting next to keqdroid.exe. A release build already has them there. If geo rules look ignored, check those two files first.\n\n## Order\nTop to bottom, as on the screen: blocking, specific apps, all apps. Among all apps, a new Direct route lands above Via VPN. You can change the order: press and hold a route, then drag it up or down. Your server always goes direct before anything else, or you would get a loop. Whatever matches no route follows the Everything else row.",
+  "routingCheatSheetBody": "A route reads “who → what → where”. In Custom sites each line is a domain, an IP, a geo tag or a link to a list, and where they go is the route’s own choice: direct, via VPN or blocked.\n\n## Domains\nvk.com — the domain itself and all its subdomains\nru — anything ending in .ru (a bare word, no dot)\n.example.com and *.example.com — the same as example.com\nfull:example.com — exactly this host, no subdomains\nregexp:… — a regex, if you really need to get fancy\n\n## IP addresses\n1.2.3.4 — a single address\n10.0.0.0/8 — a whole range (CIDR)\n\n## GeoIP: by country\ngeoip:ru — every Russian IP. Swap ru for any country: us, de, cn, ua, kz…\nPlus ready-made bundles: geoip:private (LAN), geoip:telegram, geoip:google.\nNeed it by country? This is the one, geoip knows them all.\n\n## GeoSite: ready-made lists\ngeosite:google, geosite:netflix, geosite:telegram, geosite:category-ads-all…\nThese aren't countries but service categories someone already put together for you.\nHardly any countries here (just geolocation-cn and geolocation-!cn), so by-country is really geoip's job.\n\n## On PC\nGeo works the same as on the phone. It just needs geoip.dat and geosite.dat sitting next to etesaL.exe. A release build already has them there. If geo rules look ignored, check those two files first.\n\n## Order\nTop to bottom, as on the screen: blocking, specific apps, all apps. Among all apps, a new Direct route lands above Via VPN. You can change the order: press and hold a route, then drag it up or down. Your server always goes direct before anything else, or you would get a loop. Whatever matches no route follows the Everything else row.",
   "settingsRoutingItemCount": "{count, plural, =0{empty} =1{1 entry} other{{count} entries}}",
   "@settingsRoutingItemCount": {
     "placeholders": {
@@ -988,10 +988,10 @@
   "settingsAutoConnectRequiresAutostart": "Enable \"Start with Windows\" first",
   "settingsAutoConnectRequiresLogin": "Enable \"Start at login\" first",
   "desktopTunServiceTitle": "Service for TUN",
-  "desktopTunServiceMessage": "TUN mode runs through the keqdroid service. It is installed once: Windows asks for permission, and after that TUN turns on without it and without a restart.",
-  "desktopTunServiceUpdateMessage": "The app was updated, and the keqdroid service for TUN needs updating too. Windows asks for permission.",
-  "desktopTunServiceMessageMacos": "TUN mode runs through the keqdroid service. It is installed once: macOS asks for an administrator password, and after that TUN turns on without it and without a restart.",
-  "desktopTunServiceUpdateMessageMacos": "The app was updated, and the keqdroid service for TUN needs updating too. macOS asks for an administrator password.",
+  "desktopTunServiceMessage": "TUN mode runs through the EtesaL service. It is installed once: Windows asks for permission, and after that TUN turns on without it and without a restart.",
+  "desktopTunServiceUpdateMessage": "The app was updated, and the EtesaL service for TUN needs updating too. Windows asks for permission.",
+  "desktopTunServiceMessageMacos": "TUN mode runs through the EtesaL service. It is installed once: macOS asks for an administrator password, and after that TUN turns on without it and without a restart.",
+  "desktopTunServiceUpdateMessageMacos": "The app was updated, and the EtesaL service for TUN needs updating too. macOS asks for an administrator password.",
   "desktopTunServiceInstall": "Install the service",
   "desktopTunServiceUpdate": "Update the service",
   "desktopTunServiceCancel": "Cancel",
@@ -1149,7 +1149,7 @@
   },
   "tvReceiveTitle": "Receive from phone",
   "tvReceiveSubtitle": "A subscription from your phone over Wi-Fi",
-  "tvReceiveHint": "Scan the code in keqdroid on your phone. The phone and the TV must be on the same Wi-Fi network.",
+  "tvReceiveHint": "Scan the code in EtesaL on your phone. The phone and the TV must be on the same Wi-Fi network.",
   "tvReceiveWaiting": "Waiting for a subscription…",
   "tvReceiveGot": "Received: {name}",
   "@tvReceiveGot": {
@@ -1215,7 +1215,7 @@
   "errorTunAdapterRefusedAction": "Connect again in a minute or restart the computer. Proxy mode still works.",
   "errorPolkitMissingTitle": "Polkit Required",
   "errorPolkitMissingMessage": "TUN mode starts the core as root through pkexec, and polkit is not installed.",
-  "errorPolkitMissingAction": "Install polkit together with an authentication agent, run the app as root (sudo -E keqdroid), or switch to Proxy mode in settings.",
+  "errorPolkitMissingAction": "Install polkit together with an authentication agent, run the app as root (sudo -E etesaL), or switch to Proxy mode in settings.",
   "errorPolkitNoAgentTitle": "Polkit Required",
   "errorPolkitNoAgentMessage": "Nothing answered the request for root: no polkit authentication agent is running.",
   "errorPolkitNoAgentAction": "Start a polkit agent for your desktop (polkit-gnome, lxqt-policykit and the like), or switch to Proxy mode in settings.",
@@ -1760,8 +1760,8 @@
     }
   },
   "backupTransferRetry": "Try again",
-  "backupTransferNotOurCode": "This is not a keqdroid backup code",
-  "backupTransferUnreachable": "The device does not answer. Both must be on the same Wi-Fi network, and on a computer keqdroid must be allowed in the firewall",
+  "backupTransferNotOurCode": "This is not an EtesaL backup code",
+  "backupTransferUnreachable": "The device does not answer. Both must be on the same Wi-Fi network, and on a computer EtesaL must be allowed in the firewall",
   "backupTransferExpired": "The code was already used or closed. Open it again on the other device",
   "backupTransferRejected": "Could not transfer the backup: {error}",
   "@backupTransferRejected": {
@@ -1769,5 +1769,5 @@
       "error": {}
     }
   },
-  "backupFromReleaseBuild": "This backup was made by a keqdroid release, and this build does not have its key"
+  "backupFromReleaseBuild": "This backup was made by an EtesaL release, and this build does not have its key"
 }

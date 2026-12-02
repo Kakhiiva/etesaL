@@ -8,18 +8,18 @@
 
 // привязки шлёт Dart, WM_HOTKEY уходит обратно как onHotkeyPressed с id действия
 
-struct KeqdroidHotkeySpec {
+struct EtesaLHotkeySpec {
   std::string action;
   UINT modifiers = 0;    // MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN.
   UINT virtual_key = 0;  // VK_* code.
 };
 
 // возвращает действия, которые не встали: сочетание занято другим приложением
-std::vector<std::string> KeqdroidApplyHotkeys(
-    HWND hwnd, const std::vector<KeqdroidHotkeySpec>& specs);
+std::vector<std::string> EtesaLApplyHotkeys(
+    HWND hwnd, const std::vector<EtesaLHotkeySpec>& specs);
 
-std::string KeqdroidHotkeyActionForId(int hotkey_id);
+std::string EtesaLHotkeyActionForId(int hotkey_id);
 
-void KeqdroidUnregisterAllHotkeys(HWND hwnd);
+void EtesaLUnregisterAllHotkeys(HWND hwnd);
 
 #endif  // RUNNER_WINDOWS_HOTKEYS_H_

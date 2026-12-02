@@ -10,7 +10,7 @@ namespace {
 constexpr ULONG_PTR kCopyDataId = 0x4B455144;  // 'KEQD'
 
 // схемы вписаны в настройки чужих панелей, переименовать нельзя (lib/utils/subscription_deep_link.dart)
-const wchar_t* const kSchemes[] = {L"keqdroid", L"keqdis"};
+const wchar_t* const kSchemes[] = {L"etesal", L"keqdis"};
 
 std::string WideToUtf8(const std::wstring& text) {
   if (text.empty()) {
@@ -80,7 +80,7 @@ void RegisterScheme(const wchar_t* scheme, const std::wstring& exe_path) {
     return;
   }
 
-  WriteValue(base, nullptr, std::wstring(L"URL:KeqDroid link"));
+  WriteValue(base, nullptr, std::wstring(L"URL:EtesaL link"));
   // по этому пустому значению Windows считает ключ обработчиком протокола, а не ассоциацией файла
   WriteValue(base, L"URL Protocol", std::wstring());
   WriteValue(base + L"\\DefaultIcon", nullptr, exe_path + L",0");
@@ -89,7 +89,7 @@ void RegisterScheme(const wchar_t* scheme, const std::wstring& exe_path) {
 
 }  // namespace
 
-void KeqdroidRegisterUrlProtocols() {
+void EtesaLRegisterUrlProtocols() {
   const std::wstring exe_path = ExecutablePath();
   if (exe_path.empty()) {
     return;
@@ -99,7 +99,7 @@ void KeqdroidRegisterUrlProtocols() {
   }
 }
 
-void KeqdroidUnregisterUrlProtocols() {
+void EtesaLUnregisterUrlProtocols() {
   const std::wstring exe_path = ExecutablePath();
   if (exe_path.empty()) {
     return;
@@ -115,7 +115,7 @@ void KeqdroidUnregisterUrlProtocols() {
   }
 }
 
-std::string KeqdroidDeepLinkFromCommandLine() {
+std::string EtesaLDeepLinkFromCommandLine() {
   int argc = 0;
   wchar_t** argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
   if (argv == nullptr) {
@@ -137,7 +137,7 @@ std::string KeqdroidDeepLinkFromCommandLine() {
   return url;
 }
 
-bool KeqdroidForwardDeepLinkToRunningInstance(HWND target,
+bool EtesaLForwardDeepLinkToRunningInstance(HWND target,
                                               const std::string& url) {
   if (target == nullptr || url.empty()) {
     return false;
@@ -154,14 +154,14 @@ bool KeqdroidForwardDeepLinkToRunningInstance(HWND target,
                                SMTO_ABORTIFHUNG, 5000, &unused) != 0;
 }
 
-void KeqdroidAllowDeepLinkMessages(HWND hwnd) {
+void EtesaLAllowDeepLinkMessages(HWND hwnd) {
   if (hwnd == nullptr) {
     return;
   }
   ::ChangeWindowMessageFilterEx(hwnd, WM_COPYDATA, MSGFLT_ALLOW, nullptr);
 }
 
-bool KeqdroidDeepLinkFromCopyData(LPARAM lparam, std::string* url) {
+bool EtesaLDeepLinkFromCopyData(LPARAM lparam, std::string* url) {
   const auto* payload = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
   if (payload == nullptr || payload->dwData != kCopyDataId ||
       payload->lpData == nullptr || payload->cbData == 0) {

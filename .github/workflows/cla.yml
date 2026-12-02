@@ -23,10 +23,10 @@ jobs:
       - uses: actions/github-script@v9
         with:
           script: |
-            const PHRASE = 'I have read the keqdroid CLA and I agree to its terms';
+            const PHRASE = 'I have read the etesaL CLA and I agree to its terms';
             const BRANCH = 'cla-signatures';
             const FILE = 'signatures.json';
-            const MARKER = '<!-- keqdroid-cla -->';
+            const MARKER = '<!-- etesaL-cla -->';
             const { owner, repo } = context.repo;
             const defaultBranch = context.payload.repository.default_branch;
             const claUrl = `https://github.com/${owner}/${repo}/blob/${defaultBranch}/CLA.md`;

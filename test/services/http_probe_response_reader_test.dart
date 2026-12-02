@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/services/http_probe_response_reader.dart';
+import 'package:etesaL/services/http_probe_response_reader.dart';
 
 void main() {
   late DateTime deadline;

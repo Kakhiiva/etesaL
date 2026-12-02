@@ -1,6 +1,6 @@
 The metrics endpoint serves the counters and nothing else.
 
-keqdroid reads traffic counters from the metrics endpoint (/debug/vars) on
+etesaL reads traffic counters from the metrics endpoint (/debug/vars) on
 127.0.0.1. Any program on the machine can reach that port, and upstream also
 serves net/http/pprof there: goroutine and heap profiles, a CPU profile, the
 command line. Only /debug/vars stays.
@@ -20,7 +20,7 @@ index 6d1cff7..ab87961 100644
  		strings.Contains(errText, "use of closed network connection")
  }
  
-+// keqdroid patch, see tool/patches/xray-desktop-metrics.patch: the app reads
++// etesaL patch, see tool/patches/xray-desktop-metrics.patch: the app reads
 +// the counters here, and any program on the machine can reach this port, so
 +// the profiler and its memory dumps stay off
  func (p *MetricsHandler) httpHandler() http.Handler {

@@ -18,7 +18,7 @@ class MacosTunService {
   MacosTunService._();
 
   static const plistPath = '/Library/LaunchDaemons/com.etesaL.tun.plist';
-  static const socketDir = '/var/run/keqdroid-tun';
+  static const socketDir = '/var/run/etesaL-tun';
   static const socketPath = '$socketDir/tun.sock';
   static const _protocolVersion = '1';
   static const _maxFrameBytes = 64 << 20;
@@ -94,7 +94,7 @@ class MacosTunService {
     final daemonBin = MacosCorePaths.daemonExecutable();
     if (daemonBin == null) {
       AppLogger.instance.warn(
-        'keqdroid-tun binary is missing next to macOS cores',
+        'etesaL-tun binary is missing next to macOS cores',
       );
       return (ok: false, cancelled: false);
     }
@@ -124,7 +124,7 @@ class MacosTunService {
   static Future<({bool ok, bool cancelled})> uninstall() async {
     final daemonBin =
         MacosCorePaths.daemonExecutable() ??
-        '/Library/Application Support/keqdroid-tun/bin/keqdroid-tun';
+        '/Library/Application Support/etesaL-tun/bin/etesaL-tun';
     if (!File(daemonBin).existsSync() && runAdminOverride == null) {
       return (ok: !isInstalledSync(), cancelled: false);
     }
@@ -157,7 +157,7 @@ class MacosTunService {
     try {
       client = await _openFrameClient();
     } catch (e) {
-      throw ProcessException('keqdroid-tun', [
+      throw ProcessException('etesaL-tun', [
         kind,
       ], 'TUN service is unreachable: $e');
     }
@@ -171,13 +171,13 @@ class MacosTunService {
       );
       if (reply.startsWith('error\n')) {
         await client.close();
-        throw ProcessException('keqdroid-tun', [
+        throw ProcessException('etesaL-tun', [
           kind,
         ], 'TUN service: ${reply.substring('error\n'.length)}');
       }
       if (!reply.startsWith('ok\n')) {
         await client.close();
-        throw ProcessException('keqdroid-tun', [
+        throw ProcessException('etesaL-tun', [
           kind,
         ], 'TUN service returned unexpected response: $reply');
       }
@@ -191,7 +191,7 @@ class MacosTunService {
     } catch (e) {
       await client.close();
       if (e is ProcessException) rethrow;
-      throw ProcessException('keqdroid-tun', [kind], 'TUN service: $e');
+      throw ProcessException('etesaL-tun', [kind], 'TUN service: $e');
     }
   }
 

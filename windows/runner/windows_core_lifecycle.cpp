@@ -10,16 +10,16 @@ namespace {
 
 HANDLE g_core_job = nullptr;
 
-std::wstring KeqdroidDataDir() {
+std::wstring EtesaLDataDir() {
   wchar_t appdata[MAX_PATH] = {};
   if (FAILED(SHGetFolderPathW(nullptr, CSIDL_APPDATA, nullptr, 0, appdata))) {
     return L"";
   }
-  return std::wstring(appdata) + L"\\com.keqdroid\\keqdroid";
+  return std::wstring(appdata) + L"\\com.etesaL\\etesaL";
 }
 
 std::wstring CorePidFilePath() {
-  const std::wstring dir = KeqdroidDataDir();
+  const std::wstring dir = EtesaLDataDir();
   if (dir.empty()) {
     return L"";
   }
@@ -27,7 +27,7 @@ std::wstring CorePidFilePath() {
 }
 
 void EnsureDataDir() {
-  const std::wstring dir = KeqdroidDataDir();
+  const std::wstring dir = EtesaLDataDir();
   if (dir.empty()) {
     return;
   }
@@ -35,7 +35,7 @@ void EnsureDataDir() {
   if (FAILED(SHGetFolderPathW(nullptr, CSIDL_APPDATA, nullptr, 0, appdata))) {
     return;
   }
-  CreateDirectoryW((std::wstring(appdata) + L"\\com.keqdroid").c_str(), nullptr);
+  CreateDirectoryW((std::wstring(appdata) + L"\\com.etesaL").c_str(), nullptr);
   CreateDirectoryW(dir.c_str(), nullptr);
 }
 
@@ -78,7 +78,7 @@ bool EndsWithIgnoreCase(const std::wstring& value, const std::wstring& suffix) {
   return _wcsicmp(tail.c_str(), suffix.c_str()) == 0;
 }
 
-bool IsKeqdroidCoreProcess(DWORD pid) {
+bool IsEtesaLCoreProcess(DWORD pid) {
   HANDLE process = ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
   if (process == nullptr) {
     return false;
@@ -160,7 +160,7 @@ int KillOrphanCoresFromPidFile() {
   std::vector<DWORD> survivors;
   for (const DWORD pid : pids) {
     // pid могли отдать чужому процессу, TerminateProcess по нему был бы диверсией
-    if (!IsKeqdroidCoreProcess(pid)) {
+    if (!IsEtesaLCoreProcess(pid)) {
       continue;  // мёртв или уже не наш, забываем
     }
     if (TerminatePid(pid)) {
@@ -181,20 +181,20 @@ int KillOrphanCoresFromPidFile() {
 
 }  // namespace
 
-void KeqdroidInitCoreProcessGuard() {
+void EtesaLInitCoreProcessGuard() {
   EnsureCoreJobObject();
   KillOrphanCoresFromPidFile();
 }
 
-void KeqdroidKillOrphanCores() {
+void EtesaLKillOrphanCores() {
   KillOrphanCoresFromPidFile();
 }
 
-void KeqdroidAttachCoreProcess(DWORD pid) {
+void EtesaLAttachCoreProcess(DWORD pid) {
   AttachProcessToCoreJob(pid);
 }
 
-void KeqdroidRegisterSessionCoreProcesses(DWORD xray_pid, DWORD singbox_pid) {
+void EtesaLRegisterSessionCoreProcesses(DWORD xray_pid, DWORD singbox_pid) {
   EnsureCoreJobObject();
   if (xray_pid != 0) {
     AttachProcessToCoreJob(xray_pid);
@@ -205,6 +205,6 @@ void KeqdroidRegisterSessionCoreProcesses(DWORD xray_pid, DWORD singbox_pid) {
   WritePidFile({xray_pid, singbox_pid});
 }
 
-void KeqdroidClearSessionCoreProcesses() {
+void EtesaLClearSessionCoreProcesses() {
   ClearPidFile();
 }

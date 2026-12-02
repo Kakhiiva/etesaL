@@ -1,6 +1,6 @@
 Answer DNS that the app cannot tie to an owner with addresses only.
 
-With "only selected apps" in keqdroid's VPN the system's own DNS arrives in
+With "only selected apps" in etesaL's VPN the system's own DNS arrives in
 the tun with no owner the VPN may see (OEM firmware sending app queries as
 AID_DNS, the network stack resolving the Private DNS server name). The app
 recognizes it by address, our DNS in the tun, and answers empty so the guard
@@ -27,7 +27,7 @@ diff --git a/component/resolver/relay.go b/component/resolver/relay.go
 +type addressesOnlyKey struct{}
 +
 +// WithAddressesOnly makes the relay answer only A and AAAA questions and
-+// refuse the rest, as xray's dns outbound does. keqdroid, see
++// refuse the rest, as xray's dns outbound does. etesaL, see
 +// tool/patches/mihomo-uid-owner-hijack-addresses.patch.
 +func WithAddressesOnly(ctx context.Context) context.Context {
 +	return context.WithValue(ctx, addressesOnlyKey{}, true)
@@ -70,7 +70,7 @@ new file mode 100644
 +	D "github.com/miekg/dns"
 +)
 +
-+// keqdroid: queries the app could not tie to an owner get addresses only,
++// etesaL: queries the app could not tie to an owner get addresses only,
 +// see tool/patches/mihomo-uid-owner-hijack-addresses.patch
 +func TestRelayAddressesOnly(t *testing.T) {
 +	ask := func(name string, qtype, qclass uint16) []byte {
@@ -156,7 +156,7 @@ diff --git a/listener/sing_tun/owner_android.go b/listener/sing_tun/owner_androi
  	return err == nil && pkg == outsideVPNOwner
  }
 +
-+// keqdroid: with only selected apps in the VPN the system's own DNS arrives
++// etesaL: with only selected apps in the VPN the system's own DNS arrives
 +// with no owner the VPN may see, and the app answers empty for it so the
 +// guard lets it through. An app outside the VPN can send its query to the
 +// same address, so such queries get addresses only: "whoami.cloudflare TXT

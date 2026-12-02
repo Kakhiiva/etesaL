@@ -52,7 +52,7 @@ class _BackupRestoreScreenState extends ConsumerState<_BackupRestoreScreen> {
           .split('.')
           .first;
       final fileName =
-          'keqdroid-backup-$stamp.${SettingsBackupService.fileExtension}';
+          'etesaL-backup-$stamp.${SettingsBackupService.fileExtension}';
 
       final savedPath = await AppFileDialogs.saveFile(
         dialogTitle: l10n.settingsSelectLocation,
@@ -122,7 +122,7 @@ class _BackupRestoreScreenState extends ConsumerState<_BackupRestoreScreen> {
     }
   }
 
-  Future<void> _restore(KeqdroidBackup backup) async {
+  Future<void> _restore(EtesaLBackup backup) async {
     final restored = await restoreBackupInteractive(context, ref, backup);
     if (restored == null || !mounted) return;
     AppSnack.of(context).showSnackBar(

@@ -18,7 +18,7 @@ diff --git a/common/xudp/xudp.go b/common/xudp/xudp.go
  
 +type globalIDScopeKey struct{}
 +
-+// keqdroid: no scope keeps the upstream hash; an empty scope is still scoped.
++// etesaL: no scope keeps the upstream hash; an empty scope is still scoped.
 +func ContextWithGlobalIDScope(ctx context.Context, scope string) context.Context {
 +	return context.WithValue(ctx, globalIDScopeKey{}, scope)
 +}
@@ -150,7 +150,7 @@ diff --git a/proxy/tun/handler.go b/proxy/tun/handler.go
  	ctx = c.ContextWithID(ctx, session.NewID())
  
  	source := net.DestinationFromAddr(conn.RemoteAddr())
-+	// keqdroid: one source can have independent full-cone flows on different exits.
++	// etesaL: one source can have independent full-cone flows on different exits.
 +	if conn, ok := conn.(*udpConn); ok && conn.handler.exitOf != nil {
 +		ctx = xudp.ContextWithGlobalIDScope(ctx, conn.key.exit)
 +	}

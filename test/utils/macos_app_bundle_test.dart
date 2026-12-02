@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/utils/macos_app_bundle.dart';
+import 'package:etesaL/utils/macos_app_bundle.dart';
 import 'package:path/path.dart' as p;
 
 void main() {

@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "appTitle": "keqdroid",
+  "appTitle": "EtesaL",
   "vpnConnectedTo": "Verbunden mit: {serverName}",
   "@vpnConnectedTo": {
     "placeholders": {
@@ -102,7 +102,7 @@
   "settingsRoutingFinalTitle": "Alles andere",
   "settingsRoutingReconnect": "Neu verbinden",
   "routingCheatSheetTitle": "So schreibst du Regeln",
-  "routingCheatSheetBody": "Eine Route liest sich „wer → was → wohin“. Unter „Eigene Websites“ ist jede Zeile eine Domain, eine IP, ein Geo-Tag oder ein Link zu einer Liste; wohin sie gehen, wählt die Route selbst: direkt, über das VPN oder blockiert.\n\n## Domains\nvk.com – die Domain selbst und alle ihre Subdomains\nru – alles, was auf .ru endet (nur das Wort, ohne Punkt)\n.example.com und *.example.com – dasselbe wie example.com\nfull:example.com – genau dieser Host, ohne Subdomains\nregexp:… – ein regulärer Ausdruck, falls es wirklich knifflig wird\n\n## IP-Adressen\n1.2.3.4 – eine einzelne Adresse\n10.0.0.0/8 – ein ganzer Bereich (CIDR)\n\n## GeoIP: nach Land\ngeoip:ru – alle russischen IPs. Statt ru geht jedes Land: us, de, cn, ua, kz…\nDazu fertige Pakete: geoip:private (LAN), geoip:telegram, geoip:google.\nDu willst nach Land filtern? Dann hier, geoip kennt sie alle.\n\n## GeoSite: fertige Listen\ngeosite:google, geosite:netflix, geosite:telegram, geosite:category-ads-all…\nDas sind keine Länder, sondern Kategorien von Diensten, die schon jemand für dich zusammengestellt hat.\nLänder gibt es hier kaum (nur geolocation-cn und geolocation-!cn), nach Land geht es also mit geoip.\n\n## Am PC\nGeo funktioniert wie auf dem Handy. Es braucht nur geoip.dat und geosite.dat neben keqdroid.exe. Im Release liegen sie schon dort. Wenn Geo-Regeln ignoriert werden, prüfe zuerst diese beiden Dateien.\n\n## Reihenfolge\nVon oben nach unten, wie auf dem Bildschirm: Blockieren, einzelne Apps, alle Apps. Bei allen Apps landet eine neue Route „Direkt“ über „Über das VPN“. Die Reihenfolge lässt sich ändern: Route gedrückt halten und nach oben oder unten ziehen. Dein Server geht immer zuerst direkt, sonst entsteht eine Schleife. Was zu keiner Route passt, folgt der Zeile „Alles andere“.",
+  "routingCheatSheetBody": "Eine Route liest sich „wer → was → wohin“. Unter „Eigene Websites“ ist jede Zeile eine Domain, eine IP, ein Geo-Tag oder ein Link zu einer Liste; wohin sie gehen, wählt die Route selbst: direkt, über das VPN oder blockiert.\n\n## Domains\nvk.com – die Domain selbst und alle ihre Subdomains\nru – alles, was auf .ru endet (nur das Wort, ohne Punkt)\n.example.com und *.example.com – dasselbe wie example.com\nfull:example.com – genau dieser Host, ohne Subdomains\nregexp:… – ein regulärer Ausdruck, falls es wirklich knifflig wird\n\n## IP-Adressen\n1.2.3.4 – eine einzelne Adresse\n10.0.0.0/8 – ein ganzer Bereich (CIDR)\n\n## GeoIP: nach Land\ngeoip:ru – alle russischen IPs. Statt ru geht jedes Land: us, de, cn, ua, kz…\nDazu fertige Pakete: geoip:private (LAN), geoip:telegram, geoip:google.\nDu willst nach Land filtern? Dann hier, geoip kennt sie alle.\n\n## GeoSite: fertige Listen\ngeosite:google, geosite:netflix, geosite:telegram, geosite:category-ads-all…\nDas sind keine Länder, sondern Kategorien von Diensten, die schon jemand für dich zusammengestellt hat.\nLänder gibt es hier kaum (nur geolocation-cn und geolocation-!cn), nach Land geht es also mit geoip.\n\n## Am PC\nGeo funktioniert wie auf dem Handy. Es braucht nur geoip.dat und geosite.dat neben etesaL.exe. Im Release liegen sie schon dort. Wenn Geo-Regeln ignoriert werden, prüfe zuerst diese beiden Dateien.\n\n## Reihenfolge\nVon oben nach unten, wie auf dem Bildschirm: Blockieren, einzelne Apps, alle Apps. Bei allen Apps landet eine neue Route „Direkt“ über „Über das VPN“. Die Reihenfolge lässt sich ändern: Route gedrückt halten und nach oben oder unten ziehen. Dein Server geht immer zuerst direkt, sonst entsteht eine Schleife. Was zu keiner Route passt, folgt der Zeile „Alles andere“.",
   "settingsRoutingItemCount": "{count, plural, =0{leer} =1{1 Eintrag} other{{count} Einträge}}",
   "@settingsRoutingItemCount": {
     "placeholders": {
@@ -904,10 +904,10 @@
   "settingsAutoConnectRequiresAutostart": "Zuerst „Mit Windows starten“ aktivieren",
   "settingsAutoConnectRequiresLogin": "Zuerst „Beim Anmelden starten“ aktivieren",
   "desktopTunServiceTitle": "Dienst für TUN",
-  "desktopTunServiceMessage": "Der TUN-Modus läuft über den keqdroid-Dienst. Er wird einmal installiert: Windows fragt nach der Erlaubnis, danach schaltet sich TUN ohne Nachfrage und ohne Neustart ein.",
-  "desktopTunServiceUpdateMessage": "Die App wurde aktualisiert, der keqdroid-Dienst für TUN muss mit aktualisiert werden. Windows fragt nach der Erlaubnis.",
-  "desktopTunServiceMessageMacos": "Der TUN-Modus läuft über den keqdroid-Dienst. Er wird einmal installiert: macOS fragt nach dem Administratorpasswort, danach schaltet sich TUN ohne Nachfrage und ohne Neustart ein.",
-  "desktopTunServiceUpdateMessageMacos": "Die App wurde aktualisiert, der keqdroid-Dienst für TUN muss mit aktualisiert werden. macOS fragt nach dem Administratorpasswort.",
+  "desktopTunServiceMessage": "Der TUN-Modus läuft über den EtesaL-Dienst. Er wird einmal installiert: Windows fragt nach der Erlaubnis, danach schaltet sich TUN ohne Nachfrage und ohne Neustart ein.",
+  "desktopTunServiceUpdateMessage": "Die App wurde aktualisiert, der EtesaL-Dienst für TUN muss mit aktualisiert werden. Windows fragt nach der Erlaubnis.",
+  "desktopTunServiceMessageMacos": "Der TUN-Modus läuft über den EtesaL-Dienst. Er wird einmal installiert: macOS fragt nach dem Administratorpasswort, danach schaltet sich TUN ohne Nachfrage und ohne Neustart ein.",
+  "desktopTunServiceUpdateMessageMacos": "Die App wurde aktualisiert, der EtesaL-Dienst für TUN muss mit aktualisiert werden. macOS fragt nach dem Administratorpasswort.",
   "desktopTunServiceInstall": "Dienst installieren",
   "desktopTunServiceUpdate": "Dienst aktualisieren",
   "desktopTunServiceCancel": "Abbrechen",
@@ -1065,7 +1065,7 @@
   },
   "tvReceiveTitle": "Vom Smartphone empfangen",
   "tvReceiveSubtitle": "Abonnement vom Smartphone über WLAN",
-  "tvReceiveHint": "Scanne den Code mit keqdroid auf dem Smartphone. Smartphone und Fernseher müssen im selben WLAN sein.",
+  "tvReceiveHint": "Scanne den Code mit EtesaL auf dem Smartphone. Smartphone und Fernseher müssen im selben WLAN sein.",
   "tvReceiveWaiting": "Warte auf ein Abonnement…",
   "tvReceiveGot": "Empfangen: {name}",
   "@tvReceiveGot": {
@@ -1131,7 +1131,7 @@
   "errorTunAdapterRefusedAction": "Verbinde dich in einer Minute erneut oder starte den Computer neu. Proxy geht weiter.",
   "errorPolkitMissingTitle": "Polkit erforderlich",
   "errorPolkitMissingMessage": "Der TUN-Modus startet den Kern über pkexec als root, und polkit ist nicht installiert.",
-  "errorPolkitMissingAction": "Installiere polkit samt Authentifizierungsagent, starte die App als root (sudo -E keqdroid) oder wechsle in den Einstellungen zum Proxy-Modus.",
+  "errorPolkitMissingAction": "Installiere polkit samt Authentifizierungsagent, starte die App als root (sudo -E etesaL) oder wechsle in den Einstellungen zum Proxy-Modus.",
   "errorPolkitNoAgentTitle": "Polkit erforderlich",
   "errorPolkitNoAgentMessage": "Die Anfrage nach root-Rechten blieb unbeantwortet: es läuft kein polkit-Authentifizierungsagent.",
   "errorPolkitNoAgentAction": "Starte einen polkit-Agenten für deine Arbeitsumgebung (polkit-gnome, lxqt-policykit und ähnliche) oder wechsle in den Einstellungen zum Proxy-Modus.",
@@ -1582,9 +1582,9 @@
   "backupTransferFetchTitle": "Sicherung empfangen",
   "backupTransferFetching": "Hole die Sicherung von {host}…",
   "backupTransferRetry": "Noch einmal",
-  "backupTransferNotOurCode": "Das ist kein Sicherungscode von keqdroid",
-  "backupTransferUnreachable": "Das Gerät antwortet nicht. Beide müssen im selben WLAN sein, und auf einem Computer muss keqdroid in der Firewall erlaubt sein",
+  "backupTransferNotOurCode": "Das ist kein Sicherungscode von EtesaL",
+  "backupTransferUnreachable": "Das Gerät antwortet nicht. Beide müssen im selben WLAN sein, und auf einem Computer muss EtesaL in der Firewall erlaubt sein",
   "backupTransferExpired": "Der Code wurde schon benutzt oder geschlossen. Öffne ihn auf dem anderen Gerät neu",
   "backupTransferRejected": "Die Sicherung konnte nicht übertragen werden: {error}",
-  "backupFromReleaseBuild": "Diese Sicherung stammt von einer keqdroid-Veröffentlichung, und diesem Build fehlt ihr Schlüssel"
+  "backupFromReleaseBuild": "Diese Sicherung stammt von einer EtesaL-Veröffentlichung, und diesem Build fehlt ihr Schlüssel"
 }

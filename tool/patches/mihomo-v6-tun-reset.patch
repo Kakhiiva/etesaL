@@ -1,8 +1,8 @@
 Reset, instead of accepting, a TCP connection to an IPv6 address from the tun
-when keqdroid closes IPv6 there, so the app goes on to its IPv4 address.
+when etesaL closes IPv6 there, so the app goes on to its IPv4 address.
 
 On the desktop, with a global IPv6 address on the machine and IPv6 set to
-"Block" in the app, keqdroid gives the TUN an IPv6 address, routes ::/0 into it
+"Block" in the app, etesaL gives the TUN an IPv6 address, routes ::/0 into it
 and closes it with
 AND,((IN-TYPE,TUN),(IP-CIDR6,::/0)),REJECT. Rules run after the stack has
 answered the SYN, so the app saw a connection open and then close, and Happy
@@ -11,11 +11,11 @@ at all (complaint of 19.11.2026, there on xray, which got the same fix in
 xray-tun-refuse-before-handshake.patch). Before this mihomo let IPv6 go
 around the tunnel instead.
 
-keqdroid-tun-close-ipv6: true now makes the tun listener refuse such a SYN
+etesaL-tun-close-ipv6: true now makes the tun listener refuse such a SYN
 before the handshake, through TCPRejecter from
 sing-tun-reject-before-handshake.patch, and the stack answers with a reset, as
 a port nobody listens on would. Without the key nothing changes. UDP has no
-handshake and is dropped by the rule. On Android keqdroid never writes the
+handshake and is dropped by the rule. On Android etesaL never writes the
 key: there the system closes IPv6 when the VPN has no IPv6 address.
 
 Applies after mihomo-uid-owner-handshake.patch, which brings
@@ -27,25 +27,25 @@ index f32f75e..3a79f5b 100644
 +++ b/config/config.go
 @@ -63,6 +63,7 @@ type General struct {
  	FindProcessMode   process.FindProcessMode `json:"find-process-mode"`
- 	KeqdroidUDPPerExit bool                    `json:"-"`
- 	KeqdroidOwnerGuard string                  `json:"-"`
-+	KeqdroidTunCloseIPv6 bool                `json:"-"`
+ 	EtesaLUDPPerExit bool                    `json:"-"`
+ 	EtesaLOwnerGuard string                  `json:"-"`
++	EtesaLTunCloseIPv6 bool                `json:"-"`
  	Sniffing          bool                    `json:"sniffing"`
  	GlobalUA          string                  `json:"global-ua"`
  	ETagSupport       bool                    `json:"etag-support"`
 @@ -446,6 +447,7 @@ type RawConfig struct {
  	FindProcessMode               process.FindProcessMode `yaml:"find-process-mode" json:"find-process-mode"`
- 	KeqdroidUDPPerExit            bool                    `yaml:"keqdroid-udp-per-exit" json:"keqdroid-udp-per-exit"`
- 	KeqdroidOwnerGuard            string                  `yaml:"keqdroid-owner-guard" json:"keqdroid-owner-guard"`
-+	KeqdroidTunCloseIPv6          bool                    `yaml:"keqdroid-tun-close-ipv6" json:"keqdroid-tun-close-ipv6"`
+ 	EtesaLUDPPerExit            bool                    `yaml:"etesaL-udp-per-exit" json:"etesaL-udp-per-exit"`
+ 	EtesaLOwnerGuard            string                  `yaml:"etesaL-owner-guard" json:"etesaL-owner-guard"`
++	EtesaLTunCloseIPv6          bool                    `yaml:"etesaL-tun-close-ipv6" json:"etesaL-tun-close-ipv6"`
  	GlobalClientFingerprint       string                  `yaml:"global-client-fingerprint" json:"global-client-fingerprint"`
  	GlobalUA                      string                  `yaml:"global-ua" json:"global-ua"`
  	ETagSupport                   bool                    `yaml:"etag-support" json:"etag-support"`
 @@ -804,6 +806,7 @@ func parseGeneral(cfg *RawConfig) (*General, error) {
  		FindProcessMode:   cfg.FindProcessMode,
- 		KeqdroidUDPPerExit: cfg.KeqdroidUDPPerExit,
- 		KeqdroidOwnerGuard: cfg.KeqdroidOwnerGuard,
-+		KeqdroidTunCloseIPv6: cfg.KeqdroidTunCloseIPv6,
+ 		EtesaLUDPPerExit: cfg.EtesaLUDPPerExit,
+ 		EtesaLOwnerGuard: cfg.EtesaLOwnerGuard,
++		EtesaLTunCloseIPv6: cfg.EtesaLTunCloseIPv6,
  		GlobalUA:          cfg.GlobalUA,
  		ETagSupport:       cfg.ETagSupport,
  		KeepAliveIdle:     cfg.KeepAliveIdle,
@@ -55,9 +55,9 @@ index a373ce6..2933aef 100644
 +++ b/hub/executor/executor.go
 @@ -396,6 +396,7 @@ func updateGeneral(general *config.General, logging bool) {
  	tunnel.SetFindProcessMode(general.FindProcessMode)
- 	tunnel.SetUDPPerExit(general.KeqdroidUDPPerExit)
- 	sing_tun.SetOwnerGuard(general.KeqdroidOwnerGuard)
-+	sing_tun.SetTunCloseIPv6(general.KeqdroidTunCloseIPv6)
+ 	tunnel.SetUDPPerExit(general.EtesaLUDPPerExit)
+ 	sing_tun.SetOwnerGuard(general.EtesaLOwnerGuard)
++	sing_tun.SetTunCloseIPv6(general.EtesaLTunCloseIPv6)
  	resolver.DisableIPv6 = !general.IPv6
  
  	dialer.SetTcpConcurrent(general.TCPConcurrent)
@@ -75,7 +75,7 @@ index 0000000..ca4d16b
 +	M "github.com/metacubex/sing/common/metadata"
 +)
 +
-+// keqdroid, see tool/patches/mihomo-v6-tun-reset.patch
++// etesaL, see tool/patches/mihomo-v6-tun-reset.patch
 +var tunCloseIPv6 atomic.Bool
 +
 +func SetTunCloseIPv6(enabled bool) {
@@ -104,7 +104,7 @@ index 0000000..1b11570
 +	M "github.com/metacubex/sing/common/metadata"
 +)
 +
-+// keqdroid, mihomo-v6-tun-reset.patch: only IPv6 is refused, and only with the key
++// etesaL, mihomo-v6-tun-reset.patch: only IPv6 is refused, and only with the key
 +func TestTunClosesIPv6(t *testing.T) {
 +	v6 := M.SocksaddrFrom(netip.MustParseAddr("2001:db8::1"), 443)
 +	v4 := M.SocksaddrFrom(netip.MustParseAddr("198.51.100.1"), 443)
@@ -113,13 +113,13 @@ index 0000000..1b11570
 +
 +	SetTunCloseIPv6(false)
 +	if h.RejectTCPBeforeHandshake(M.Socksaddr{}, v6) {
-+		t.Fatal("refused IPv6 without keqdroid-tun-close-ipv6")
++		t.Fatal("refused IPv6 without etesaL-tun-close-ipv6")
 +	}
 +
 +	SetTunCloseIPv6(true)
 +	t.Cleanup(func() { SetTunCloseIPv6(false) })
 +	if !h.RejectTCPBeforeHandshake(M.Socksaddr{}, v6) {
-+		t.Fatal("IPv6 not refused with keqdroid-tun-close-ipv6")
++		t.Fatal("IPv6 not refused with etesaL-tun-close-ipv6")
 +	}
 +	if h.RejectTCPBeforeHandshake(M.Socksaddr{}, v4) || h.RejectTCPBeforeHandshake(M.Socksaddr{}, mapped) {
 +		t.Fatal("refused IPv4")

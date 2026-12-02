@@ -6,8 +6,8 @@
 // границы окна в HKCU, чтобы открываться там же, и при автозапуске тоже.
 
 // окно должно быть ещё скрыто
-bool KeqdroidRestoreWindowPlacement(HWND hwnd, bool* out_maximized);
+bool EtesaLRestoreWindowPlacement(HWND hwnd, bool* out_maximized);
 
-void KeqdroidSaveWindowPlacement(HWND hwnd);
+void EtesaLSaveWindowPlacement(HWND hwnd);
 
 #endif  // RUNNER_WINDOW_PLACEMENT_H_

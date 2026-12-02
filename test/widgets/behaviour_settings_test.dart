@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/app/app.dart';
-import 'package:keqdroid/l10n/app_localizations_ru.dart';
-import 'package:keqdroid/models/app_settings.dart';
-import 'package:keqdroid/platform/platform_bootstrap.dart';
-import 'package:keqdroid/providers/providers.dart';
-import 'package:keqdroid/screens/settings_tab.dart';
-import 'package:keqdroid/services/storage_service.dart';
-import 'package:keqdroid/shared/ui/update_dialog.dart';
+import 'package:etesaL/app/app.dart';
+import 'package:etesaL/l10n/app_localizations_ru.dart';
+import 'package:etesaL/models/app_settings.dart';
+import 'package:etesaL/platform/platform_bootstrap.dart';
+import 'package:etesaL/providers/providers.dart';
+import 'package:etesaL/screens/settings_tab.dart';
+import 'package:etesaL/services/storage_service.dart';
+import 'package:etesaL/shared/ui/update_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_storage.dart';
@@ -31,7 +31,7 @@ Future<StorageService> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [storageProvider.overrideWithValue(storage!)],
-      child: KeqdroidApp(home: Scaffold(body: home)),
+      child: EtesaLApp(home: Scaffold(body: home)),
     ),
   );
   await tester.pumpAndSettle();
@@ -145,7 +145,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [storageProvider.overrideWithValue(storage!)],
-        child: KeqdroidApp(
+        child: EtesaLApp(
           home: Scaffold(body: behaviourSettingsScreenForTest()),
         ),
       ),

@@ -184,7 +184,7 @@ class CardMedia(private val context: Context, messenger: BinaryMessenger) :
     }
 
     companion object {
-        const val CHANNEL = "keqdroid_media"
+        const val CHANNEL = "etesaL_media"
     }
 }
 

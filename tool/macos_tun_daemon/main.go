@@ -13,7 +13,7 @@ var (
 
 func main() {
 	if len(os.Args) < 2 {
-		fatalf("usage: keqdroid-tun <--daemon | install <uid> <bin_dir> | uninstall>")
+		fatalf("usage: etesaL-tun <--daemon | install <uid> <bin_dir> | uninstall>")
 	}
 	switch os.Args[1] {
 	case "--daemon":
@@ -22,7 +22,7 @@ func main() {
 		}
 	case "install":
 		if len(os.Args) != 4 {
-			fatalf("usage: keqdroid-tun install <uid> <bin_dir>")
+			fatalf("usage: etesaL-tun install <uid> <bin_dir>")
 		}
 		uid, err := strconv.Atoi(os.Args[2])
 		if err != nil || uid <= 0 {
@@ -41,6 +41,6 @@ func main() {
 }
 
 func fatalf(format string, args ...any) {
-	fmt.Fprintf(os.Stderr, "keqdroid-tun: "+format+"\n", args...)
+	fmt.Fprintf(os.Stderr, "etesaL-tun: "+format+"\n", args...)
 	os.Exit(1)
 }

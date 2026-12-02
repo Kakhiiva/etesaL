@@ -1,11 +1,11 @@
 #include "portal_request.h"
 
-namespace keqdroid_portal {
+namespace etesaL_portal {
 
 namespace {
 
-// Registry сверяет id с именем ярлыка, ярлык у пакетов и AppImage keqdroid.desktop
-constexpr char kAppId[] = "keqdroid";
+// Registry сверяет id с именем ярлыка, ярлык у пакетов и AppImage etesaL.desktop
+constexpr char kAppId[] = "etesaL";
 
 GDBusConnection* g_bus = nullptr;
 bool g_bus_tried = false;
@@ -116,7 +116,7 @@ bool HasInterface(const char* interface_name) {
 }
 
 std::string NextToken() {
-  return "keqdroid" + std::to_string(++g_token_counter);
+  return "etesaL" + std::to_string(++g_token_counter);
 }
 
 void Call(const char* interface_name, const char* method, GVariant* parameters,
@@ -139,4 +139,4 @@ void Call(const char* interface_name, const char* method, GVariant* parameters,
                          nullptr, OnCallFinished, pending);
 }
 
-}  // namespace keqdroid_portal
+}  // namespace etesaL_portal

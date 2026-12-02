@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build keqdroid-windows-x64-<version>-setup.exe from a ready Windows bundle.
+  Build etesaL-windows-x64-<version>-setup.exe from a ready Windows bundle.
 
 .DESCRIPTION
   Used by tool/make_release.ps1 and .github/workflows/release.yml.
@@ -31,11 +31,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$script = Join-Path (Resolve-Path (Join-Path $PSScriptRoot '..')) 'windows\installer\keqdroid.iss'
+$script = Join-Path (Resolve-Path (Join-Path $PSScriptRoot '..')) 'windows\installer\etesaL.iss'
 
 if ($ExportUninstaller -and $SignedUninstaller) { throw '-ExportUninstaller and -SignedUninstaller do not go together' }
 if (-not $ExportUninstaller -and -not $OutputDir) { throw '-OutputDir is required to build setup.exe' }
-if (-not (Test-Path -LiteralPath (Join-Path $BuildDir 'keqdroid.exe'))) { throw "No keqdroid.exe in $BuildDir" }
+if (-not (Test-Path -LiteralPath (Join-Path $BuildDir 'etesaL.exe'))) { throw "No etesaL.exe in $BuildDir" }
 # ISCC resolves relative paths against the .iss folder, not the current one
 $BuildDir = (Resolve-Path -LiteralPath $BuildDir).Path
 if ($OutputDir) { $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir) }
@@ -75,7 +75,7 @@ function New-UnsignedUninstaller([string]$Dir) {
   $made[0]
 }
 
-$work = Join-Path ([IO.Path]::GetTempPath()) "keqdroid-installer-$PID"
+$work = Join-Path ([IO.Path]::GetTempPath()) "etesaL-installer-$PID"
 if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 try {
@@ -100,7 +100,7 @@ try {
     Write-Host $r.Output
     throw "ISCC failed (exit $($r.Code))"
   }
-  $setup = Join-Path $OutputDir "keqdroid-windows-x64-$Version-setup.exe"
+  $setup = Join-Path $OutputDir "etesaL-windows-x64-$Version-setup.exe"
   if (-not (Test-Path -LiteralPath $setup)) { throw "ISCC did not produce $setup" }
   Write-Host "    $(Split-Path $setup -Leaf) ($([math]::Round((Get-Item -LiteralPath $setup).Length / 1MB, 1)) MB)"
 } finally {

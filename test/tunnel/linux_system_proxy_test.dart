@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/tunnel/linux_system_proxy.dart';
+import 'package:etesaL/tunnel/linux_system_proxy.dart';
 
 // gsettings и kreadconfig/kwriteconfig в памяти. gsettings отдаёт значения в
 // записи GVariant (строки в кавычках, числа и списки как есть), так же, как

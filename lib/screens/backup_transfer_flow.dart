@@ -137,7 +137,7 @@ Future<Set<BackupSection>?> showBackupRestorePicker(
 Future<int?> restoreBackupInteractive(
   BuildContext context,
   WidgetRef ref,
-  KeqdroidBackup backup,
+  EtesaLBackup backup,
 ) async {
   final available = SettingsBackupService.detectSections(backup);
   if (available.isEmpty) {
@@ -208,7 +208,7 @@ Future<void> runBackupTransferLink(
     }
     return;
   }
-  final backup = await showDialog<KeqdroidBackup>(
+  final backup = await showDialog<EtesaLBackup>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _BackupFetchDialog(link: link),
@@ -339,7 +339,7 @@ class _BackupFetchDialogState extends State<_BackupFetchDialog> {
     setState(() => _error = null);
     try {
       final Uint8List plain = await fetchBackup(widget.link);
-      final backup = KeqdroidBackup.parse(plain);
+      final backup = EtesaLBackup.parse(plain);
       if (mounted) Navigator.pop(context, backup);
     } catch (e) {
       if (!mounted) return;

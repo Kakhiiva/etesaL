@@ -1,14 +1,14 @@
 Let the handler refuse a TCP connection before the stack completes the
 handshake.
 
-keqdroid's mihomo on Android rejects connections from apps outside the VPN
+etesaL's mihomo on Android rejects connections from apps outside the VPN
 (mihomo-uid-owner-guard.patch): such an app can bind a socket to tun0 with no
 rights since Linux 5.7. The rule ran only after the forwarder had already
 answered the SYN, so the app saw a connection open and then close, which is
 proof that the tun answers. A handler that implements TCPRejecter is now asked
 first and a refusal gets a reset. A handler without the method sees no change.
 
-On the desktop keqdroid closes IPv6 inside the TUN the same way
+On the desktop etesaL closes IPv6 inside the TUN the same way
 (mihomo-v6-tun-reset.patch). There a connection that opened and died made a
 browser on IPv6 give up on the site instead of trying IPv4 (complaint of
 19.11.2026), and the stack is the one the person picked, so every stack asks:
@@ -99,7 +99,7 @@ index 0000000..9ba2052
 +)
 +
 +// TCPRejecter is a handler that may refuse a connection before the handshake.
-+// keqdroid, see tool/patches/sing-tun-reject-before-handshake.patch.
++// etesaL, see tool/patches/sing-tun-reject-before-handshake.patch.
 +type TCPRejecter interface {
 +	RejectTCPBeforeHandshake(source M.Socksaddr, destination M.Socksaddr) bool
 +}
@@ -145,7 +145,7 @@ index 0000000..6a09121
 +	return tcp
 +}
 +
-+// keqdroid, sing-tun-reject-before-handshake.patch: the system stack asks on
++// etesaL, sing-tun-reject-before-handshake.patch: the system stack asks on
 +// the first SYN only, the rest of a connection it has let through never is
 +func TestSystemStackAsksBeforeHandshake(t *testing.T) {
 +	src := netip.MustParseAddrPort("[fdfe:dcba:9876::1]:50000")
@@ -172,7 +172,7 @@ index 0000000..6a09121
 +	}
 +}
 +
-+// keqdroid: the mips stack answers a refused SYN with a reset and never hands
++// etesaL: the mips stack answers a refused SYN with a reset and never hands
 +// the connection on, an allowed one opens as before
 +func TestMipsStackResetsRefusedSYN(t *testing.T) {
 +	d := newMemoryTun()

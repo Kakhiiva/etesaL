@@ -2,16 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/models/app_settings.dart';
-import 'package:keqdroid/models/traffic_route.dart';
-import 'package:keqdroid/models/tun_settings.dart';
-import 'package:keqdroid/utils/app_routes.dart';
-import 'package:keqdroid/utils/config_gen.dart';
-import 'package:keqdroid/utils/custom_clash_config.dart';
-import 'package:keqdroid/utils/geo_asset_index.dart';
-import 'package:keqdroid/utils/mihomo_config_gen.dart';
-import 'package:keqdroid/utils/proxy_chain.dart';
-import 'package:keqdroid/utils/socks5_credentials.dart';
+import 'package:etesaL/models/app_settings.dart';
+import 'package:etesaL/models/traffic_route.dart';
+import 'package:etesaL/models/tun_settings.dart';
+import 'package:etesaL/utils/app_routes.dart';
+import 'package:etesaL/utils/config_gen.dart';
+import 'package:etesaL/utils/custom_clash_config.dart';
+import 'package:etesaL/utils/geo_asset_index.dart';
+import 'package:etesaL/utils/mihomo_config_gen.dart';
+import 'package:etesaL/utils/proxy_chain.dart';
+import 'package:etesaL/utils/socks5_credentials.dart';
 
 void main() {
   setUp(() => Socks5Credentials().init('u', 'p'));

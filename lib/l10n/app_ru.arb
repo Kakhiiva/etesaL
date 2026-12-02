@@ -1,6 +1,6 @@
 {
   "@@locale": "ru",
-  "appTitle": "keqdroid",
+  "appTitle": "EtesaL",
   "vpnConnectedTo": "Подключено к: {serverName}",
   "@vpnConnectedTo": {
     "placeholders": {
@@ -102,7 +102,7 @@
   "settingsRoutingFinalTitle": "Всё остальное",
   "settingsRoutingReconnect": "Переподключить",
   "routingCheatSheetTitle": "Как писать правила",
-  "routingCheatSheetBody": "Маршрут читается как «кто → что → куда». В «Своих сайтах» каждая строка — домен, IP, гео-метка или ссылка на список, а куда они пойдут, выбирает сам маршрут: напрямую, через VPN или в блок.\n\n## Домены\nvk.com — сам домен и все его поддомены\nru — всё, что оканчивается на .ru (просто слово без точки)\n.example.com и *.example.com — то же, что example.com\nfull:example.com — ровно этот адрес, без поддоменов\nregexp:… — если совсем надо, можно регуляркой\n\n## IP-адреса\n1.2.3.4 — один адрес\n10.0.0.0/8 — целый диапазон (CIDR)\n\n## GeoIP: по стране\ngeoip:ru — все российские IP. Вместо ru любая страна: us, de, cn, ua, kz…\nПлюс готовые пачки: geoip:private (локалка), geoip:telegram, geoip:google.\nНужно «по стране»? Это сюда, geoip знает все.\n\n## GeoSite: готовые списки\ngeosite:google, geosite:netflix, geosite:telegram, geosite:category-ads-all…\nЭто не страны, а категории сервисов, которые уже собрали за вас.\nСтран тут почти нет (только geolocation-cn и geolocation-!cn), так что «по стране» всё-таки geoip.\n\n## На ПК\nГео работает так же, как на телефоне. Нужно лишь, чтобы рядом с keqdroid.exe лежали geoip.dat и geosite.dat. В релизе они уже там. Если гео-правила будто не работают, первым делом проверьте эти два файла.\n\n## Порядок\nКак на экране, сверху вниз: блокировка, отдельные приложения, все приложения. У всех приложений новый маршрут «Напрямую» встаёт выше «Через VPN». Порядок можно менять: зажмите маршрут и перетащите его выше или ниже. Ваш сервер всегда идёт напрямую раньше всего, иначе будет петля. Всё, что не подошло ни под один маршрут, идёт по строке «Всё остальное».",
+  "routingCheatSheetBody": "Маршрут читается как «кто → что → куда». В «Своих сайтах» каждая строка — домен, IP, гео-метка или ссылка на список, а куда они пойдут, выбирает сам маршрут: напрямую, через VPN или в блок.\n\n## Домены\nvk.com — сам домен и все его поддомены\nru — всё, что оканчивается на .ru (просто слово без точки)\n.example.com и *.example.com — то же, что example.com\nfull:example.com — ровно этот адрес, без поддоменов\nregexp:… — если совсем надо, можно регуляркой\n\n## IP-адреса\n1.2.3.4 — один адрес\n10.0.0.0/8 — целый диапазон (CIDR)\n\n## GeoIP: по стране\ngeoip:ru — все российские IP. Вместо ru любая страна: us, de, cn, ua, kz…\nПлюс готовые пачки: geoip:private (локалка), geoip:telegram, geoip:google.\nНужно «по стране»? Это сюда, geoip знает все.\n\n## GeoSite: готовые списки\ngeosite:google, geosite:netflix, geosite:telegram, geosite:category-ads-all…\nЭто не страны, а категории сервисов, которые уже собрали за вас.\nСтран тут почти нет (только geolocation-cn и geolocation-!cn), так что «по стране» всё-таки geoip.\n\n## На ПК\nГео работает так же, как на телефоне. Нужно лишь, чтобы рядом с etesaL.exe лежали geoip.dat и geosite.dat. В релизе они уже там. Если гео-правила будто не работают, первым делом проверьте эти два файла.\n\n## Порядок\nКак на экране, сверху вниз: блокировка, отдельные приложения, все приложения. У всех приложений новый маршрут «Напрямую» встаёт выше «Через VPN». Порядок можно менять: зажмите маршрут и перетащите его выше или ниже. Ваш сервер всегда идёт напрямую раньше всего, иначе будет петля. Всё, что не подошло ни под один маршрут, идёт по строке «Всё остальное».",
   "settingsRoutingItemCount": "{count, plural, =0{пусто} one{{count} запись} few{{count} записи} many{{count} записей} other{{count} записи}}",
   "@settingsRoutingItemCount": {
     "placeholders": {
@@ -906,10 +906,10 @@
   "settingsAutoConnectRequiresAutostart": "Сначала включите «Запускать с Windows»",
   "settingsAutoConnectRequiresLogin": "Сначала включите «Запускать при входе в систему»",
   "desktopTunServiceTitle": "Служба для TUN",
-  "desktopTunServiceMessage": "Режим TUN работает через службу keqdroid. Её ставят один раз: Windows спросит разрешение, а дальше TUN включается без него и без перезапуска.",
-  "desktopTunServiceUpdateMessage": "Приложение обновилось, и службу keqdroid для TUN нужно обновить вместе с ним. Windows спросит разрешение.",
-  "desktopTunServiceMessageMacos": "Режим TUN работает через службу keqdroid. Её ставят один раз: macOS спросит пароль администратора, а дальше TUN включается без него и без перезапуска.",
-  "desktopTunServiceUpdateMessageMacos": "Приложение обновилось, и службу keqdroid для TUN нужно обновить вместе с ним. macOS спросит пароль администратора.",
+  "desktopTunServiceMessage": "Режим TUN работает через службу EtesaL. Её ставят один раз: Windows спросит разрешение, а дальше TUN включается без него и без перезапуска.",
+  "desktopTunServiceUpdateMessage": "Приложение обновилось, и службу EtesaL для TUN нужно обновить вместе с ним. Windows спросит разрешение.",
+  "desktopTunServiceMessageMacos": "Режим TUN работает через службу EtesaL. Её ставят один раз: macOS спросит пароль администратора, а дальше TUN включается без него и без перезапуска.",
+  "desktopTunServiceUpdateMessageMacos": "Приложение обновилось, и службу EtesaL для TUN нужно обновить вместе с ним. macOS спросит пароль администратора.",
   "desktopTunServiceInstall": "Поставить службу",
   "desktopTunServiceUpdate": "Обновить службу",
   "desktopTunServiceCancel": "Отмена",
@@ -1067,7 +1067,7 @@
   },
   "tvReceiveTitle": "Принять с телефона",
   "tvReceiveSubtitle": "Подписка с телефона по Wi-Fi",
-  "tvReceiveHint": "Отсканируйте код в keqdroid на телефоне. Телефон и телевизор должны быть в одной сети Wi-Fi.",
+  "tvReceiveHint": "Отсканируйте код в EtesaL на телефоне. Телефон и телевизор должны быть в одной сети Wi-Fi.",
   "tvReceiveWaiting": "Жду подписку…",
   "tvReceiveGot": "Получено: {name}",
   "@tvReceiveGot": {
@@ -1133,7 +1133,7 @@
   "errorTunAdapterRefusedAction": "Подключитесь через минуту или перезагрузите компьютер. Прокси работает.",
   "errorPolkitMissingTitle": "Нужен polkit",
   "errorPolkitMissingMessage": "Режим TUN запускает ядро от root через pkexec, а polkit в системе не установлен.",
-  "errorPolkitMissingAction": "Установите polkit вместе с агентом аутентификации, запустите приложение от root (sudo -E keqdroid) или переключитесь на режим прокси в настройках.",
+  "errorPolkitMissingAction": "Установите polkit вместе с агентом аутентификации, запустите приложение от root (sudo -E etesaL) или переключитесь на режим прокси в настройках.",
   "errorPolkitNoAgentTitle": "Нужен polkit",
   "errorPolkitNoAgentMessage": "Запрос прав root остался без ответа: агент аутентификации polkit не запущен.",
   "errorPolkitNoAgentAction": "Запустите агент polkit своей среды (polkit-gnome, lxqt-policykit и подобные) или переключитесь на режим прокси в настройках.",
@@ -1584,9 +1584,9 @@
   "backupTransferFetchTitle": "Принять копию",
   "backupTransferFetching": "Забираю копию с {host}…",
   "backupTransferRetry": "Ещё раз",
-  "backupTransferNotOurCode": "Это не код резервной копии keqdroid",
-  "backupTransferUnreachable": "Устройство не отвечает. Оба должны быть в одной сети Wi-Fi, а на компьютере keqdroid должен быть разрешён в брандмауэре",
+  "backupTransferNotOurCode": "Это не код резервной копии EtesaL",
+  "backupTransferUnreachable": "Устройство не отвечает. Оба должны быть в одной сети Wi-Fi, а на компьютере EtesaL должен быть разрешён в брандмауэре",
   "backupTransferExpired": "Код уже использован или закрыт. Откройте его на другом устройстве заново",
   "backupTransferRejected": "Не удалось передать копию: {error}",
-  "backupFromReleaseBuild": "Эту копию сделал выпуск keqdroid, а в этой сборке нет его ключа"
+  "backupFromReleaseBuild": "Эту копию сделал выпуск EtesaL, а в этой сборке нет его ключа"
 }

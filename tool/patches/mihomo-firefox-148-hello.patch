@@ -54,7 +54,7 @@ index 0000000..b460493
 +	"github.com/metacubex/utls/dicttls"
 +)
 +
-+// keqdroid: the ClientHello of a current Firefox, because REALITY servers now
++// etesaL: the ClientHello of a current Firefox, because REALITY servers now
 +// require a key the bundled uTLS fork does not have in any firefox profile.
 +//
 +// xtls/reality from 2026-09-08 (shipped in Xray 26.9.9) rejects every
@@ -225,7 +225,7 @@ index d48a1ba..764a128 100644
  }
  
  func UClient(c net.Conn, config *utls.Config, fingerprint UClientHelloID) *UConn {
-+	// keqdroid: HelloFirefox_148 is ours rather than a profile utls knows about,
++	// etesaL: HelloFirefox_148 is ours rather than a profile utls knows about,
 +	// so it has to be turned into a spec here - see firefox148.go. Every caller
 +	// that builds a uTLS connection goes through this function for that reason.
 +	if fingerprint == HelloFirefox_148 {
@@ -249,7 +249,7 @@ index d48a1ba..764a128 100644
 -	"chrome":  utls.HelloChrome_Auto,
 -	"firefox": utls.HelloFirefox_Auto,
 +	"chrome": utls.HelloChrome_Auto,
-+	// keqdroid: not HelloFirefox_Auto - it is still Firefox 120 here, and a
++	// etesaL: not HelloFirefox_Auto - it is still Firefox 120 here, and a
 +	// REALITY server on current Xray refuses a hello without X25519MLKEM768.
 +	"firefox": HelloFirefox_148,
  	"safari":  utls.HelloSafari_Auto,

@@ -1,4 +1,4 @@
-Route each UDP destination by its own rule, behind keqdroid-udp-per-exit.
+Route each UDP destination by its own rule, behind etesaL-udp-per-exit.
 
 tunnel.handleUDPConn keyed the NAT table by the source address alone
 (packetAdapter.Key is LocalAddr), and resolveMetadata ran once, for the first
@@ -8,7 +8,7 @@ socket first talked to an address outside the user's routes kept its voice
 server on that exit, and a socket whose first datagram matched DIRECT sent
 everything after it past the tunnel.
 
-With keqdroid-udp-per-exit: true in the config, the key is the source plus the
+With etesaL-udp-per-exit: true in the config, the key is the source plus the
 name of the proxy the rules pick for the destination. A socket that stays on
 one exit keeps one session, so P2P still sees one external port. An address
 routed elsewhere gets a session of its own. The rules run once per source and
@@ -18,7 +18,7 @@ Off by default and off without the key: P2P traffic that learns its address
 from a STUN server on one exit and reaches the peer through another no longer
 gets through directly (checked on a netns lab with pion ICE, 2026-10-17).
 
-keqdroid writes the key from Settings, core settings. Applied by
+etesaL writes the key from Settings, core settings. Applied by
 tool/build_mihomo.ps1 after the other mihomo patches.
 
 diff --git a/config/config.go b/config/config.go
@@ -29,7 +29,7 @@ index 707114a..1e14898 100644
  	GeositeMatcher    string                  `json:"geosite-matcher"`
  	TCPConcurrent     bool                    `json:"tcp-concurrent"`
  	FindProcessMode   process.FindProcessMode `json:"find-process-mode"`
-+	KeqdroidUDPPerExit bool                    `json:"-"`
++	EtesaLUDPPerExit bool                    `json:"-"`
  	Sniffing          bool                    `json:"sniffing"`
  	GlobalUA          string                  `json:"global-ua"`
  	ETagSupport       bool                    `json:"etag-support"`
@@ -37,7 +37,7 @@ index 707114a..1e14898 100644
  	GeositeMatcher                string                  `yaml:"geosite-matcher" json:"geosite-matcher"`
  	TCPConcurrent                 bool                    `yaml:"tcp-concurrent" json:"tcp-concurrent"`
  	FindProcessMode               process.FindProcessMode `yaml:"find-process-mode" json:"find-process-mode"`
-+	KeqdroidUDPPerExit            bool                    `yaml:"keqdroid-udp-per-exit" json:"keqdroid-udp-per-exit"`
++	EtesaLUDPPerExit            bool                    `yaml:"etesaL-udp-per-exit" json:"etesaL-udp-per-exit"`
  	GlobalClientFingerprint       string                  `yaml:"global-client-fingerprint" json:"global-client-fingerprint"`
  	GlobalUA                      string                  `yaml:"global-ua" json:"global-ua"`
  	ETagSupport                   bool                    `yaml:"etag-support" json:"etag-support"`
@@ -45,7 +45,7 @@ index 707114a..1e14898 100644
  		GeositeMatcher:    cfg.GeositeMatcher,
  		TCPConcurrent:     cfg.TCPConcurrent,
  		FindProcessMode:   cfg.FindProcessMode,
-+		KeqdroidUDPPerExit: cfg.KeqdroidUDPPerExit,
++		EtesaLUDPPerExit: cfg.EtesaLUDPPerExit,
  		GlobalUA:          cfg.GlobalUA,
  		ETagSupport:       cfg.ETagSupport,
  		KeepAliveIdle:     cfg.KeepAliveIdle,
@@ -57,7 +57,7 @@ index 796face..e972295 100644
  func updateGeneral(general *config.General, logging bool) {
  	tunnel.SetMode(general.Mode)
  	tunnel.SetFindProcessMode(general.FindProcessMode)
-+	tunnel.SetUDPPerExit(general.KeqdroidUDPPerExit)
++	tunnel.SetUDPPerExit(general.EtesaLUDPPerExit)
  	resolver.DisableIPv6 = !general.IPv6
  
  	dialer.SetTcpConcurrent(general.TCPConcurrent)
@@ -69,7 +69,7 @@ index 2074e3c..f461222 100644
  	}
  }
  
-+// keqdroid, keqdroid-udp-per-exit in the config: the NAT table was keyed by the
++// etesaL, etesaL-udp-per-exit in the config: the NAT table was keyed by the
 +// source socket alone, so a socket went out through whatever its first
 +// datagram matched, and an address routed to another proxy later on rode
 +// along. Keyed by socket and exit, a socket that stays on one exit keeps one

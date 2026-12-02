@@ -241,7 +241,7 @@ Win32Window::MessageHandler(HWND hwnd,
       // реестр помнил разворот, и автозапуск после перезагрузки открывал окно на весь экран
       if (wparam == SIZE_MAXIMIZED ||
           (wparam == SIZE_RESTORED && last_size_type_ == SIZE_MAXIMIZED)) {
-        KeqdroidSaveWindowPlacement(hwnd);
+        EtesaLSaveWindowPlacement(hwnd);
       }
       last_size_type_ = wparam;
       return 0;
@@ -249,7 +249,7 @@ Win32Window::MessageHandler(HWND hwnd,
 
     case WM_EXITSIZEMOVE:
       // SetWindowPos из кода (меню трея) в цикл перетаскивания не входит, сюда попадают только границы, выбранные человеком
-      KeqdroidSaveWindowPlacement(hwnd);
+      EtesaLSaveWindowPlacement(hwnd);
       break;
 
     case WM_ACTIVATE:

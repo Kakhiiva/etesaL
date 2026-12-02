@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/services/backup_crypto.dart';
-import 'package:keqdroid/services/settings_backup_service.dart';
+import 'package:etesaL/services/backup_crypto.dart';
+import 'package:etesaL/services/settings_backup_service.dart';
 
-final _backup = KeqdroidBackup(
+final _backup = EtesaLBackup(
   version: 1,
   exportedAt: DateTime.utc(2026, 11, 18, 14, 2),
   data: {

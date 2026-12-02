@@ -32,7 +32,7 @@ index ff6a0a3..16743af 100644
 -		hello.SessionId[0] = 1
 -		hello.SessionId[1] = 8
 -		hello.SessionId[2] = 2
-+		// keqdroid: REALITY revision we speak, matching the bundled Xray
++		// etesaL: REALITY revision we speak, matching the bundled Xray
 +		// (libxray.so 26.10.10). Upstream hardcodes 1.8.2, which servers with
 +		// `minClient` set reject as an ancient client.
 +		hello.SessionId[0] = 26

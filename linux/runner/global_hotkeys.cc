@@ -17,7 +17,7 @@
 
 namespace {
 
-constexpr char kChannel[] = "keqdroid/linux_hotkeys";
+constexpr char kChannel[] = "etesaL/linux_hotkeys";
 
 constexpr char kShortcutsIface[] = "org.freedesktop.portal.GlobalShortcuts";
 
@@ -276,12 +276,12 @@ void BindCurrent() {
     g_variant_builder_add(&shortcuts, "(sa{sv})", spec.portal_id.c_str(),
                           &props);
   }
-  const std::string token = keqdroid_portal::NextToken();
+  const std::string token = etesaL_portal::NextToken();
   GVariantBuilder options;
   g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
   g_variant_builder_add(&options, "{sv}", "handle_token",
                         g_variant_new_string(token.c_str()));
-  keqdroid_portal::Call(kShortcutsIface, "BindShortcuts",
+  etesaL_portal::Call(kShortcutsIface, "BindShortcuts",
                   g_variant_new("(oa(sa{sv})sa{sv})", g_session.c_str(),
                                 &shortcuts, "", &options),
                   token, OnBound);
@@ -301,7 +301,7 @@ void OnSessionCreated(guint response, GVariant* results) {
 
 void CloseSession() {
   if (g_session.empty()) return;
-  g_dbus_connection_call(keqdroid_portal::Bus(), keqdroid_portal::kBus, g_session.c_str(),
+  g_dbus_connection_call(etesaL_portal::Bus(), etesaL_portal::kBus, g_session.c_str(),
                          "org.freedesktop.portal.Session", "Close", nullptr,
                          nullptr, G_DBUS_CALL_FLAGS_NONE, -1, nullptr, nullptr,
                          nullptr);
@@ -322,18 +322,18 @@ void PortalRun() {
   }
   if (g_activated_subscription == 0) {
     g_activated_subscription = g_dbus_connection_signal_subscribe(
-        keqdroid_portal::Bus(), keqdroid_portal::kBus, kShortcutsIface, "Activated", keqdroid_portal::kPath, nullptr,
+        etesaL_portal::Bus(), etesaL_portal::kBus, kShortcutsIface, "Activated", etesaL_portal::kPath, nullptr,
         G_DBUS_SIGNAL_FLAGS_NONE, OnActivated, nullptr, nullptr);
   }
-  const std::string token = keqdroid_portal::NextToken();
-  const std::string session_token = keqdroid_portal::NextToken();
+  const std::string token = etesaL_portal::NextToken();
+  const std::string session_token = etesaL_portal::NextToken();
   GVariantBuilder options;
   g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
   g_variant_builder_add(&options, "{sv}", "handle_token",
                         g_variant_new_string(token.c_str()));
   g_variant_builder_add(&options, "{sv}", "session_handle_token",
                         g_variant_new_string(session_token.c_str()));
-  keqdroid_portal::Call(kShortcutsIface, "CreateSession", g_variant_new("(a{sv})", &options), token,
+  etesaL_portal::Call(kShortcutsIface, "CreateSession", g_variant_new("(a{sv})", &options), token,
                   OnSessionCreated);
 }
 
@@ -363,7 +363,7 @@ Backend DetectBackend() {
   if (g_backend != Backend::kUnknown) return g_backend;
   if (X11Available()) {
     g_backend = Backend::kX11;
-  } else if (keqdroid_portal::HasInterface(kShortcutsIface)) {
+  } else if (etesaL_portal::HasInterface(kShortcutsIface)) {
     g_backend = Backend::kPortal;
   } else {
     g_backend = Backend::kNone;
@@ -447,7 +447,7 @@ void HandleMethodCall(FlMethodChannel*, FlMethodCall* call, gpointer) {
 
 }  // namespace
 
-void keqdroid_global_hotkeys_register(FlBinaryMessenger* messenger) {
+void etesaL_global_hotkeys_register(FlBinaryMessenger* messenger) {
   if (g_channel != nullptr) return;
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   g_channel =

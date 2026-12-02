@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keqdroid/core/app_logger.dart';
-import 'package:keqdroid/providers/ui_state_providers.dart';
-import 'package:keqdroid/tunnel/connection_mode.dart';
-import 'package:keqdroid/tunnel/desktop_traffic_stats.dart';
-import 'package:keqdroid/tunnel/tunnel_state.dart';
+import 'package:etesaL/core/app_logger.dart';
+import 'package:etesaL/providers/ui_state_providers.dart';
+import 'package:etesaL/tunnel/connection_mode.dart';
+import 'package:etesaL/tunnel/desktop_traffic_stats.dart';
+import 'package:etesaL/tunnel/tunnel_state.dart';
 
 class _ProbeTrafficStats with DesktopTrafficStats {
   @override

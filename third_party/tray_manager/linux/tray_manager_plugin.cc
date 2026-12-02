@@ -125,8 +125,8 @@ static FlMethodResponse* set_icon(TrayManagerPlugin* self, FlValue* args) {
     gtk_widget_show_all(menu);
   }
 
-  // keqdroid patch: без заголовка хост трея подписывает значок id приложения
-  // (`com.keqdroid.keqdroid`) — так его видно в подсказке и настройках трея.
+  // etesaL patch: без заголовка хост трея подписывает значок id приложения
+  // (`com.etesaL.etesaL`) — так его видно в подсказке и настройках трея.
   FlValue* title_value = fl_value_lookup_string(args, "title");
   if (title_value != nullptr &&
       fl_value_get_type(title_value) == FL_VALUE_TYPE_STRING) {
@@ -140,7 +140,7 @@ static FlMethodResponse* set_icon(TrayManagerPlugin* self, FlValue* args) {
       fl_method_success_response_new(fl_value_new_bool(true)));
 }
 
-// keqdroid patch: есть ли сейчас кому показать значок. Либо хост
+// etesaL patch: есть ли сейчас кому показать значок. Либо хост
 // StatusNotifier (KDE, GNOME с расширением AppIndicator, waybar, swaybar), либо
 // старый трей X11, куда AppIndicator встраивается сам, когда хоста нет. Без
 // этого спрятанное окно вернуть нечем, а приложение продолжает работать.
