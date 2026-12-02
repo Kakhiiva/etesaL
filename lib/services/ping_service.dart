@@ -1,0 +1,1566 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+
+import '../core/app_logger.dart';
+import '../models/app_settings.dart';
+import '../models/probe_results.dart';
+import '../platform/platform_bootstrap.dart';
+import '../models/ping_test_config.dart';
+import '../models/server_item.dart';
+import '../models/tun_settings.dart';
+import '../services/vpn_engine.dart';
+import '../services/windows_desktop_service.dart';
+import '../tunnel/macos_tunnel_backend.dart';
+import '../tunnel/vpn_backend.dart';
+import '../tunnel/windows_tunnel_backend.dart';
+import '../utils/config_gen.dart';
+import '../utils/custom_clash_config.dart';
+import '../utils/custom_xray_config.dart';
+import '../utils/desktop_tun.dart';
+import '../utils/hysteria_uri.dart';
+import '../utils/mihomo_config_gen.dart';
+import '../utils/multi_ping_config.dart';
+import '../utils/pooled.dart';
+import '../utils/vpn_core_support.dart';
+
+enum PingType { tcp, url, speed, icmp }
+
+typedef _MultiCandidate = ({
+  String probeId,
+  ServerItem server,
+  String? exitTag,
+});
+
+enum PingLatencyQuality { good, fair, poor }
+
+const String kDefaultPingTestUrl =
+    'https://connectivitycheck.gstatic.com/generate_204';
+
+class PingResult {
+  final String serverId;
+  final String serverName;
+  final int? latencyMs;
+  final bool success;
+  final String error;
+  final PingType pingType;
+
+  const PingResult({
+    required this.serverId,
+    required this.serverName,
+    this.latencyMs,
+    required this.success,
+    this.error = '',
+    this.pingType = PingType.tcp,
+  });
+
+  @override
+  String toString() => success
+      ? 'PingResult($serverName: ${latencyMs}ms)'
+      : 'PingResult($serverName: FAIL - $error)';
+}
+
+class PingService {
+  static Future<PingResult> pingTcp(
+    ServerItem server, {
+    int timeoutSeconds = 5,
+  }) async {
+    final protocol = server.protocol;
+    // AmneziaWG не отвечает ни на tcp-коннект, ни на случайный udp, остаётся ICMP
+    if (protocol == 'awg') {
+      return _pingIcmp(server, timeoutSeconds: timeoutSeconds);
+    }
+    if (protocol == 'hysteria' ||
+        protocol == 'hysteria2' ||
+        protocol == 'hy2' ||
+        protocol == 'tuic') {
+      return _pingHysteria(server, timeoutSeconds: timeoutSeconds);
+    }
+
+    final address = server.address;
+    final port = server.port;
+
+    if (address.isEmpty || port == 0) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'Invalid server address or port',
+      );
+    }
+
+    Socket? socket;
+    try {
+      final sw = Stopwatch()..start();
+      socket = await Socket.connect(
+        address,
+        port,
+        timeout: Duration(seconds: timeoutSeconds),
+      );
+      sw.stop();
+
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        latencyMs: sw.elapsedMilliseconds,
+        success: true,
+      );
+    } on SocketException catch (e) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'Connection failed: ${e.message}',
+      );
+    } on TimeoutException {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'Timeout (${timeoutSeconds}s)',
+      );
+    } catch (e) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: e.toString(),
+      );
+    } finally {
+      try {
+        await socket?.close();
+      } catch (_) {}
+    }
+  }
+
+  static Future<PingResult> _pingIcmp(
+    ServerItem server, {
+    required int timeoutSeconds,
+  }) async {
+    final host = server.address;
+    // host с минусом ping принял бы за флаг
+    if (host.isEmpty || host.startsWith('-')) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'Invalid server address',
+        pingType: PingType.icmp,
+      );
+    }
+    try {
+      final timeoutMs = timeoutSeconds * 1000;
+      final safeHost = RegExp(r'^[A-Za-z0-9._:\-]+$').hasMatch(host);
+      final sw = Stopwatch()..start();
+      final ProcessResult result;
+      if (Platform.isWindows && safeHost) {
+        // chcp 65001: иначе на русской Windows вывод в OEM-кодировке, и мс не парсится
+        result = await Process.run('cmd', [
+          '/c',
+          'chcp 65001>nul & ping -n 1 -w $timeoutMs $host',
+        ], stdoutEncoding: utf8).timeout(Duration(seconds: timeoutSeconds + 3));
+      } else {
+        // On macOS ping -W expects milliseconds, while Linux expects seconds.
+        final args = Platform.isWindows
+            ? ['-n', '1', '-w', '$timeoutMs', host]
+            : Platform.isMacOS
+            ? ['-c', '1', '-W', '$timeoutMs', host]
+            : ['-c', '1', '-W', '$timeoutSeconds', host];
+        result = await Process.run(
+          'ping',
+          args,
+        ).timeout(Duration(seconds: timeoutSeconds + 3));
+      }
+      sw.stop();
+      final out = '${result.stdout}\n${result.stderr}';
+
+      // вывод ping локализован: time=23ms, время=23мс, time=23.4 ms
+      final timeMatch = RegExp(
+        r'[=<]\s*([\d]+(?:[.,]\d+)?)\s*(?:ms|мс)',
+        caseSensitive: false,
+      ).firstMatch(out);
+      final hasTtl = RegExp(
+        r'ttl[=:]\s*\d+',
+        caseSensitive: false,
+      ).hasMatch(out);
+
+      if (timeMatch != null || hasTtl) {
+        final int ms;
+        if (timeMatch != null) {
+          ms = double.parse(timeMatch.group(1)!.replaceAll(',', '.')).round();
+        } else {
+          ms = sw.elapsedMilliseconds;
+        }
+        return PingResult(
+          serverId: server.id,
+          serverName: server.displayName,
+          latencyMs: ms,
+          success: true,
+          pingType: PingType.icmp,
+        );
+      }
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'ICMP: no reply (server may block ping)',
+        pingType: PingType.icmp,
+      );
+    } catch (e) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  static Future<PingResult> _pingHysteria(
+    ServerItem server, {
+    required int timeoutSeconds,
+  }) async {
+    final params = HysteriaLinkParams.fromConfig(server.config);
+    if (params.hasSalamanderObfs) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'Hysteria2+obfs: use HTTP via proxy ping in Advanced settings',
+      );
+    }
+
+    final udp = await _pingUdp(server, timeoutSeconds: timeoutSeconds);
+    if (udp.success) return udp;
+
+    final tcp = await _pingTcpReachability(
+      server,
+      timeoutSeconds: timeoutSeconds,
+    );
+    if (tcp.success) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        latencyMs: tcp.latencyMs,
+        success: true,
+      );
+    }
+
+    return PingResult(
+      serverId: server.id,
+      serverName: server.displayName,
+      success: false,
+      error: udp.error.isNotEmpty ? udp.error : tcp.error,
+    );
+  }
+
+  static Future<PingResult> _pingTcpReachability(
+    ServerItem server, {
+    required int timeoutSeconds,
+  }) async {
+    final address = server.address;
+    final port = server.port;
+    if (address.isEmpty || port == 0) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'Invalid server address or port',
+      );
+    }
+
+    Socket? socket;
+    try {
+      final sw = Stopwatch()..start();
+      socket = await Socket.connect(
+        address,
+        port,
+        timeout: Duration(seconds: timeoutSeconds),
+      );
+      sw.stop();
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        latencyMs: sw.elapsedMilliseconds,
+        success: true,
+      );
+    } on SocketException catch (e) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'TCP: ${e.message}',
+      );
+    } on TimeoutException {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'TCP timeout (${timeoutSeconds}s)',
+      );
+    } catch (e) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: e.toString(),
+      );
+    } finally {
+      try {
+        await socket?.close();
+      } catch (_) {}
+    }
+  }
+
+  static Future<PingResult> _pingUdp(
+    ServerItem server, {
+    required int timeoutSeconds,
+  }) async {
+    final address = server.address;
+    final port = server.port;
+    if (address.isEmpty || port == 0) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'Invalid Endpoint',
+      );
+    }
+
+    RawDatagramSocket? socket;
+    try {
+      final targets = await InternetAddress.lookup(
+        address,
+      ).timeout(Duration(seconds: timeoutSeconds));
+      if (targets.isEmpty) {
+        return PingResult(
+          serverId: server.id,
+          serverName: server.displayName,
+          success: false,
+          error: 'DNS lookup failed',
+        );
+      }
+      final target = targets.first;
+
+      socket = await RawDatagramSocket.bind(
+        target.type == InternetAddressType.IPv6
+            ? InternetAddress.anyIPv6
+            : InternetAddress.anyIPv4,
+        0,
+      );
+
+      final sw = Stopwatch()..start();
+
+      Uint8List payload;
+      if (server.protocol == 'hysteria2' ||
+          server.protocol == 'hy2' ||
+          server.protocol == 'tuic') {
+        // QUIC initial с выдуманной версией: сервер ответит version negotiation
+        payload = Uint8List.fromList([
+          0xc0, // long header
+          0x12, 0x34, 0x56, 0x78, // dummy version
+          0x08, // dcid len
+          0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, // dcid
+          0x00, // scid len
+        ]);
+      } else if (server.protocol == 'awg') {
+        payload = Uint8List(148);
+        payload[0] = 1; // type: initiation
+      } else {
+        payload = Uint8List(32);
+      }
+
+      socket.send(payload, target, port);
+
+      final completer = Completer<int?>();
+      late final StreamSubscription<RawSocketEvent> sub;
+      sub = socket.listen((event) {
+        if (event == RawSocketEvent.read) {
+          final dg = socket?.receive();
+          if (dg != null && !completer.isCompleted) {
+            sw.stop();
+            completer.complete(sw.elapsedMilliseconds);
+          }
+        }
+      });
+
+      final ms = await completer.future.timeout(
+        Duration(seconds: timeoutSeconds),
+        onTimeout: () => null,
+      );
+
+      await sub.cancel();
+
+      if (ms != null) {
+        return PingResult(
+          serverId: server.id,
+          serverName: server.displayName,
+          latencyMs: ms,
+          success: true,
+        );
+      }
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: 'No UDP reply',
+      );
+    } catch (e) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: e.toString(),
+      );
+    } finally {
+      socket?.close();
+    }
+  }
+
+  static Future<PingResult> pingUrl(
+    ServerItem server,
+    AppSettings settings, {
+    String testUrl = kDefaultPingTestUrl,
+    int timeoutSeconds = 15,
+    String? resolvedServerIp,
+    Set<String> templateServers = const {},
+  }) async {
+    final results = await pingUrlBatch(
+      [server],
+      settings,
+      testUrl: testUrl,
+      timeoutSeconds: timeoutSeconds,
+      templateServers: templateServers,
+      resolvedIps: resolvedServerIp != null
+          ? {server.id: resolvedServerIp}
+          : null,
+    );
+    return results.first;
+  }
+
+  // каждый замер поднимает процесс с Go-рантаймом, 28 МБ у keqrnel и 19 у mihomo;
+  // на телефоне больше шести держать негде
+  static int get urlPingConcurrency => PlatformBootstrap.isDesktop ? 16 : 6;
+
+  static Future<List<PingResult>> pingUrlBatch(
+    List<ServerItem> servers,
+    AppSettings settings, {
+    String testUrl = kDefaultPingTestUrl,
+    int timeoutSeconds = 15,
+    Map<String, String>? resolvedIps,
+    void Function(PingResult)? onResult,
+    int? concurrency,
+    Set<String> templateServers = const {},
+  }) async {
+    if (servers.isEmpty) return [];
+    final workers = concurrency ?? urlPingConcurrency;
+
+    final ips = resolvedIps ?? await _resolveServerIps(servers);
+    final takenPorts = <int>{};
+    final outboundInterface = await _tunBypassInterface(settings);
+
+    if (multiPingSupported) {
+      final byCore = <VpnBackend, List<ServerItem>>{};
+      final singles = <ServerItem>[];
+      for (final server in servers) {
+        if (mergeableForMultiPing(server.config)) {
+          byCore
+              .putIfAbsent(
+                pingCoreFor(
+                  server.config,
+                  settings,
+                  viaTemplate: templateServers.contains(server.id),
+                ),
+                () => [],
+              )
+              .add(server);
+        } else {
+          singles.add(server);
+        }
+      }
+      if (byCore.values.any((group) => group.length > 1)) {
+        final results = <String, PingResult>{};
+        final batches = <({VpnBackend core, List<ServerItem> chunk})>[];
+        for (final entry in byCore.entries) {
+          final group = entry.value;
+          if (group.length == 1) {
+            singles.addAll(group);
+            continue;
+          }
+          for (final chunk in _chunked(group, multiPingChunk)) {
+            batches.add((core: entry.key, chunk: chunk));
+          }
+        }
+        final measured = await mapPooled(
+          batches,
+          multiPingBatches,
+          (batch) => _pingUrlMulti(
+            batch.chunk,
+            settings,
+            core: batch.core,
+            testUrl: testUrl,
+            timeoutMs: timeoutSeconds * 1000,
+            ips: ips,
+            takenPorts: takenPorts,
+            outboundInterface: outboundInterface,
+            onResult: onResult,
+            templateServers: templateServers,
+          ),
+        );
+        for (final list in measured) {
+          for (final result in list) {
+            results[result.serverId] = result;
+          }
+        }
+        final rest = await mapPooled(singles, workers, (server) async {
+          final result = await _pingUrlSingle(
+            server,
+            settings,
+            testUrl: testUrl,
+            timeoutMs: timeoutSeconds * 1000,
+            resolvedIp: ips[server.id],
+            takenPorts: takenPorts,
+            outboundInterface: outboundInterface,
+            viaTemplate: templateServers.contains(server.id),
+          );
+          onResult?.call(result);
+          return result;
+        });
+        for (final result in rest) {
+          results[result.serverId] = result;
+        }
+        return [
+          for (final server in servers)
+            results[server.id] ??
+                PingResult(
+                  serverId: server.id,
+                  serverName: server.displayName,
+                  success: false,
+                  error: 'no result',
+                  pingType: PingType.url,
+                ),
+        ];
+      }
+    }
+
+    return mapPooled(servers, workers, (server) async {
+      final result = await _pingUrlSingle(
+        server,
+        settings,
+        testUrl: testUrl,
+        timeoutMs: timeoutSeconds * 1000,
+        resolvedIp: ips[server.id],
+        takenPorts: takenPorts,
+        outboundInterface: outboundInterface,
+        viaTemplate: templateServers.contains(server.id),
+      );
+      onResult?.call(result);
+      return result;
+    });
+  }
+
+  @visibleForTesting
+  static bool? debugMultiPingSupported;
+
+  @visibleForTesting
+  static VpnEngine? debugEngine;
+
+  static VpnEngine get _engine => debugEngine ?? VpnEngine();
+
+  static bool get multiPingSupported =>
+      debugMultiPingSupported ??
+      (Platform.isAndroid ||
+          Platform.isWindows ||
+          Platform.isLinux ||
+          Platform.isMacOS);
+
+  static const multiPingChunk = 10;
+
+  static const multiPingBatches = 3;
+
+  static bool mergeableForMultiPing(String serverConfig) =>
+      switch (detectServerFormat(serverConfig)) {
+        ServerFormat.unknown => false,
+        ServerFormat.clashYaml =>
+          CustomClashConfig.tryParse(
+                serverConfig.trim(),
+              )?.routeNodes(MihomoConfigGen.proxyName) !=
+              null,
+        _ => true,
+      };
+
+  static List<String?> _pingExitCandidates(
+    VpnBackend core,
+    String serverConfig,
+  ) {
+    if (core != VpnBackend.xray ||
+        !CustomXrayConfig.looksLikeJson(serverConfig)) {
+      return const <String?>[null];
+    }
+    final custom = CustomXrayConfig.tryParse(serverConfig.trim());
+    if (custom == null) return const <String?>[null];
+    final tags = custom.pingExitTags();
+    return tags.isEmpty ? const <String?>[null] : tags;
+  }
+
+  static Iterable<List<T>> _chunked<T>(List<T> items, int size) sync* {
+    for (var i = 0; i < items.length; i += size) {
+      yield items.sublist(i, (i + size).clamp(0, items.length));
+    }
+  }
+
+  static Future<List<PingResult>> _pingUrlMulti(
+    List<ServerItem> servers,
+    AppSettings settings, {
+    required VpnBackend core,
+    required String testUrl,
+    required int timeoutMs,
+    required Map<String, String> ips,
+    required Set<int> takenPorts,
+    required String? outboundInterface,
+    void Function(PingResult)? onResult,
+    Set<String> templateServers = const {},
+  }) async {
+    if (servers.isEmpty) return [];
+    if (servers.length == 1) {
+      final result = await _pingUrlSingle(
+        servers.first,
+        settings,
+        testUrl: testUrl,
+        timeoutMs: timeoutMs,
+        resolvedIp: ips[servers.first.id],
+        takenPorts: takenPorts,
+        outboundInterface: outboundInterface,
+        viaTemplate: templateServers.contains(servers.first.id),
+      );
+      onResult?.call(result);
+      return [result];
+    }
+
+    final exitsByServer = <String, List<String?>>{
+      for (final s in servers) s.id: _pingExitCandidates(core, s.config),
+    };
+    final pass1 = <_MultiCandidate>[
+      for (final s in servers)
+        (probeId: s.id, server: s, exitTag: exitsByServer[s.id]!.first),
+    ];
+    final pass1Results = await _runMultiCandidates(
+      pass1,
+      settings,
+      core: core,
+      testUrl: testUrl,
+      timeoutMs: timeoutMs,
+      ips: ips,
+      takenPorts: takenPorts,
+      outboundInterface: outboundInterface,
+      onResult: onResult,
+      emitImmediate: (c, r) =>
+          r.success || exitsByServer[c.server.id]!.length <= 1,
+    );
+
+    final finalByServer = <String, PingResult>{
+      for (final s in servers) s.id: ?pass1Results[s.id],
+    };
+
+    final needFallback = <ServerItem>[
+      for (final s in servers)
+        if (!(finalByServer[s.id]?.success ?? false) &&
+            exitsByServer[s.id]!.length > 1)
+          s,
+    ];
+    if (needFallback.isNotEmpty) {
+      final fallbackCandidates = <_MultiCandidate>[
+        for (final s in needFallback)
+          for (var i = 1; i < exitsByServer[s.id]!.length; i++)
+            (
+              probeId: '${s.id}#$i',
+              server: s,
+              exitTag: exitsByServer[s.id]![i],
+            ),
+      ];
+      final fallbackResults = <String, PingResult>{};
+      for (final chunk in _chunked(fallbackCandidates, multiPingChunk)) {
+        fallbackResults.addAll(
+          await _runMultiCandidates(
+            chunk,
+            settings,
+            core: core,
+            testUrl: testUrl,
+            timeoutMs: timeoutMs,
+            ips: ips,
+            takenPorts: takenPorts,
+            outboundInterface: outboundInterface,
+          ),
+        );
+      }
+      for (final s in needFallback) {
+        PingResult? bestAlive;
+        for (var i = 1; i < exitsByServer[s.id]!.length; i++) {
+          final r = fallbackResults['${s.id}#$i'];
+          if (r == null || !r.success) continue;
+          if (bestAlive == null ||
+              (r.latencyMs ?? 999999) < (bestAlive.latencyMs ?? 999999)) {
+            bestAlive = r;
+          }
+        }
+        final chosen =
+            bestAlive ??
+            finalByServer[s.id] ??
+            PingResult(
+              serverId: s.id,
+              serverName: s.displayName,
+              success: false,
+              error: 'no result',
+              pingType: PingType.url,
+            );
+        finalByServer[s.id] = chosen;
+        onResult?.call(chosen);
+      }
+    }
+
+    return [
+      for (final s in servers)
+        finalByServer[s.id] ??
+            PingResult(
+              serverId: s.id,
+              serverName: s.displayName,
+              success: false,
+              error: 'no result',
+              pingType: PingType.url,
+            ),
+    ];
+  }
+
+  // ядро не говорит, какой аутбаунд ему не понравился, поэтому делим пополам
+  static Future<Map<String, PingResult>> _runMultiCandidates(
+    List<_MultiCandidate> candidates,
+    AppSettings settings, {
+    required VpnBackend core,
+    required String testUrl,
+    required int timeoutMs,
+    required Map<String, String> ips,
+    required Set<int> takenPorts,
+    required String? outboundInterface,
+    void Function(PingResult)? onResult,
+    bool Function(_MultiCandidate, PingResult)? emitImmediate,
+  }) async {
+    if (candidates.isEmpty) return const {};
+    if (candidates.length == 1) {
+      final only = candidates.single;
+      final result = await _pingUrlSingleCandidate(
+        only.server,
+        settings,
+        core: core,
+        testUrl: testUrl,
+        timeoutMs: timeoutMs,
+        resolvedIp: ips[only.server.id],
+        takenPorts: takenPorts,
+        outboundInterface: outboundInterface,
+        customOutboundTag: only.exitTag,
+      );
+      if (emitImmediate != null && emitImmediate(only, result)) {
+        onResult?.call(result);
+      }
+      return {only.probeId: result};
+    }
+
+    final probes = <PingProbe>[];
+    final measured = <_MultiCandidate>[];
+    final out = <String, PingResult>{};
+    for (final candidate in candidates) {
+      final server = candidate.server;
+      final port = await _freePort(avoid: takenPorts);
+      takenPorts.add(port);
+      try {
+        probes.add((
+          id: candidate.probeId,
+          configJson: _pingConfigFor(
+            core,
+            server.config,
+            settings,
+            socksPort: port,
+            resolvedServerIp: ips[server.id],
+            outboundInterface: outboundInterface,
+            customOutboundTag: candidate.exitTag,
+          ),
+          port: port,
+        ));
+        measured.add(candidate);
+      } catch (e) {
+        final result = PingResult(
+          serverId: server.id,
+          serverName: server.displayName,
+          success: false,
+          error: e.toString(),
+          pingType: PingType.url,
+        );
+        if (emitImmediate != null && emitImmediate(candidate, result)) {
+          onResult?.call(result);
+        }
+        out[candidate.probeId] = result;
+      }
+    }
+    if (probes.isEmpty) return out;
+
+    final byProbeId = {for (final c in measured) c.probeId: c};
+    PingResult toResult(
+      ServerItem server,
+      bool success,
+      int? latencyMs,
+      String error,
+    ) => PingResult(
+      serverId: server.id,
+      serverName: server.displayName,
+      latencyMs: latencyMs,
+      success: success,
+      error: error,
+      pingType: PingType.url,
+    );
+    final reported = <String>{};
+
+    List<ServerUrlTestResult>? raw;
+    try {
+      raw = await _engine.xrayUrlTestMulti(
+        config: core == VpnBackend.mihomo
+            ? MultiPingConfig.mergeMihomo(
+                probes,
+                httpListeners: !Platform.isAndroid,
+              )
+            : MultiPingConfig.mergeXray(probes),
+        probes: [for (final probe in probes) (probe.id, probe.port)],
+        core: core,
+        testUrl: testUrl,
+        timeoutMs: timeoutMs,
+        keepAlive: settings.pingKeepAlive,
+        onEach: (onResult == null || emitImmediate == null)
+            ? null
+            : (item) {
+                final candidate = byProbeId[item.id];
+                if (candidate == null) return;
+                final result = toResult(
+                  candidate.server,
+                  item.success,
+                  item.latencyMs,
+                  item.error,
+                );
+                if (!emitImmediate(candidate, result)) return;
+                if (!reported.add(item.id)) return;
+                onResult(result);
+              },
+      );
+    } catch (_) {
+      raw = null;
+    }
+
+    if (raw == null || raw.length != probes.length) {
+      final half = measured.length ~/ 2;
+      final left = await _runMultiCandidates(
+        measured.sublist(0, half),
+        settings,
+        core: core,
+        testUrl: testUrl,
+        timeoutMs: timeoutMs,
+        ips: ips,
+        takenPorts: takenPorts,
+        outboundInterface: outboundInterface,
+        onResult: onResult,
+        emitImmediate: emitImmediate,
+      );
+      final right = await _runMultiCandidates(
+        measured.sublist(half),
+        settings,
+        core: core,
+        testUrl: testUrl,
+        timeoutMs: timeoutMs,
+        ips: ips,
+        takenPorts: takenPorts,
+        outboundInterface: outboundInterface,
+        onResult: onResult,
+        emitImmediate: emitImmediate,
+      );
+      return {...out, ...left, ...right};
+    }
+
+    for (final item in raw) {
+      final candidate = byProbeId[item.id];
+      if (candidate == null) continue;
+      final result = toResult(
+        candidate.server,
+        item.success,
+        item.latencyMs,
+        item.error,
+      );
+      if (onResult != null &&
+          emitImmediate != null &&
+          emitImmediate(candidate, result) &&
+          !reported.contains(item.id)) {
+        onResult(result);
+      }
+      out[item.id] = result;
+    }
+    return out;
+  }
+
+  // сервер, взятый шаблоном подписки, подключение исполнит на mihomo: мерить тем же ядром
+  static VpnBackend pingCoreFor(
+    String serverConfig,
+    AppSettings settings, {
+    bool viaTemplate = false,
+  }) {
+    if (viaTemplate) return VpnBackend.mihomo;
+    final choice = resolveVpnBackend(
+      config: serverConfig,
+      preference: settings.vpnCore,
+      mihomoAvailable: mihomoShipsHere,
+    );
+    return choice.backend == VpnBackend.mihomo
+        ? VpnBackend.mihomo
+        : VpnBackend.xray;
+  }
+
+  static String _pingConfigFor(
+    VpnBackend core,
+    String serverConfig,
+    AppSettings settings, {
+    required int socksPort,
+    String? resolvedServerIp,
+    required String? outboundInterface,
+    String? customOutboundTag,
+  }) => core == VpnBackend.mihomo
+      ? MihomoConfigGen.generatePingConfig(
+          serverConfig,
+          settings,
+          socksPort: socksPort,
+          httpInbound: !Platform.isAndroid,
+          outboundInterface: outboundInterface,
+        )
+      : ConfigGeneratorV2.generatePingConfig(
+          serverConfig,
+          settings,
+          socksPort: socksPort,
+          resolvedServerIp: resolvedServerIp,
+          httpInbound: !Platform.isAndroid,
+          outboundInterface: outboundInterface,
+          customOutboundTag: customOutboundTag,
+        );
+
+  // в TUN туннель нюхает SNI раньше правила своих процессов и подменяет адрес REALITY на маску, и замер сервера
+  // с маской store.teamfortress.com уходил к Valve; выходим той сетью, что ядро туннеля
+  static Future<String?> _tunBypassInterface(AppSettings settings) async {
+    if (!settings.tun.autoRoute) return null;
+    if (Platform.isMacOS) return _macosTunBypassInterface();
+    if (!Platform.isWindows) return null;
+    final backend = WindowsTunnelBackend.activeInstance;
+    if (backend == null || backend.activeMode != ConnectionMode.tun) {
+      return null;
+    }
+    final cores = backend.activeCorePids;
+    if (cores.isEmpty) return null;
+    int? tunIndex;
+    try {
+      for (final iface in await NetworkInterface.list()) {
+        if (iface.name == kTunInterfaceName ||
+            iface.addresses.any((a) => a.address == kTunInterfaceAddress)) {
+          tunIndex = iface.index;
+          break;
+        }
+      }
+    } catch (e) {
+      AppLogger.instance.debug(
+        'Network interfaces not listed for TUN ping',
+        error: e,
+      );
+    }
+    if (tunIndex == null) return null;
+    return WindowsDesktopService.tunBypassInterface(
+      tunIndex: tunIndex,
+      mihomoRule: cores.containsKey('mihomo'),
+    );
+  }
+
+  // на macOS ядра ставят маршруты /1..8, а default в таблице остаётся на физическом интерфейсе
+  static Future<String?> _macosTunBypassInterface() async {
+    final backend = MacosTunnelBackend.activeInstance;
+    if (backend == null ||
+        backend.activeMode != ConnectionMode.tun ||
+        backend.activeCorePids.isEmpty) {
+      return null;
+    }
+    try {
+      final res = await Process.run('/sbin/route', const [
+        '-n',
+        'get',
+        'default',
+      ]).timeout(const Duration(seconds: 2));
+      if (res.exitCode != 0) return null;
+      final name = parseDarwinDefaultRouteInterface('${res.stdout}');
+      if (name == null) return null;
+      final interfaces = await NetworkInterface.list();
+      return interfaces.any((i) => i.name == name) ? name : null;
+    } catch (e) {
+      AppLogger.instance.debug('macOS default route lookup failed: $e');
+      return null;
+    }
+  }
+
+  @visibleForTesting
+  static String? parseDarwinDefaultRouteInterface(
+    String routeOutput, {
+    String tunInterface = kMacosTunInterfaceName,
+  }) {
+    for (final raw in routeOutput.split('\n')) {
+      final line = raw.trim();
+      if (!line.startsWith('interface:')) continue;
+      final name = line.substring('interface:'.length).trim();
+      if (name.isEmpty ||
+          name == tunInterface ||
+          name.startsWith('lo') ||
+          name.startsWith('utun')) {
+        return null;
+      }
+      return name;
+    }
+    return null;
+  }
+
+  static Future<PingResult> _pingUrlSingle(
+    ServerItem server,
+    AppSettings settings, {
+    required String testUrl,
+    required int timeoutMs,
+    String? resolvedIp,
+    Set<int>? takenPorts,
+    required String? outboundInterface,
+    bool viaTemplate = false,
+  }) async {
+    final core = pingCoreFor(server.config, settings, viaTemplate: viaTemplate);
+    final candidates = _pingExitCandidates(core, server.config);
+    PingResult? firstFailure;
+    for (final exitTag in candidates) {
+      final r = await _pingUrlSingleCandidate(
+        server,
+        settings,
+        core: core,
+        testUrl: testUrl,
+        timeoutMs: timeoutMs,
+        resolvedIp: resolvedIp,
+        takenPorts: takenPorts,
+        outboundInterface: outboundInterface,
+        customOutboundTag: exitTag,
+      );
+      if (r.success) return r;
+      firstFailure ??= r;
+    }
+    return firstFailure!;
+  }
+
+  static Future<PingResult> _pingUrlSingleCandidate(
+    ServerItem server,
+    AppSettings settings, {
+    required VpnBackend core,
+    required String testUrl,
+    required int timeoutMs,
+    String? resolvedIp,
+    Set<int>? takenPorts,
+    required String? outboundInterface,
+    String? customOutboundTag,
+  }) async {
+    // порт на каждый замер: с общим проба уходила в чужое ядро и мерила не тот сервер
+    final socksPort = await _freePort(avoid: takenPorts);
+    // внутри try: исключение генератора иначе роняло бы всю пачку
+    try {
+      final config = _pingConfigFor(
+        core,
+        server.config,
+        settings,
+        socksPort: socksPort,
+        resolvedServerIp: resolvedIp,
+        outboundInterface: outboundInterface,
+        customOutboundTag: customOutboundTag,
+      );
+      final raw = await _engine.xrayUrlTest(
+        xrayConfig: config,
+        socksPort: socksPort,
+        core: core,
+        testUrl: testUrl,
+        timeoutMs: timeoutMs,
+        keepAlive: settings.pingKeepAlive,
+      );
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        latencyMs: raw.latencyMs,
+        success: raw.success,
+        error: raw.error,
+        pingType: PingType.url,
+      );
+    } catch (e) {
+      return PingResult(
+        serverId: server.id,
+        serverName: server.displayName,
+        success: false,
+        error: e.toString(),
+        pingType: PingType.url,
+      );
+    }
+  }
+
+  // У имени только AAAA, ответ придёт, лишь если выход сервера ходит по IPv6. Замер всегда идёт по https, а
+  // ipv6.msftconnecttest.com его не держит: 20.11 через два сервера с IPv6 он молчал, а этот отвечал 204
+  static const ipv6ProbeUrl = 'https://ipv6.google.com/generate_204';
+
+  static const ipv6ProbeMaxAge = Duration(hours: 24);
+
+  // проверяют только при IPv6 через VPN и только живые: упавший замер не говорит ничего про IPv6
+  static List<ServerItem> dueForIpv6Probe(
+    Iterable<ServerItem> servers,
+    Iterable<PingResult> results,
+    AppSettings settings,
+    DateTime now,
+  ) {
+    if (settings.tun.ipv6 != TunSettings.ipv6Vpn) return const [];
+    final alive = {
+      for (final r in results)
+        if (r.success) r.serverId,
+    };
+    return [
+      for (final server in servers)
+        if (alive.contains(server.id) &&
+            (server.ipv6CheckedAt == null ||
+                now.difference(server.ipv6CheckedAt!) >= ipv6ProbeMaxAge))
+          server,
+    ];
+  }
+
+  static Future<Map<String, bool>> probeIpv6Exits(
+    List<ServerItem> servers,
+    AppSettings settings, {
+    Set<String> templateServers = const {},
+  }) async {
+    if (servers.isEmpty) return const {};
+    final results = await pingUrlBatch(
+      servers,
+      settings,
+      testUrl: ipv6ProbeUrl,
+      timeoutSeconds: 8,
+      templateServers: templateServers,
+    );
+    return {for (final r in results) r.serverId: r.success};
+  }
+
+  static Future<List<PingResult>> pingSpeedBatch(
+    List<ServerItem> servers,
+    AppSettings settings, {
+    int timeoutSeconds = 20,
+    Map<String, String>? resolvedIps,
+    void Function(PingResult)? onResult,
+    Set<String> templateServers = const {},
+  }) async {
+    if (servers.isEmpty) return [];
+
+    final ips = resolvedIps ?? await _resolveServerIps(servers);
+    final timeoutMs = timeoutSeconds * 1000;
+    final results = <PingResult>[];
+    final outboundInterface = await _tunBypassInterface(settings);
+
+    for (final s in servers) {
+      final core = pingCoreFor(
+        s.config,
+        settings,
+        viaTemplate: templateServers.contains(s.id),
+      );
+      final candidates = _pingExitCandidates(core, s.config);
+      PingResult? firstFailure;
+      PingResult? succeeded;
+      for (final exitTag in candidates) {
+        final socksPort = await _freePort();
+        PingResult attempt;
+        try {
+          final config = _pingConfigFor(
+            core,
+            s.config,
+            settings,
+            socksPort: socksPort,
+            resolvedServerIp: ips[s.id],
+            outboundInterface: outboundInterface,
+            customOutboundTag: exitTag,
+          );
+          final raw = await _engine.xraySpeedTest(
+            xrayConfig: config,
+            socksPort: socksPort,
+            core: core,
+            timeoutMs: timeoutMs,
+          );
+          attempt = PingResult(
+            serverId: s.id,
+            serverName: s.displayName,
+            latencyMs: raw.kbps,
+            success: raw.success,
+            error: raw.error,
+            pingType: PingType.speed,
+          );
+        } catch (e) {
+          attempt = PingResult(
+            serverId: s.id,
+            serverName: s.displayName,
+            success: false,
+            error: e.toString(),
+            pingType: PingType.speed,
+          );
+        }
+        if (attempt.success) {
+          succeeded = attempt;
+          break;
+        }
+        firstFailure ??= attempt;
+      }
+      final result = succeeded ?? firstFailure!;
+      results.add(result);
+      onResult?.call(result);
+    }
+
+    return results;
+  }
+
+  static Future<int> _freePort({Set<int>? avoid}) async {
+    var port = 0;
+    for (var attempt = 0; attempt < 8; attempt++) {
+      final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      port = socket.port;
+      await socket.close();
+      if (avoid == null || avoid.add(port)) return port;
+    }
+    return port;
+  }
+
+  static Future<Map<String, String>> _resolveServerIps(
+    List<ServerItem> servers,
+  ) => _resolveDeduplicatedIps(servers, (s) async {
+    final host = s.address.trim();
+    if (host.isEmpty || host == '0.0.0.0' || host == '::') return null;
+    if (InternetAddress.tryParse(host) != null) return host;
+    try {
+      final addresses = await InternetAddress.lookup(
+        host,
+      ).timeout(const Duration(seconds: 3));
+      if (addresses.isNotEmpty) return addresses.first.address;
+    } catch (_) {}
+    return null;
+  });
+
+  // десятки параллельных getaddrinfo на мёртвых доменах забивают пул потоков Dart VM, и живые ловят таймаут
+  static Future<Map<String, String>> _resolveDeduplicatedIps(
+    List<ServerItem> servers,
+    Future<String?> Function(ServerItem server) lookup,
+  ) async {
+    final byHost = <String, List<ServerItem>>{};
+    for (final s in servers) {
+      final host = s.address.trim();
+      if (host.isEmpty || host == '0.0.0.0' || host == '::') continue;
+      byHost.putIfAbsent(host, () => []).add(s);
+    }
+    final out = <String, String>{};
+    await mapPooled(byHost.entries.toList(), 8, (entry) async {
+      final ip = await lookup(entry.value.first);
+      if (ip == null || ip.isEmpty) return;
+      for (final s in entry.value) {
+        out[s.id] = ip;
+      }
+    });
+    return out;
+  }
+
+  static PingType pingTypeFromSettings(AppSettings settings) {
+    switch (settings.pingType) {
+      case 'url':
+        return PingType.url;
+      case 'speed':
+        return PingType.speed;
+      case 'icmp':
+        return PingType.icmp;
+      default:
+        return PingType.tcp;
+    }
+  }
+
+  static String testUrlFromSettings(AppSettings settings) =>
+      PingTestConfig.resolveTestUrl(settings);
+
+  static bool shouldUseUrlPingForServer(ServerItem server, PingType type) {
+    if (type == PingType.url) return true;
+    final protocol = server.protocol;
+    if (protocol != 'hysteria' &&
+        protocol != 'hysteria2' &&
+        protocol != 'hy2') {
+      return false;
+    }
+    return HysteriaLinkParams.fromConfig(server.config).hasSalamanderObfs;
+  }
+
+  static PingType effectivePingType(ServerItem server, PingType type) {
+    if (type == PingType.speed) return PingType.speed;
+    // у цепочки tcp/icmp померил бы только входной узел
+    if (server.protocol == 'chain') return PingType.url;
+    return shouldUseUrlPingForServer(server, type) ? PingType.url : type;
+  }
+
+  // при поднятом TUN сырой tcp-коннект закрывает локальный стек, и у всех серверов одинаковые 2-4 мс
+  static PingType pingTypeForConnectionState(
+    PingType base, {
+    required bool vpnConnected,
+    required bool tunMode,
+    bool? platformAlwaysTun,
+  }) {
+    // на Android активный режим в состояние не доезжает, а туннель там всегда TUN
+    final throughTun = tunMode || (platformAlwaysTun ?? Platform.isAndroid);
+    if (vpnConnected &&
+        throughTun &&
+        (base == PingType.tcp || base == PingType.icmp)) {
+      return PingType.url;
+    }
+    return base;
+  }
+
+  static String pingTypeToStored(PingType type) => type.name;
+
+  static PingType? pingTypeFromStored(String? raw) {
+    switch (raw) {
+      case 'url':
+        return PingType.url;
+      case 'speed':
+        return PingType.speed;
+      case 'icmp':
+        return PingType.icmp;
+      case 'tcp':
+        return PingType.tcp;
+      default:
+        return null;
+    }
+  }
+
+  static PingType pingColorTypeForServer(
+    ServerItem server,
+    AppSettings settings, {
+    String? lastPingType,
+  }) {
+    final stored = pingTypeFromStored(lastPingType ?? server.lastPingType);
+    if (stored != null) return stored;
+    return effectivePingType(server, pingTypeFromSettings(settings));
+  }
+
+  static const tcpPingGoodMs = 80;
+  static const tcpPingFairMs = 150;
+  static const urlPingGoodMs = 600;
+  static const urlPingFairMs = 1200;
+  static const speedGoodKbps = 25000;
+  static const speedFairKbps = 8000;
+
+  static PingLatencyQuality pingLatencyQuality(int value, PingType type) {
+    if (type == PingType.speed) {
+      if (value >= speedGoodKbps) return PingLatencyQuality.good;
+      if (value >= speedFairKbps) return PingLatencyQuality.fair;
+      return PingLatencyQuality.poor;
+    }
+    final (good, fair) = type == PingType.url
+        ? (urlPingGoodMs, urlPingFairMs)
+        : (tcpPingGoodMs, tcpPingFairMs);
+    if (value < good) return PingLatencyQuality.good;
+    if (value < fair) return PingLatencyQuality.fair;
+    return PingLatencyQuality.poor;
+  }
+
+  // без этой строки N/A у всей подписки в журнале не видно вовсе, #18
+  static String? failureSummary(PingType type, List<PingResult> results) {
+    final failed = [
+      for (final r in results)
+        if (!r.success) r,
+    ];
+    if (failed.isEmpty) return null;
+    final counts = <String, int>{};
+    for (final r in failed) {
+      final reason = _failureReason(r.error);
+      counts[reason] = (counts[reason] ?? 0) + 1;
+    }
+    final ranked = counts.entries.indexed.toList()
+      ..sort((x, y) {
+        final byCount = y.$2.value.compareTo(x.$2.value);
+        return byCount != 0 ? byCount : x.$1.compareTo(y.$1);
+      });
+    const shown = 4;
+    final reasons = [
+      for (final (_, e) in ranked.take(shown)) '${e.key} x${e.value}',
+      if (ranked.length > shown) 'and ${ranked.length - shown} more',
+    ];
+    return 'Ping ${type.name}: ${results.length - failed.length} of '
+        '${results.length} answered; ${reasons.join('; ')}';
+  }
+
+  static final _portInError = RegExp(r'\b(port|127\.0\.0\.1:)\s*\d+');
+  static final _spaces = RegExp(r'\s+');
+
+  static String _failureReason(String error) {
+    final text = error
+        .replaceAllMapped(
+          _portInError,
+          (m) => m[1] == 'port' ? 'port' : '127.0.0.1',
+        )
+        .replaceAll(_spaces, ' ')
+        .trim();
+    if (text.isEmpty) return 'no reason';
+    return text.length <= 160 ? text : '${text.substring(0, 160)}...';
+  }
+
+  static String formatPingValue(int value, PingType type) {
+    if (type == PingType.speed) {
+      final mbps = value / 1000.0;
+      return mbps >= 100
+          ? '${mbps.toStringAsFixed(0)} Mbps'
+          : '${mbps.toStringAsFixed(1)} Mbps';
+    }
+    return '$value ms';
+  }
+
+  static Future<PingResult> ping(
+    ServerItem server,
+    PingType type, {
+    AppSettings settings = const AppSettings(),
+    int proxyPort = 2080,
+    int timeoutSeconds = 5,
+    String? testUrl,
+    String? resolvedServerIp,
+    bool vpnConnected = false,
+    Set<String> templateServers = const {},
+  }) async {
+    final url = testUrl ?? testUrlFromSettings(settings);
+    final effectiveType = effectivePingType(server, type);
+    if (effectiveType == PingType.tcp) {
+      return pingTcp(server, timeoutSeconds: timeoutSeconds);
+    }
+    if (effectiveType == PingType.icmp) {
+      return _pingIcmp(server, timeoutSeconds: timeoutSeconds);
+    }
+    if (effectiveType == PingType.speed) {
+      final results = await pingSpeedBatch(
+        [server],
+        settings,
+        timeoutSeconds: timeoutSeconds,
+        resolvedIps: resolvedServerIp != null
+            ? {server.id: resolvedServerIp}
+            : null,
+        templateServers: templateServers,
+      );
+      return results.first;
+    }
+    // всегда временное ядро: у инбаунда VPN пароль, а HttpClient не умеет SOCKS с кредами
+    return pingUrl(
+      server,
+      settings,
+      testUrl: url,
+      timeoutSeconds: timeoutSeconds,
+      resolvedServerIp: resolvedServerIp,
+      templateServers: templateServers,
+    );
+  }
+
+  static Future<List<PingResult>> pingBatch(
+    List<ServerItem> servers,
+    PingType type, {
+    AppSettings settings = const AppSettings(),
+    int proxyPort = 2080,
+    int timeoutSeconds = 5,
+    int batchSize = 5,
+    String? testUrl,
+    bool vpnConnected = false,
+    Future<String?> Function(ServerItem server)? resolveServerIp,
+    void Function(PingResult)? onResult,
+    Set<String> templateServers = const {},
+  }) async {
+    final url = testUrl ?? testUrlFromSettings(settings);
+    final resultById = <String, PingResult>{};
+
+    final urlServers = servers
+        .where((s) => effectivePingType(s, type) == PingType.url)
+        .toList();
+    final speedServers = servers
+        .where((s) => effectivePingType(s, type) == PingType.speed)
+        .toList();
+    final tcpServers = servers
+        .where((s) => effectivePingType(s, type) == PingType.tcp)
+        .toList();
+    final icmpServers = servers
+        .where((s) => effectivePingType(s, type) == PingType.icmp)
+        .toList();
+
+    if (speedServers.isNotEmpty) {
+      final ips = resolveServerIp != null
+          ? await _resolveDeduplicatedIps(speedServers, resolveServerIp)
+          : null;
+      final speedResults = await pingSpeedBatch(
+        speedServers,
+        settings,
+        timeoutSeconds: timeoutSeconds,
+        resolvedIps: ips,
+        onResult: onResult,
+        templateServers: templateServers,
+      );
+      for (final r in speedResults) {
+        resultById[r.serverId] = r;
+      }
+    }
+
+    if (urlServers.isNotEmpty) {
+      final ips = resolveServerIp != null
+          ? await _resolveDeduplicatedIps(urlServers, resolveServerIp)
+          : null;
+      final urlResults = await pingUrlBatch(
+        urlServers,
+        settings,
+        testUrl: url,
+        timeoutSeconds: timeoutSeconds,
+        resolvedIps: ips,
+        onResult: onResult,
+        templateServers: templateServers,
+      );
+      for (final r in urlResults) {
+        resultById[r.serverId] = r;
+      }
+    }
+
+    for (var i = 0; i < tcpServers.length; i += batchSize) {
+      final batch = tcpServers.skip(i).take(batchSize).toList();
+      final batchResults = await Future.wait(
+        batch.map((s) => pingTcp(s, timeoutSeconds: timeoutSeconds)),
+      );
+      for (final r in batchResults) {
+        resultById[r.serverId] = r;
+        onResult?.call(r);
+      }
+    }
+
+    for (var i = 0; i < icmpServers.length; i += batchSize) {
+      final batch = icmpServers.skip(i).take(batchSize).toList();
+      final batchResults = await Future.wait(
+        batch.map((s) => _pingIcmp(s, timeoutSeconds: timeoutSeconds)),
+      );
+      for (final r in batchResults) {
+        resultById[r.serverId] = r;
+        onResult?.call(r);
+      }
+    }
+
+    return servers
+        .map(
+          (s) =>
+              resultById[s.id] ??
+              PingResult(
+                serverId: s.id,
+                serverName: s.displayName,
+                success: false,
+                error: 'Ping skipped',
+                pingType: effectivePingType(s, type),
+              ),
+        )
+        .toList();
+  }
+}

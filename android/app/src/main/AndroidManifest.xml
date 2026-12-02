@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- registerDefaultNetworkCallback в KeqdisVpnService: без него смена
+         Wi-Fi/LTE проходит незамеченной. В merged-манифест разрешение и так
+         приезжало от плагинов, но полагаться на чужую транзитивную зависимость
+         в том, без чего фича молча перестаёт работать, нельзя. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- без него requestNetwork отказывает, и подложка на HyperOS молча не ставится -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- список всех приложений для раздельного туннелирования и маршрутов, <queries> его не даёт -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- Только ради системного диалога «разрешить работу без ограничений»:
+         снятая оптимизация батареи — исключение из официального списка
+         Android, дающее право поднять сервис из фона. У режима VPN такое право
+         есть и так (согласие на VPN, REASON_OP_ACTIVATE_VPN), а у режима
+         прокси согласия может не быть, и включение из шторки держится на
+         этой строке. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+
+    <!-- Телевизор: без этих двух строк Android TV считает приложение
+         телефонным, и в меню его нет. required="false" — чтобы телефоны без
+         ТВ-режима и с сенсором ставили APK как раньше. -->
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="keqdroid"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/tv_banner"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+
+            <!-- Долгий тап по плитке Quick Settings. Без этого фильтра система
+                 не находит, что открывать, и показывает «О приложении»
+                 (системные настройки) вместо самого приложения. -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <!-- Ярлыки долгого тапа по иконке приложения в лаунчере. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+
+            <!-- Серверные ссылки из внешних приложений (Telegram и т.п.):
+                 те же схемы, что принимает вставка ссылок. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vless" />
+                <data android:scheme="vmess" />
+                <data android:scheme="trojan" />
+                <data android:scheme="ss" />
+                <data android:scheme="hysteria2" />
+                <data android:scheme="hy2" />
+            </intent-filter>
+
+            <!-- Кнопка «добавить подписку» на странице панели (Remnawave и
+                 подобные): keqdroid://install-config?url=<адрес подписки>.
+                 Схема — часть внешнего контракта: она вписана в настройки
+                 панелей, поэтому переименование ломает уже сделанные кнопки. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="keqdroid" />
+                <data android:scheme="keqdis" />
+            </intent-filter>
+        </activity>
+
+        <!-- вход для команд подключить и отключить, MainActivity верит им только отсюда -->
+        <activity-alias
+            android:name=".LaunchAction"
+            android:targetActivity=".MainActivity"
+            android:exported="false" />
+
+        <!-- Невидимое окно, через которое плитка подключает, когда прошивка
+             не даёт поднять сервис из шторки. Своя пустая taskAffinity: с
+             общей окно встало бы в задачу приложения и вытащило бы его
+             целиком на экран. -->
+        <activity
+            android:name=".QuickConnectActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/QuickConnectTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" />
+
+        <service
+            android:name=".KeqdisVpnService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="KEQDIS proxy client" />
+        </service>
+
+        <service
+            android:name=".UpdateDownloadService"
+            android:exported="false"
+            android:stopWithTask="true"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- ContentProvider для синхронизации статуса VPN с Quick Settings tile -->
+        <provider
+            android:name=".VpnStatusProvider"
+            android:authorities="com.etesaL.etesaL.vpnstatus"
+            android:exported="false" />
+
+        <!-- Quick Settings tile (Android 7.0+) -->
+        <service
+            android:name=".VpnQuickTileService"
+            android:label="keqdroid"
+            android:icon="@drawable/ic_notification"
+            android:exported="true"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Подъём VPN после перезагрузки и обновления. exported ради системных
+             рассылок; обе защищённые, чужое приложение их не пошлёт. -->
+        <receiver
+            android:name=".SessionResumeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Виджет рабочего стола. exported ради рассылок AppWidgetManager;
+             нажатие на кнопку идёт в закрытый приёмник ниже. -->
+        <receiver
+            android:name=".HomeWidgetProvider"
+            android:exported="true"
+            android:label="keqdroid">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".HomeWidgetToggleReceiver"
+            android:exported="false" />
+
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+
+    </application>
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
+    </queries>
+
+</manifest>

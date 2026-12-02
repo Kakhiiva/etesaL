@@ -1,0 +1,1592 @@
+{
+  "@@locale": "ru",
+  "appTitle": "keqdroid",
+  "vpnConnectedTo": "Подключено к: {serverName}",
+  "@vpnConnectedTo": {
+    "placeholders": {
+      "serverName": {}
+    }
+  },
+  "vpnConnecting": "Подключение...",
+  "vpnDisconnecting": "Отключение...",
+  "vpnTapToConnect": "Нажмите для подключения к {serverName}",
+  "@vpnTapToConnect": {
+    "placeholders": {
+      "serverName": {}
+    }
+  },
+  "vpnSelectServer": "Выберите сервер ниже",
+  "vpnSelectServerFirst": "Сначала выберите сервер",
+  "updateTitle": "Доступно обновление",
+  "updateWhatsNew": "Что нового:",
+  "updateActionLater": "Позже",
+  "updateActionNow": "Обновить",
+  "updateApplying": "Установка обновления...",
+  "errorSubscriptionTitle": "Ошибка подписки",
+  "errorConnectionPermission": "Ошибка подключения: разрешение",
+  "errorConnectionNetwork": "Ошибка подключения: сеть",
+  "errorConnectionConfig": "Ошибка подключения: конфигурация",
+  "errorConnectionAuth": "Ошибка подключения: авторизация",
+  "errorConnectionGeneric": "Ошибка подключения",
+  "errorProviderConfigTitle": "Требуется настройка у провайдера",
+  "errorProviderNoHostsMessage": "У провайдера не назначены hosts для этой подписки.",
+  "errorProviderNoHostsAction": "Откройте панель провайдера, добавьте или назначьте hosts, затем обновите подписку.",
+  "errorActionLabel": "Действие: {action}",
+  "@errorActionLabel": {
+    "placeholders": {
+      "action": {}
+    }
+  },
+  "splitTunnelingTitle": "Раздельное туннелирование",
+  "splitModeAllApps": "Все приложения",
+  "splitModeSelectedOnly": "Только выбранные",
+  "splitModeAllExceptSelected": "Все кроме выбранных",
+  "splitSearchHint": "Поиск приложений...",
+  "splitNoAppsFound": "Приложения не найдены",
+  "splitFailedLoadApps": "Не удалось загрузить приложения: {error}",
+  "@splitFailedLoadApps": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "splitSelectedAppsCount": "Выбрано приложений: {count}",
+  "@splitSelectedAppsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitHideSystemApps": "Скрыть системные",
+  "splitShowSystemApps": "Показать системные",
+  "splitAddRussianAppsBypass": "Добавить российские приложения в обход",
+  "splitClear": "Очистить",
+  "splitNoRussianAppsFound": "Российские приложения не найдены в списке установленных",
+  "splitRussianAppsAlreadyAdded": "Все российские приложения уже в списке обхода",
+  "splitAddedRussianApps": "Добавлено российских приложений в обход: {count}",
+  "@splitAddedRussianApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navServers": "Серверы",
+  "navSubscriptions": "Подписки",
+  "navSettings": "Настройки",
+  "serversEmptyTitle": "Серверов пока нет",
+  "serversEmptyHint": "Добавьте подписку во вкладке Подписки",
+  "subscriptionsTitle": "Подписки",
+  "subscriptionsAddButton": "Добавить подписку",
+  "subscriptionsEmptyTitle": "Нет подписок",
+  "subscriptionsEmptyHint": "Нажмите + чтобы добавить URL подписки",
+  "settingsTitle": "Настройки",
+  "settingsThemeTitle": "Внешний вид",
+  "settingsSplitTitle": "Раздельное туннелирование",
+  "settingsRoutingTitle": "Маршрутизация",
+  "settingsSplitConfigured": "Настроено приложений: {count}",
+  "@settingsSplitConfigured": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRoutingPresetsTitle": "Готовые списки",
+  "settingsRoutingPresetRuTitle": "Российские сайты",
+  "settingsRoutingPresetIrTitle": "Иранские сайты",
+  "settingsRoutingPresetAdsTitle": "Реклама и трекеры",
+  "settingsRoutingDirectTitle": "Напрямую",
+  "settingsRoutingProxyTitle": "Через VPN",
+  "settingsRoutingBlockTitle": "Блокировать",
+  "settingsRoutingFinalTitle": "Всё остальное",
+  "settingsRoutingReconnect": "Переподключить",
+  "routingCheatSheetTitle": "Как писать правила",
+  "routingCheatSheetBody": "Маршрут читается как «кто → что → куда». В «Своих сайтах» каждая строка — домен, IP, гео-метка или ссылка на список, а куда они пойдут, выбирает сам маршрут: напрямую, через VPN или в блок.\n\n## Домены\nvk.com — сам домен и все его поддомены\nru — всё, что оканчивается на .ru (просто слово без точки)\n.example.com и *.example.com — то же, что example.com\nfull:example.com — ровно этот адрес, без поддоменов\nregexp:… — если совсем надо, можно регуляркой\n\n## IP-адреса\n1.2.3.4 — один адрес\n10.0.0.0/8 — целый диапазон (CIDR)\n\n## GeoIP: по стране\ngeoip:ru — все российские IP. Вместо ru любая страна: us, de, cn, ua, kz…\nПлюс готовые пачки: geoip:private (локалка), geoip:telegram, geoip:google.\nНужно «по стране»? Это сюда, geoip знает все.\n\n## GeoSite: готовые списки\ngeosite:google, geosite:netflix, geosite:telegram, geosite:category-ads-all…\nЭто не страны, а категории сервисов, которые уже собрали за вас.\nСтран тут почти нет (только geolocation-cn и geolocation-!cn), так что «по стране» всё-таки geoip.\n\n## На ПК\nГео работает так же, как на телефоне. Нужно лишь, чтобы рядом с keqdroid.exe лежали geoip.dat и geosite.dat. В релизе они уже там. Если гео-правила будто не работают, первым делом проверьте эти два файла.\n\n## Порядок\nКак на экране, сверху вниз: блокировка, отдельные приложения, все приложения. У всех приложений новый маршрут «Напрямую» встаёт выше «Через VPN». Порядок можно менять: зажмите маршрут и перетащите его выше или ниже. Ваш сервер всегда идёт напрямую раньше всего, иначе будет петля. Всё, что не подошло ни под один маршрут, идёт по строке «Всё остальное».",
+  "settingsRoutingItemCount": "{count, plural, =0{пусто} one{{count} запись} few{{count} записи} many{{count} записей} other{{count} записи}}",
+  "@settingsRoutingItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routePickEmpty": "Нет серверов, которые текущее ядро возьмёт отдельным выходом. Готовый конфиг подходит только своему ядру, а цепочки только mihomo.",
+  "@routePickEmpty": {},
+  "settingsRoutingRouteCount": "{count, plural, =0{нет маршрутов} one{{count} маршрут} few{{count} маршрута} many{{count} маршрутов} other{{count} маршрута}}",
+  "@settingsRoutingRouteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routesSectionBlock": "Блокировка",
+  "@routesSectionBlock": {},
+  "routesSectionApps": "Приложения",
+  "@routesSectionApps": {},
+  "routesSectionAllApps": "Все приложения",
+  "@routesSectionAllApps": {},
+  "routesHint": "Списки «Напрямую», «Через VPN» и «Блокировать» стали маршрутами. Нажмите на маршрут, чтобы изменить его.",
+  "@routesHint": {},
+  "routesHintDismiss": "Понятно",
+  "@routesHintDismiss": {},
+  "routeNew": "Новый маршрут",
+  "@routeNew": {},
+  "routeNewSubtitle": "Приложение, сайты или готовый список",
+  "@routeNewSubtitle": {},
+  "routeNewSubtitleSites": "Сайты или готовый список",
+  "@routeNewSubtitleSites": {},
+  "routeEditorTitle": "Маршрут",
+  "@routeEditorTitle": {},
+  "routeWho": "Кто",
+  "@routeWho": {},
+  "routeWhat": "Что",
+  "@routeWhat": {},
+  "routeWhere": "Куда",
+  "@routeWhere": {},
+  "routeWhoAllSubtitle": "Всё, что идёт через VPN",
+  "@routeWhoAllSubtitle": {},
+  "routeWhoApps": "Отдельные приложения",
+  "@routeWhoApps": {},
+  "routeWhoDone": "Готово · {count}",
+  "@routeWhoDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeWhatAll": "Весь трафик",
+  "@routeWhatAll": {},
+  "routeWhatAllSubtitle": "Всё, что открывает приложение",
+  "@routeWhatAllSubtitle": {},
+  "routeWhatSites": "Свои сайты",
+  "@routeWhatSites": {},
+  "routeWhatSitesSubtitle": "Домены, IP и ссылки на списки",
+  "@routeWhatSitesSubtitle": {},
+  "routeWhatPresetValue": "Готовый список · {name}",
+  "@routeWhatPresetValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routeWhatSitesValue": "Свои сайты · {entries}",
+  "@routeWhatSitesValue": {
+    "placeholders": {
+      "entries": {
+        "type": "String"
+      }
+    }
+  },
+  "routeWhereVpnSubtitle": "Через сервер, к которому подключено приложение",
+  "@routeWhereVpnSubtitle": {},
+  "routeWhereDirectSubtitle": "Мимо VPN",
+  "@routeWhereDirectSubtitle": {},
+  "routeWhereBlockSubtitle": "Соединения не открываются",
+  "@routeWhereBlockSubtitle": {},
+  "routeWhereServers": "Другой сервер",
+  "@routeWhereServers": {},
+  "routeToVpn": "через VPN",
+  "@routeToVpn": {},
+  "routeToDirect": "напрямую",
+  "@routeToDirect": {},
+  "routeToBlock": "блокировать",
+  "@routeToBlock": {},
+  "routeAllTrafficShort": "весь трафик",
+  "@routeAllTrafficShort": {},
+  "routeDisabledShort": "выключен",
+  "@routeDisabledShort": {},
+  "routeEnabled": "Маршрут включён",
+  "@routeEnabled": {},
+  "routeDeleteConfirm": "Удалить маршрут?",
+  "@routeDeleteConfirm": {},
+  "routeServerMissing": "сервера больше нет, идёт через VPN",
+  "@routeServerMissing": {},
+  "routeServerUnsupported": "текущее ядро не возьмёт этот сервер, идёт через VPN",
+  "@routeServerUnsupported": {},
+  "routeProtocol": "Протокол",
+  "@routeProtocol": {},
+  "routeProtocolAny": "Любой",
+  "@routeProtocolAny": {},
+  "routeProtocolAnySubtitle": "TCP и UDP",
+  "@routeProtocolAnySubtitle": {},
+  "routeProtocolTcpSubtitle": "Сайты, приложения, загрузки",
+  "@routeProtocolTcpSubtitle": {},
+  "routeProtocolUdpSubtitle": "Звонки, игры, QUIC",
+  "@routeProtocolUdpSubtitle": {},
+  "routePort": "Порт",
+  "@routePort": {},
+  "routePortHint": "Все порты",
+  "@routePortHint": {},
+  "routePortHelp": "Пусто значит все порты. Один, несколько или диапазон: 443, 80, 27000-27050",
+  "@routePortHelp": {},
+  "routePortsAll": "все порты",
+  "@routePortsAll": {},
+  "routePortValue": "порт {port}",
+  "@routePortValue": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "routePortsValue": "порты {ports}",
+  "@routePortsValue": {
+    "placeholders": {
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "routePortsInvalid": "порт не число от 1 до 65535, маршрут не действует",
+  "@routePortsInvalid": {},
+  "routeAllTrafficNeedsProtocol": "весь трафик всех приложений и так идёт по «Всё остальное», выберите протокол или порт",
+  "@routeAllTrafficNeedsProtocol": {},
+  "routeWhatAllProtocolSubtitle": "Любые сайты, но только по выбранному протоколу",
+  "@routeWhatAllProtocolSubtitle": {},
+  "routeAppsUnsupported": "текущее ядро не различает приложения, маршрут не работает",
+  "@routeAppsUnsupported": {},
+  "routeAppsNeedTun": "работает только в режиме TUN",
+  "routeAppsNeedVpn": "работает только в режиме VPN",
+  "routingProfileMain": "Основной",
+  "routingIgnoreProviderRules": "Не учитывать правила провайдера",
+  "routingIgnoreProviderRulesHint": "Работают только ваши маршруты",
+  "routingIgnoreFromProvider": "Не учитывать от провайдера",
+  "routingIgnoreProviderRulesChip": "Правила",
+  "routingIgnoreProviderDnsChip": "DNS",
+  "routingIgnoreProviderDnsHint": "Работает DNS из настроек приложения",
+  "routingProfileScopeAll": "Все подписки и свои серверы",
+  "routingProfileScopeRest": "Остальные подписки и свои серверы",
+  "routingProfileRouteCount": "{count, plural, =0{нет маршрутов} one{{count} маршрут} few{{count} маршрута} many{{count} маршрутов} other{{count} маршрута}}",
+  "routingProfileFinal": "всё остальное → {target}",
+  "routingProfileOff": "Выключен: работает «Основной»",
+  "routingProfileNoSubscriptions": "Не привязан ни к одной подписке",
+  "routingProfileNew": "Новый профиль",
+  "routingProfileName": "Название",
+  "routingProfileForSubscriptions": "Для подписок",
+  "routingProfileSubOnOther": "сейчас по профилю «{name}»",
+  "routingProfileStartFrom": "Начать с",
+  "routingProfileStartCopy": "Копии «Основного»",
+  "routingProfileStartCopyHint": "Те же маршруты, дальше правите под подписку",
+  "routingProfileStartEmpty": "Пустого профиля",
+  "routingProfileStartEmptyHint": "Только «Всё остальное через VPN»",
+  "routingProfileCreate": "Создать",
+  "routingProfileNoSubscriptionsYet": "Подписок пока нет: профиль действует на серверы подписок",
+  "routingProfileRenameTitle": "Переименовать профиль",
+  "routingProfileSubscriptions": "Подписки",
+  "routingProfileDeleteConfirm": "Удалить профиль «{name}»? Его подписки перейдут на «Основной».",
+  "@routeAppsNeedTun": {},
+  "routeSplitExcluded": "раздельное туннелирование ведёт мимо VPN: {apps}",
+  "@routeSplitExcluded": {
+    "placeholders": {
+      "apps": {
+        "type": "String"
+      }
+    }
+  },
+  "routeRefilterUnmatched": "«Всё остальное» теперь идёт напрямую",
+  "@routeRefilterUnmatched": {},
+  "settingsRoutingLinkDomains": "{count, plural, one{{formatted} домен по ссылкам} few{{formatted} домена по ссылкам} many{{formatted} доменов по ссылкам} other{{formatted} домена по ссылкам}}",
+  "@settingsRoutingLinkDomains": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRoutingCountWithLinks": "{items}, {links}",
+  "@settingsRoutingCountWithLinks": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "links": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListDomainCount": "{count, plural, one{{formatted} домен} few{{formatted} домена} many{{formatted} доменов} other{{formatted} домена}}",
+  "@ruleListDomainCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListLoaded": "{host} — {domains}, обновлён {when}",
+  "@ruleListLoaded": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "domains": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListLoadedStale": "{host} — {domains}, обновлён {when}, свежий не загрузился",
+  "@ruleListLoadedStale": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "domains": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListLoading": "{host} — загружается…",
+  "@ruleListLoading": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedNetwork": "{host} — не загрузился, повтор при следующем подключении",
+  "@ruleListFailedNetwork": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedInsecure": "{host} — нужна ссылка, начинающаяся с https",
+  "@ruleListFailedInsecure": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedHttp": "{host} — сервер ответил {code}",
+  "@ruleListFailedHttp": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleListFailedTooLarge": "{host} — файл больше 30 МБ",
+  "@ruleListFailedTooLarge": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedEmpty": "{host} — в файле нет доменов",
+  "@ruleListFailedEmpty": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListMemoryWarning": "Больше {limit} доменов по ссылкам: ядру понадобится заметно больше памяти, и в фоне система может его закрыть.",
+  "@ruleListMemoryWarning": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAndroidColorsSubtitle": "Цвета Android · {mode}",
+  "@settingsAndroidColorsSubtitle": {
+    "placeholders": {
+      "mode": {}
+    }
+  },
+  "settingsSystemColorsSubtitle": "Системные цвета · {mode}",
+  "@settingsSystemColorsSubtitle": {
+    "placeholders": {
+      "mode": {}
+    }
+  },
+  "themeModeDark": "Тёмная",
+  "themeModeLight": "Светлая",
+  "themeCustomizationTitle": "Внешний вид",
+  "themeUseDynamicColors": "Использовать цвета Android",
+  "themePaletteHint": "Светлая/тёмная переключается отдельно",
+  "themeUseSystemColors": "Использовать системные цвета",
+  "themeColorThemesTitle": "Цветовые темы",
+  "serversColumnsTitle": "Показывать в несколько колонок",
+  "serversColumnsNoRoom": "При таком размере интерфейса не помещаются",
+  "serversColumnsOnlyFit": "При таком размере интерфейса помещаются только {count}",
+  "appearanceServerIconThemeColors": "Красить значки серверов без флага в цвет темы",
+  "settingsLanProxyTitle": "LAN прокси",
+  "settingsOff": "Выкл",
+  "settingsLanSharingOnIp": "Раздача на {ip}",
+  "@settingsLanSharingOnIp": {
+    "placeholders": {
+      "ip": {}
+    }
+  },
+  "settingsLanFirewallHint": "Если другие устройства не подключаются, откройте порты {ports} в межсетевом экране:",
+  "@settingsLanFirewallHint": {
+    "placeholders": {
+      "ports": {}
+    }
+  },
+  "settingsDeviceIpListTitle": "IP-адреса устройства в сети:",
+  "settingsIpCopied": "IP скопирован",
+  "settingsSetupAnotherDeviceTitle": "Настройка на другом устройстве:",
+  "settingsSocks5PortLabel": "Порт SOCKS5",
+  "settingsHttpPortLabel": "Порт HTTP",
+  "settingsLanUsernameLabel": "Логин",
+  "settingsLanPasswordLabel": "Пароль",
+  "settingsLanAuthHint": "Если оба поля заполнены, устройства подключаются к прокси по ним. Если пусто, пароля нет: прокси открыт для всех в вашей сети.",
+  "settingsLocalPortsTitle": "Локальные порты прокси",
+  "settingsLocalPortsHint": "SOCKS5 и HTTP, по умолчанию 2080 / 2081, должны отличаться. Применятся при следующем подключении.",
+  "settingsPortInvalid": "Введите порт от 1 до 65535",
+  "settingsPortsMustDiffer": "Порты SOCKS и HTTP должны отличаться",
+  "settingsTurnOffToChange": "Выключите для изменения настройки",
+  "settingsProxyCopied": "{label} {address} скопирован",
+  "@settingsProxyCopied": {
+    "placeholders": {
+      "label": {},
+      "address": {}
+    }
+  },
+  "settingsXrayCoreTitle": "Настройки ядра",
+  "settingsXrayCoreSubtitle": "DNS, Mux, фрагментация, TUN и логи",
+  "settingsXrayDnsSection": "DNS",
+  "settingsXrayDnsCustom": "Свои DNS-серверы",
+  "settingsXrayDnsCustomHint": "Один адрес на строку (DoH, DoT или обычный)",
+  "settingsXrayDnsCustomHintXray": "Один адрес на строку (DoH или обычный), DoT в Xray нет",
+  "settingsXrayDnsServers": "DNS-серверы",
+  "settingsXrayDnsSplitDirect": "Отдельный резолвер для direct-доменов",
+  "settingsXrayDnsSplitDirectHint": "Первый сервер отвечает за домены из списка direct",
+  "settingsXrayDnsSplitDirectSystemHint": "Домены из списка direct разрешает DNS системы",
+  "settingsXrayDnsHosts": "Свои адреса для доменов",
+  "settingsXrayDnsPolicy": "Резолвер для отдельных доменов",
+  "settingsXrayDnsQueryStrategy": "Стратегия запросов",
+  "settingsXrayDnsDisableCache": "Отключить кэш DNS",
+  "settingsXrayXmuxSection": "XMUX (XHTTP)",
+  "settingsXrayXmuxEnable": "Настраивать XMUX вручную",
+  "settingsXrayXmuxEnableHint": "Иначе Xray держит до 3 соединений и меняет каждое через 600-900 запросов или 30-50 минут",
+  "settingsXrayMuxSection": "Mux",
+  "settingsXrayMuxEnable": "Включить Mux",
+  "settingsXrayMuxEnableHint": "Несколько соединений внутри одного: меньше рукопожатий, но на загрузках и замерах скорости обычно хуже.",
+  "settingsXrayMuxParamsTitle": "Потоков в одном соединении",
+  "settingsXrayMuxParamsHint": "-1 отключает мультиплексирование. TCP до 128, UDP до 1024.",
+  "settingsXrayMuxConcurrency": "TCP-потоки",
+  "settingsXrayMuxXudpConcurrency": "UDP-потоки (XUDP)",
+  "settingsXrayMuxUdp443Title": "QUIC (UDP/443)",
+  "settingsXrayMuxUdp443Reject": "Отклонять",
+  "settingsXrayMuxUdp443Allow": "Пускать в Mux",
+  "settingsXrayMuxUdp443Skip": "Мимо Mux",
+  "settingsXrayGeneralSection": "Общие",
+  "settingsXrayLogLevel": "Уровень логов",
+  "settingsXrayDomainStrategy": "Стратегия доменов в правилах",
+  "settingsXrayConcurrentDial": "Дозвон по всем адресам сразу",
+  "settingsXrayConcurrentDialHint": "Помогает, когда часть адресов сервера заблокирована",
+  "settingsXraySniffing": "Определять домены в трафике (sniffing)",
+  "settingsXraySniffingRouteOnly": "Использовать домен только для правил",
+  "settingsXrayDnsDefaultNote": "По умолчанию: DoH Cloudflare и Google",
+  "settingsXrayXmuxParamsTitle": "Тонкая настройка",
+  "settingsXrayXmuxParamsHint": "Пусто оставит дефолт Xray. Число или диапазон, например 16-32.",
+  "settingsXraySniffingHint": "Определять протокол и домен назначения по входящему трафику",
+  "settingsXraySniffingRouteOnlyHint": "Домен из снифера только выбирает правило, а соединение идёт на адрес от приложения.",
+  "settingsXrayUdpPerAddress": "UDP по маршрутам для каждого адреса",
+  "settingsXrayUdpPerAddressHint": "Выход выбирается по правилам для каждого адреса назначения, а не по первому пакету сокета. P2P через STUN (звонки, игры, торренты) может не установиться напрямую, если правила разводят STUN-сервер и пира по разным выходам.",
+  "settingsXrayResetDefaults": "Сбросить настройки",
+  "settingsXrayResetDone": "Настройки ядра Xray восстановлены",
+  "settingsXrayXmuxMaxConcurrency": "Макс. параллельность",
+  "settingsXrayXmuxMaxConnections": "Макс. соединений",
+  "settingsXrayXmuxOneOfTwo": "Только одно из двух",
+  "settingsXrayXmuxConnectionsIgnored": "Не учитывается, пока заполнена параллельность",
+  "settingsXrayXmuxCMaxReuseTimes": "Лимит переиспользования",
+  "settingsXrayXmuxHMaxRequestTimes": "Макс. запросов на поток",
+  "settingsXrayXmuxHMaxReusableSecs": "Время жизни потока (сек)",
+  "settingsXrayXmuxHKeepAlivePeriod": "Keep-alive (сек)",
+  "settingsXrayFragmentSection": "Фрагментация",
+  "settingsXrayFragmentEnable": "Резать TLS ClientHello",
+  "settingsXrayFragmentEnableHint": "Первый пакет уходит кусками, и DPI не видит SNI.",
+  "settingsXrayNoiseSection": "Шум перед UDP",
+  "settingsXrayNoiseEnable": "Слать шум перед UDP",
+  "settingsXrayNoiseEnableHint": "Перед первым настоящим пакетом к серверу уходит мусор. Для hysteria и mkcp, где резать ClientHello нечего.",
+  "settingsXrayNoiseKindTitle": "Чем шуметь",
+  "settingsXrayNoiseKindRand": "Случайный мусор",
+  "settingsXrayNoiseKindStr": "Свой пакет: текстом",
+  "settingsXrayNoiseKindHex": "Свой пакет: hex",
+  "settingsXrayNoiseKindBase64": "Свой пакет: base64",
+  "settingsXrayNoisePacket": "Пакет",
+  "settingsXrayNoiseRandLength": "Длина, байт",
+  "settingsXrayNoiseRandBytes": "Значения байт (0-255)",
+  "settingsXrayNoiseDelay": "Пауза, мс",
+  "settingsXrayNoiseReset": "Повтор, сек",
+  "settingsXrayNoiseParamsHint": "Число или диапазон, например 50-100. Пусто оставит выбор ядру.",
+  "settingsXrayFragmentPacketsTitle": "Что резать",
+  "settingsXrayFragmentPacketsTlsHello": "Только TLS ClientHello",
+  "settingsXrayFragmentPacketsFirst": "Первые пакеты потока",
+  "settingsXrayFragmentParamsTitle": "Размер куска и пауза",
+  "settingsXrayFragmentParamsHint": "Число или диапазон, например 100-200.",
+  "settingsXrayFragmentLength": "Размер, байты",
+  "settingsXrayFragmentInterval": "Пауза, мс",
+  "settingsTunSection": "TUN-режим",
+  "settingsTunSectionNote": "Применяются при следующем подключении.",
+  "settingsTunStackTitle": "Сетевой стек",
+  "settingsTunStackSystemHint": "Стек ОС: самый быстрый, на Windows требует правило фаервола. На Linux с включённым ufw или firewalld вместо него работает gVisor.",
+  "settingsTunStackGvisorHint": "Userspace-стек: ни листенера, ни правил фаервола, чуть медленнее. Нужно ядро с gVisor.",
+  "settingsTunStackMixedHint": "system для TCP, gVisor для UDP. Как и system, на Windows требует правило фаервола, а на Linux с включённым ufw или firewalld вместо него работает gVisor. Нужно ядро с gVisor.",
+  "settingsTunStackMipsHint": "Свой userspace-стек mihomo вместо gVisor: легче, со своим контролем перегрузки TCP. Только на ядре mihomo.",
+  "settingsTunMtu": "MTU",
+  "settingsTunMtuHint": "576–65535, по умолчанию 9000",
+  "settingsTunUdpTimeout": "UDP-таймаут (сек)",
+  "settingsTunUdpTimeoutHint": "Время жизни NAT-записи простаивающей UDP-сессии, по умолчанию 300",
+  "settingsTunStrictRouteTitle": "Строгая маршрутизация (strict route)",
+  "settingsTunStrictRouteHint": "Не даёт DNS и трафику утекать мимо TUN. На Windows блокирует DNS другого активного VPN (например, MagicDNS в Tailscale).",
+  "settingsTunAutoRoute": "Заворачивать трафик в туннель (auto route)",
+  "settingsTunAutoRouteHint": "Добавляет системные маршруты в туннель. Без него трафик в TUN не попадает.",
+  "settingsTunIpv6Title": "IPv6",
+  "settingsTunIpv6Close": "Закрывать",
+  "settingsTunIpv6Vpn": "Пускать через VPN",
+  "settingsTunIpv6VpnHint": "Работает с серверами, у которых есть IPv6",
+  "settingsTunIpv6Bypass": "Пускать мимо VPN",
+  "settingsTunIpv6BypassHint": "Сайты увидят ваш настоящий адрес IPv6",
+  "settingsVpnModeSection": "VPN-режим",
+  "settingsFakeIp": "Fake IP",
+  "settingsFakeIpHint": "Мгновенный резолв подменными адресами. В режиме «Прокси» не работает.",
+  "settingsPingTitle": "Пинг серверов",
+  "settingsPingMethodTitle": "Метод пинга",
+  "settingsPingMethodTcp": "TCP пинг",
+  "settingsPingMethodTcpHint": "Быстрая проверка доступности",
+  "settingsPingMethodIcmp": "ICMP пинг",
+  "settingsPingMethodIcmpHint": "Эхо до IP сервера (некоторые серверы его блокируют)",
+  "settingsPingMethodUrl": "HTTP пинг через прокси",
+  "settingsPingMethodUrlHint": "Ходит GET-запросом через сервер и меряет ответ",
+  "settingsPingKeepAliveTitle": "Как считать время",
+  "settingsPingKeepAlive": "Мерить по прогретому соединению",
+  "settingsPingKeepAliveHint": "Запрос уходит дважды, в счёт идёт второй, уже без рукопожатия. Выключено: один запрос со всем прогревом, как при первом открытии сайта.",
+  "settingsPingAutoTitle": "Когда пинговать",
+  "settingsPingAuto": "Пинговать автоматически",
+  "settingsPingAutoHint": "При открытии приложения и сразу после обновления подписки",
+  "settingsPingMethodSpeed": "Тест скорости",
+  "settingsPingMethodSpeedHint": "Качает через сервер файл и показывает скорость в Мбит/с. Работает и без подключённого VPN.",
+  "settingsPingTargetTitle": "Куда ходит пинг",
+  "settingsPingTargetGstatic": "Google (generate_204)",
+  "settingsPingTargetCloudflare": "Cloudflare (trace)",
+  "settingsPingTargetMicrosoft": "Microsoft (connect test)",
+  "settingsPingTargetCustom": "Свой URL",
+  "settingsPingCustomUrl": "Адрес",
+  "settingsPingCustomUrlHint": "Адрес для GET-запроса (https:// или http://)",
+  "settingsPingCustomUrlInvalid": "Некорректный или небезопасный URL (без localhost и локальных сетей)",
+  "subscriptionNameLabel": "Название",
+  "subscriptionNameHint": "Моя подписка",
+  "subscriptionUrlLabel": "URL",
+  "subscriptionUrlHint": "https://example.com/sub?token=...",
+  "subscriptionsAddSubscription": "Добавить подписку",
+  "subscriptionsAddAndFetch": "Добавить и загрузить",
+  "subscriptionsEditSubscription": "Редактировать подписку",
+  "subscriptionsCopyUrl": "Копировать URL",
+  "subscriptionsUrlCopied": "URL скопирован",
+  "subscriptionsShareButton": "Поделиться (QR + ссылка)",
+  "subscriptionsShareAction": "Поделиться",
+  "subscriptionsShareFailed": "Не удалось поделиться: {error}",
+  "@subscriptionsShareFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "subscriptionsQrSaved": "QR-код сохранён: {path}",
+  "@subscriptionsQrSaved": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "subscriptionsQrSaveFailed": "Не удалось сохранить QR-код: {error}",
+  "@subscriptionsQrSaveFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "subscriptionsQrSaveTitle": "Сохранить QR-код",
+  "subscriptionIdentityTitle": "Идентичность устройства",
+  "subscriptionIdentityHint": "Каким панель видит клиента: HWID, User-Agent и device-заголовки. Действует только на эту подписку.",
+  "subscriptionIdentityEnable": "Своя идентичность",
+  "subscriptionIdentityAppDefault": "Как у приложения",
+  "subscriptionIdentityAppDefaultHint": "Слать настоящее значение устройства",
+  "subscriptionIdentityHwid": "HWID",
+  "subscriptionIdentityHwidOff": "В дополнительных настройках выключено «Отдавать HWID устройства», поэтому никакой HWID не уходит, в том числе подставной.",
+  "subscriptionIdentityUserAgent": "User-Agent",
+  "subscriptionIdentityDeviceOs": "ОС устройства",
+  "subscriptionIdentityDeviceModel": "Модель устройства",
+  "subscriptionIdentityOsVersion": "Версия ОС",
+  "subscriptionIdentitySectionUsed": "Уже используется",
+  "subscriptionIdentitySectionUaAndroid": "Клиенты для Android",
+  "subscriptionIdentitySectionUaApple": "Клиенты для iPhone и iPad",
+  "subscriptionIdentitySectionUaDesktop": "Клиенты для компьютера",
+  "subscriptionIdentitySectionUaCores": "Ядра и голый http",
+  "subscriptionIdentitySectionOs": "Операционные системы",
+  "subscriptionIdentitySectionApple": "iPhone и iPad",
+  "subscriptionIdentitySectionDesktop": "Компьютеры",
+  "subscriptionIdentitySectionAndroidRelease": "Версии Android",
+  "subscriptionIdentitySectionAndroidBuild": "Сборки Android",
+  "subscriptionIdentitySectionIosRelease": "Версии iOS",
+  "subscriptionIdentitySectionIosBuild": "Сборки iOS",
+  "subscriptionIdentitySearchOrEnter": "Искать или вписать своё",
+  "subscriptionIdentityUseTyped": "Использовать это значение",
+  "subscriptionIdentityReset": "Сбросить",
+  "subscriptionIdentityApply": "Применить",
+  "subscriptionProtocolsTitle": "Протоколы",
+  "subscriptionProtocolsHint": "Выключенные не попадут в список при обновлении подписки",
+  "subscriptionProtocolsAll": "{count, plural, one{Все, {count} сервер} few{Все, {count} сервера} many{Все, {count} серверов} other{Все, {count} сервера}}",
+  "subscriptionProtocolsKept": "{kept, plural, one{{kept} сервер из {total}} few{{kept} сервера из {total}} many{{kept} серверов из {total}} other{{kept} сервера из {total}}}",
+  "subscriptionProtocolsServerCount": "{count, plural, one{{count} сервер} few{{count} сервера} many{{count} серверов} other{{count} сервера}}",
+  "subscriptionProtocolsTakeAll": "Брать все",
+  "subscriptionsDeleteSubscription": "Удалить подписку",
+  "subscriptionsDeleteConfirm": "Удалить «{name}»?\n\nСерверы этой подписки уйдут вместе с ней.",
+  "@subscriptionsDeleteConfirm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "subscriptionsRetry": "Повторить",
+  "subscriptionsCancel": "Отмена",
+  "subscriptionsDelete": "Удалить",
+  "subscriptionsSave": "Сохранить",
+  "subscriptionsOff": "ВЫКЛ",
+  "subscriptionsExpired": "Истекла",
+  "subscriptionsEveryHour": "Каждый час",
+  "subscriptionsEveryHours": "Каждые {hours} часа",
+  "@subscriptionsEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsEveryDay": "Каждый день",
+  "subscriptionsEveryDays": "Каждые {days} дня",
+  "@subscriptionsEveryDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsAutoUpdateInterval": "Интервал автообновления",
+  "subscriptionsCurrentInterval": "каждые {hours}ч",
+  "@subscriptionsCurrentInterval": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsIntervalShort": "{hours}ч",
+  "@subscriptionsIntervalShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsJustNow": "только что",
+  "subscriptionsMinutesAgo": "{minutes}м назад",
+  "@subscriptionsMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsHoursAgo": "{hours}ч назад",
+  "@subscriptionsHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsDaysAgo": "{days}д назад",
+  "@subscriptionsDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsInDays": "через {days}д",
+  "@subscriptionsInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsInHours": "через {hours}ч",
+  "@subscriptionsInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsSoon": "скоро",
+  "serversAddServer": "Добавить сервер",
+  "serversPasteLinks": "Вставить ссылку(и)",
+  "serversPasteLinksHint": "Ссылки на серверы или конфиг целиком",
+  "serversImportFile": "Импорт из файла",
+  "serversImportFileHint": "Файл со ссылками на серверы или конфигом",
+  "serversAddServerTitle": "Добавить сервер",
+  "serversPasteVlessHint": "По одной ссылке на строку либо конфиг целиком: Xray, Clash, sing-box, AmneziaWG",
+  "serversPasteHint": "vless://… или hy2://host:port?auth=…",
+  "serversAdd": "Добавить",
+  "serversManualServers": "Ручные серверы",
+  "serversRefreshSubscription": "Обновить подписку",
+  "serversPingAll": "Пинговать все",
+  "settingsAdvanced": "Дополнительно",
+  "settingsAdvancedSubtitle": "Настройки ядра, пинг, маршрутизация, диагностика и HWID",
+  "serverEditorJsonValid": "Корректный конфиг Xray",
+  "serverEditorClashValid": "Корректный конфиг Clash",
+  "serverEditorModeFields": "Поля",
+  "serverEditorModeText": "Текст",
+  "serverEditorXhttpDetails": "XHTTP подробно",
+  "serverEditorXhttpPadding": "Набивка",
+  "serverEditorXhttpUplink": "Отправка",
+  "serverEditorXhttpSession": "Сессия",
+  "serverEditorXhttpXmux": "Мультиплекс XMUX",
+  "serverEditorXhttpRest": "Остальные параметры",
+  "serverEditorXhttpRestInvalid": "Это не JSON-объект, правка здесь не сохранится",
+  "serverEditorXhttpShowAll": "Все параметры",
+  "serverEditorXhttpHideEmpty": "Скрыть пустые",
+  "serverEditorClashRest": "Остальное из Clash, как есть",
+  "serverEditorJsonFormat": "Формат",
+  "subscriptionsCardMenu": "Ещё",
+  "subscriptionsAutoUpdateOff": "Не обновлять автоматически",
+  "subscriptionsProviderPage": "Страница подписки",
+  "subscriptionsSupport": "Поддержка",
+  "subscriptionsLinkOpenFailed": "Не удалось открыть ссылку",
+  "settingsAdvancedGroupTraffic": "Трафик и ядро",
+  "settingsAdvancedGroupSystem": "Система",
+  "settingsAdvancedGroupDiagnostics": "Диагностика",
+  "settingsBackupRestore": "Резервное копирование",
+  "settingsBackupRestoreSubtitle": "Экспорт/импорт раздельного туннелирования, подписок, серверов и настроек",
+  "settingsSelectAtLeastOne": "Выберите хотя бы один раздел для экспорта",
+  "settingsBackupSaved": "Резервная копия успешно сохранена",
+  "settingsSelectLocation": "Выберите место для сохранения",
+  "settingsExportFile": "Экспорт в файл",
+  "settingsImportFile": "Импорт из файла",
+  "settingsImportBackup": "Импорт резервной копии",
+  "settingsChooseWhatToImport": "Выбранные разделы заменят текущие данные",
+  "settingsSplitTunnelingApps": "Раздельное туннелирование",
+  "settingsSubscriptions": "Подписки",
+  "settingsServersActive": "Серверы, включая активный",
+  "settingsAppSettings": "Настройки приложения",
+  "settingsImport": "Импорт",
+  "settingsExport": "Экспорт",
+  "settingsPickExportedFile": "Сначала файл, потом выбор, что из него восстановить",
+  "settingsWorking": "Работаем...",
+  "settingsImportedSections": "Импортировано: {count} раздел(ов)",
+  "@settingsImportedSections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShareHwidTitle": "Отдавать HWID устройства",
+  "settingsShareHwidOn": "Уходит с запросами подписки",
+  "settingsShareHwidOff": "Не передаётся",
+  "settingsConnectionsLogsTitle": "Соединения и журналы",
+  "settingsConnectionsLogsSubtitle": "Активные соединения, журналы приложения и ядра",
+  "settingsLogsTab": "Журналы",
+  "settingsXrayCoreLogs": "Логи ядра",
+  "settingsXrayCoreLogsDesc": "Сообщения Xray и mihomo за текущую или прошлую сессию",
+  "settingsRefresh": "Обновить",
+  "settingsCopyLogs": "Скопировать логи",
+  "settingsAppVersion": "Версия приложения",
+  "settingsChecking": "Проверка...",
+  "settingsCheckFailed": "Ошибка проверки",
+  "settingsUpdateAvailable": "Доступно обновление",
+  "settingsUpToDate": "Актуальная версия",
+  "settingsNewVersionAvailable": "Доступна новая версия",
+  "settingsDownloading": "Загрузка...",
+  "settingsCheckForUpdates": "Проверить обновления",
+  "settingsExportFailed": "Ошибка экспорта: {error}",
+  "@settingsExportFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsImportFailed": "Ошибка импорта: {error}",
+  "@settingsImportFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsDownloadFailed": "Ошибка загрузки: {error}",
+  "@settingsDownloadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsCheckFailedError": "Ошибка проверки: {error}",
+  "@settingsCheckFailedError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsLanguageTitle": "Язык",
+  "settingsLanguageSubtitle": "{language}",
+  "@settingsLanguageSubtitle": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "settingsBehaviourTitle": "Обновления и уведомления",
+  "settingsBehaviourSubtitle": "Обновления: {interval}",
+  "behaviourUpdatesSection": "Обновления приложения",
+  "behaviourUpdatePrompt": "Сообщать о новой версии",
+  "behaviourEveryDay": "Каждый день",
+  "behaviourEvery3Days": "Раз в 3 дня",
+  "behaviourEveryWeek": "Раз в неделю",
+  "settingsLanguageSystem": "Как в системе",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageRussian": "Русский",
+  "settingsLanguageGerman": "Deutsch",
+  "settingsLanguageChinese": "中文",
+  "settingsLanguageFarsi": "فارسی",
+  "settingsLanguageSheetTitle": "Выберите язык",
+  "splitAddApp": "Добавить",
+  "splitAddAppTitle": "Добавить приложение",
+  "splitAddAppHint": "Путь к .exe или имя (например chrome.exe)",
+  "splitAddAppPickFile": "Обзор…",
+  "splitAddAppInvalid": "Укажите имя или путь к .exe",
+  "splitAddAppHintLinux": "Путь к программе или её имя (например firefox)",
+  "splitAddAppInvalidLinux": "Укажите имя программы или путь к ней",
+  "splitAddAppAdded": "Добавлено: {name}",
+  "@splitAddAppAdded": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "splitShowSystemApps": "Показать системные",
+  "splitHideSystemApps": "Скрыть системные",
+  "splitProxyModeWarning": "В режиме Proxy раздельное туннелирование не применяется: весь трафик идёт через системный прокси. Переключите режим подключения на TUN (в боковой панели), чтобы правила для процессов работали.",
+  "settingsLatestVersionInstalled": "У вас последняя версия",
+  "serversPingServer": "Пропинговать сервер",
+  "serversCopyAddress": "Копировать адрес сервера",
+  "serversCopiedToClipboard": "Скопировано в буфер обмена",
+  "serversCopyConfig": "Копировать конфигурацию",
+  "serversConfigCopied": "Конфигурация скопирована",
+  "serversDeleteServer": "Удалить сервер",
+  "desktopConnectionMode": "Режим подключения",
+  "desktopModeShort": "Режим",
+  "settingsDesktopTitle": "Windows",
+  "settingsDesktopTitleLinux": "Linux",
+  "settingsDesktopTitleMacos": "macOS",
+  "settingsDesktopSubtitle": "Трей, автозапуск, автоподключение",
+  "settingsMinimizeToTray": "Сворачивать в трей при закрытии",
+  "settingsLaunchAtStartup": "Запускать с Windows",
+  "settingsLaunchAtLogin": "Запускать при входе в систему",
+  "settingsAutostartInTray": "Запускать в трее, без окна",
+  "settingsAutostartAdminFailed": "Права администратора не выданы",
+  "settingsAutoConnectOnAutostart": "Подключаться при автозапуске",
+  "settingsAutoConnectRequiresAutostart": "Сначала включите «Запускать с Windows»",
+  "settingsAutoConnectRequiresLogin": "Сначала включите «Запускать при входе в систему»",
+  "desktopTunServiceTitle": "Служба для TUN",
+  "desktopTunServiceMessage": "Режим TUN работает через службу keqdroid. Её ставят один раз: Windows спросит разрешение, а дальше TUN включается без него и без перезапуска.",
+  "desktopTunServiceUpdateMessage": "Приложение обновилось, и службу keqdroid для TUN нужно обновить вместе с ним. Windows спросит разрешение.",
+  "desktopTunServiceMessageMacos": "Режим TUN работает через службу keqdroid. Её ставят один раз: macOS спросит пароль администратора, а дальше TUN включается без него и без перезапуска.",
+  "desktopTunServiceUpdateMessageMacos": "Приложение обновилось, и службу keqdroid для TUN нужно обновить вместе с ним. macOS спросит пароль администратора.",
+  "desktopTunServiceInstall": "Поставить службу",
+  "desktopTunServiceUpdate": "Обновить службу",
+  "desktopTunServiceCancel": "Отмена",
+  "desktopTunServiceFailed": "Не удалось поставить службу",
+  "trayConnect": "Подключить",
+  "trayDisconnect": "Отключить",
+  "trayOpenApp": "Открыть приложение",
+  "trayExit": "Выход",
+  "trayPickServer": "Выберите сервер…",
+  "trayModeProxy": "Proxy",
+  "trayModeTun": "TUN",
+  "trayStatusConnected": "Подключено",
+  "trayStatusDisconnected": "Отключено",
+  "trayStatusError": "Ошибка",
+  "serversSortTitle": "Сортировка серверов",
+  "serversSortDefault": "По умолчанию",
+  "serversSortPing": "Пинг (по возрастанию)",
+  "serversSortSpeed": "Скорость (по убыванию)",
+  "serversSortName": "Название (А → Я)",
+  "updateActionSkip": "Пропустить версию",
+  "updateSizeLabel": "Размер: {size}",
+  "@updateSizeLabel": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "updateOpenDownload": "Открыть загрузку",
+  "updateNoticeProgressChannel": "Загрузка обновления",
+  "updateNoticeResultChannel": "Обновления приложения",
+  "updateNoticeDownloading": "Скачивается обновление {version}",
+  "@updateNoticeDownloading": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "updateNoticeReady": "Обновление {version} скачано",
+  "@updateNoticeReady": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "updateNoticeReadyHint": "Нажмите, чтобы установить",
+  "updateNoticeFailed": "Не удалось скачать обновление",
+  "updateNoticeFailedHint": "Нажмите, чтобы попробовать ещё раз",
+  "vpnConnectedGeneric": "VPN подключён",
+  "serversImportedSummary": "Добавлено серверов: {added} из {total}",
+  "@serversImportedSummary": {
+    "placeholders": {
+      "added": {},
+      "total": {}
+    }
+  },
+  "sidebarJumpTitle": "Быстрый переход",
+  "desktopRailCollapse": "Свернуть панель",
+  "desktopRailExpand": "Развернуть панель",
+  "serversScrollToEnd": "К концу списка",
+  "serversScrollToTop": "К началу списка",
+  "serversJumpToActive": "Показать в списке",
+  "exitIpLabel": "IP, который видят сайты",
+  "serversAutoSelect": "Авто",
+  "serversAutoSelectTooltip": "Сервер в этой подписке выбирает приложение и меняет его, когда текущий перестаёт работать",
+  "serversAutoSkipHint": "Авто не берёт отмеченные",
+  "serversAutoSkipDone": "Готово",
+  "serversAutoSkipKeepOne": "Авто нужен хотя бы один сервер",
+  "serversManualGroup": "Ручные серверы",
+  "serversTabServers": "Серверы",
+  "serversTabGroups": "Группы · {count}",
+  "@serversTabGroups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverGroupsInactive": "Действуют, когда выбран сервер этой подписки",
+  "serverGroupPickHint": "Только для этих сайтов, остальное не меняется",
+  "serverGroupNow": "сейчас {name}",
+  "@serverGroupNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGroupAuto": "выбирает сам",
+  "serverGroupMainHint": "Сюда идёт всё, что не ушло в другие группы",
+  "serverGroupViaHint": "Действует, когда выбрана в {name}",
+  "@serverGroupViaHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGroupServersHint": "Сама выбирает самый быстрый. Выбери сервер, чтобы остаться на нём",
+  "serverGroupAutomatically": "Автоматически",
+  "serverGroupPinned": "закреплён {name}",
+  "@serverGroupPinned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serversEmptyGroupHint": "В этой подписке нет серверов",
+  "statsInLabel": "Вх",
+  "statsTimeLabel": "Время",
+  "statsDownloadLabel": "Скорость приёма",
+  "statsUploadLabel": "Скорость отдачи",
+  "statsSplitVpnTag": "VPN",
+  "statsSplitDirectTag": "обход",
+  "statsSplitVpnLabel": "Через VPN",
+  "statsSplitDirectLabel": "Мимо VPN",
+  "statsSplitTotalLabel": "Прошло",
+  "qrScanTitle": "Сканировать QR-код",
+  "qrScanHint": "Наведите камеру на QR-код",
+  "qrScanCameraError": "Камера недоступна",
+  "serversScanQrHint": "Ссылка на сервер или подписку",
+  "desktopQrTitle": "QR-код",
+  "desktopQrHint": "С экрана или из картинки",
+  "desktopQrFromScreen": "С экрана",
+  "desktopQrFromScreenHint": "Код, открытый сейчас на экране",
+  "desktopQrFromImage": "Из картинки",
+  "desktopQrFromImageHint": "PNG, JPG, WebP или BMP с QR-кодом",
+  "desktopQrNotFoundScreen": "На экране не нашлось QR-кода",
+  "desktopQrNotFoundImage": "В картинке не нашлось QR-кода",
+  "desktopQrCaptureFailed": "Не удалось снять экран",
+  "qrSubscriptionAdded": "Подписка добавлена: {name}",
+  "@qrSubscriptionAdded": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "qrNotSubscriptionLink": "В QR-коде нет ссылки на подписку",
+  "routingProfileImported": "Профиль маршрутизации добавлен: {name}",
+  "routingProfileFromProvider": "От провайдера",
+  "routingProfileLockedHint": "Правила присылает провайдер. Чтобы править их, включите «{setting}»: профиль станет вашим.",
+  "routingShareSkipped": "В ссылку не попадут маршруты по приложениям, через другой сервер, с протоколом или портом и списки по ссылке: {count}",
+  "@routingShareSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@routingProfileLockedHint": {
+    "placeholders": {
+      "setting": {}
+    }
+  },
+  "@routingProfileImported": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "tvReceiveTitle": "Принять с телефона",
+  "tvReceiveSubtitle": "Подписка с телефона по Wi-Fi",
+  "tvReceiveHint": "Отсканируйте код в keqdroid на телефоне. Телефон и телевизор должны быть в одной сети Wi-Fi.",
+  "tvReceiveWaiting": "Жду подписку…",
+  "tvReceiveGot": "Получено: {name}",
+  "@tvReceiveGot": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "tvReceiveFailed": "Не удалось добавить: {error}",
+  "@tvReceiveFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "tvReceiveNoNetwork": "Телевизор не подключён к сети",
+  "tvSendTitle": "Отправить на телевизор",
+  "tvSendPick": "Какую подписку отправить?",
+  "tvSendAction": "Отправить",
+  "tvSendDone": "Подписка отправлена на телевизор",
+  "tvSendNothing": "На телефоне нет подписок, отправлять нечего",
+  "tvSendUnreachable": "Телевизор не отвечает. Проверьте, что телефон и телевизор в одной сети Wi-Fi и экран приёма на телевизоре открыт.",
+  "tvSendExpired": "Код устарел. Откройте экран приёма на телевизоре заново и отсканируйте новый код.",
+  "tvSendRejected": "Телевизор не принял подписку: {error}",
+  "@tvSendRejected": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsHotkeysTitle": "Горячие клавиши",
+  "settingsHotkeysSubtitle": "Сочетания для подключения, режима и серверов",
+  "hotkeysHintGlobal": "Работают из любого окна и даже когда приложение свёрнуто в трей. Пока в строке «Не задано», сочетание не срабатывает.",
+  "hotkeysHintInApp": "На Linux ловятся, только пока окно приложения в фокусе. Пока в строке «Не задано», сочетание не срабатывает.",
+  "hotkeysHintPortal": "Работают из любого окна и из трея. Сочетание подтверждает сама система в своём окне, и если там выбрать другое, сработает оно. Пока в строке «Не задано», сочетание не срабатывает.",
+  "hotkeyActionToggleConnection": "Подключить / отключить",
+  "hotkeyActionToggleTun": "Переключить TUN и Proxy",
+  "hotkeyActionBestPing": "Перейти на сервер с лучшим пингом",
+  "hotkeyActionToggleWindow": "Показать / скрыть окно",
+  "hotkeyNotSet": "Не задано",
+  "hotkeyPressKeys": "Нажмите сочетание…",
+  "hotkeyRecordingHint": "Esc отменяет, Backspace очищает",
+  "hotkeyNeedsModifier": "Нужен модификатор (Ctrl/Alt/Shift/Win) или F-клавиша",
+  "hotkeyConflictTaken": "Сочетание {combo} уже занято другим приложением",
+  "@hotkeyConflictTaken": {
+    "placeholders": {
+      "combo": {}
+    }
+  },
+  "hotkeyClearTooltip": "Сбросить сочетание",
+  "hotkeyNoPingData": "Нет результатов пинга, сначала запустите проверку",
+  "clipboardNoSubscriptionLink": "В буфере нет ссылки подписки (http/https)",
+  "clipboardAdding": "Добавляю…",
+  "splitTunnelingReconnectHint": "Изменения применятся после переподключения VPN",
+  "serversDeleteConfirm": "Удалить сервер «{name}»?",
+  "@serversDeleteConfirm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "errorTunAdminMessage": "Режим TUN на Windows требует прав администратора.",
+  "errorTunAdminMessageMacos": "Режим TUN на macOS требует прав администратора.",
+  "errorTunAdminAction": "Включите TUN в боковой панели ещё раз: приложение предложит поставить свою службу. Или переключитесь на режим Proxy.",
+  "errorTunAdapterRefusedTitle": "Windows не создала адаптер",
+  "errorTunAdapterRefusedMessage": "Windows трижды не дала поднять адаптер TUN, сервер ни при чём.",
+  "errorTunAdapterRefusedAction": "Подключитесь через минуту или перезагрузите компьютер. Прокси работает.",
+  "errorPolkitMissingTitle": "Нужен polkit",
+  "errorPolkitMissingMessage": "Режим TUN запускает ядро от root через pkexec, а polkit в системе не установлен.",
+  "errorPolkitMissingAction": "Установите polkit вместе с агентом аутентификации, запустите приложение от root (sudo -E keqdroid) или переключитесь на режим прокси в настройках.",
+  "errorPolkitNoAgentTitle": "Нужен polkit",
+  "errorPolkitNoAgentMessage": "Запрос прав root остался без ответа: агент аутентификации polkit не запущен.",
+  "errorPolkitNoAgentAction": "Запустите агент polkit своей среды (polkit-gnome, lxqt-policykit и подобные) или переключитесь на режим прокси в настройках.",
+  "errorVpnPermissionMessage": "Разрешение на VPN не было предоставлено.",
+  "errorVpnPermissionAction": "Разрешите VPN в системном диалоге и повторите попытку.",
+  "errorHwidBindMessage": "Провайдер требует привязку HWID для этого устройства.",
+  "errorHwidBindAction": "Привяжите устройство в панели провайдера и обновите подписку.",
+  "errorDeviceLimitMessage": "Провайдер отклонил подписку: достигнут лимит устройств.",
+  "errorDeviceLimitAction": "Удалите старые устройства в панели провайдера или увеличьте лимит.",
+  "errorConfigInvalidMessage": "Конфигурация подписки или сервера некорректна.",
+  "errorConfigInvalidAction": "Проверьте ссылку или конфиг и импортируйте заново.",
+  "errorAuthDeniedMessage": "Провайдер отказал в доступе к подписке.",
+  "errorAuthDeniedAction": "Проверьте токен или логин с паролем и не истёк ли срок подписки.",
+  "errorSubUrlInvalidMessage": "Ссылка подписки не найдена или устарела.",
+  "errorSubUrlInvalidAction": "Запросите новую ссылку у провайдера и обновите её в приложении.",
+  "errorSubInsecureHttpMessage": "Ссылка подписки использует открытый http, обновления заблокированы.",
+  "errorSubInsecureHttpAction": "Замените ссылку на её https-версию.",
+  "subInsecureHttpWarning": "http-ссылка, обновления заблокированы",
+  "subSwitchToHttps": "Исправить на https",
+  "errorNetworkMessage": "Сервер сейчас недоступен.",
+  "errorNetworkAction": "Проверьте интернет, DNS и доступность сервера, затем повторите.",
+  "errorUnknownAction": "Попробуйте ещё раз. Если повторяется, проверьте сервер и настройки приложения.",
+  "errorFileDialogMessage": "В этой сессии нечем показать выбор файла: нет ни backend'а портала XDG, ни zenity/kdialog.",
+  "errorFileDialogAction": "Установите xdg-desktop-portal-gtk (или zenity) либо вставьте текст конфига вместо выбора файла.",
+  "errorTunAdminTitle": "Требуется разрешение",
+  "errorVpnPermissionTitle": "Требуется разрешение",
+  "errorHwidBindTitle": "Требуется привязка устройства",
+  "errorDeviceLimitTitle": "Достигнут лимит устройств",
+  "errorProviderNoHostsTitle": "Требуется настройка у провайдера",
+  "errorConfigInvalidTitle": "Ошибка конфигурации",
+  "errorAuthDeniedTitle": "Ошибка авторизации",
+  "errorSubUrlInvalidTitle": "Неверная ссылка подписки",
+  "errorSubInsecureHttpTitle": "Небезопасная ссылка подписки",
+  "errorNetworkTitle": "Ошибка сети",
+  "errorUnknownTitle": "Не удалось выполнить",
+  "errorFileDialogTitle": "Нет диалога выбора файла",
+  "serversPin": "Закрепить сервер",
+  "serversUnpin": "Открепить сервер",
+  "serversRename": "Переименовать",
+  "serversRenameTitle": "Переименовать сервер",
+  "serversRenameHint": "Имя сервера",
+  "serversRenameReset": "Сбросить",
+  "serversRenameOriginal": "Исходное имя: {name}",
+  "@serversRenameOriginal": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "serversEditConfig": "Редактировать конфигурацию",
+  "serverEditorTitle": "Конфигурация сервера",
+  "serverEditorSectionGeneral": "Сервер",
+  "serverEditorSectionSecurity": "Безопасность",
+  "serverEditorSectionTransport": "Транспорт",
+  "serverEditorSectionProtocol": "Параметры протокола",
+  "serverEditorAddress": "Адрес",
+  "serverEditorPort": "Порт",
+  "serverEditorPassword": "Пароль",
+  "serverEditorMethod": "Метод шифрования",
+  "serverEditorEncryption": "Шифрование",
+  "serverEditorSecurityMode": "Режим защиты",
+  "serverEditorFingerprint": "Отпечаток (uTLS)",
+  "serverEditorAlpn": "ALPN (через запятую)",
+  "serverEditorAllowInsecure": "Разрешить небезопасный сертификат (insecure)",
+  "serverEditorPbk": "Публичный ключ (pbk)",
+  "serverEditorSid": "Short ID (sid)",
+  "serverEditorSpx": "SpiderX (spx)",
+  "serverEditorPinnedCert": "Закреплённый сертификат (SHA-256)",
+  "serverEditorVerifyCertName": "Имя для проверки сертификата",
+  "serverEditorPqv": "Постквантовый ключ (ML-DSA-65)",
+  "serverEditorEarlyData": "Early data, байт",
+  "serverEditorPadding": "Набивка, байт",
+  "serverEditorExtra": "Extra (JSON)",
+  "serverEditorAuthority": "Authority",
+  "serverEditorSeed": "Seed",
+  "serverEditorHttpMethod": "Метод HTTP",
+  "serverEditorIssueVision": "Vision работает только на TCP с TLS или REALITY.",
+  "serverEditorIssueFlow": "Такого flow ядро не знает и откажется от всего конфига.",
+  "serverEditorIssueRealityTransport": "На этом транспорте REALITY не работает.",
+  "serverEditorIssueRealityKey": "REALITY нужен публичный ключ сервера.",
+  "serverEditorIssueEncryption": "В Encryption пишут none или ключ mlkem768x25519plus.",
+  "serverEditorIssueNoSecurity": "Без TLS, REALITY и Encryption ядро пустит только в локальную сеть.",
+  "serverEditorTransportType": "Тип",
+  "serverEditorPath": "Путь",
+  "serverEditorServiceName": "Имя gRPC-сервиса",
+  "serverEditorMode": "Режим",
+  "serverEditorHeaderType": "Тип заголовка",
+  "serverEditorAuth": "Пароль (auth)",
+  "serverEditorObfs": "Обфускация (obfs)",
+  "serverEditorObfsPassword": "Пароль обфускации",
+  "serverEditorUp": "Отдача, Мбит/с",
+  "serverEditorDown": "Загрузка, Мбит/с",
+  "serverEditorMport": "Диапазон портов (mport)",
+  "serverEditorHopInterval": "Интервал смены порта, с",
+  "serverEditorPinSha256": "Пиннинг сертификата (SHA-256)",
+  "serverEditorRawConfig": "Сырой конфиг",
+  "serverEditorRawOnlyNote": "Этот формат редактируется как сырой текст",
+  "serverEditorSubscriptionNote": "Сервер из подписки: правки сохранятся при её обновлении.",
+  "serverEditorOverriddenNote": "Конфиг изменён вручную, обновления подписки его больше не заменяют.",
+  "serverEditorRevert": "Вернуть конфиг из подписки",
+  "serverEditorSaved": "Конфигурация сохранена",
+  "serverEditorReconnecting": "Конфигурация сохранена, переподключение…",
+  "serverEditorInvalidPort": "Некорректный порт",
+  "serverEditorServerMissing": "Сервер уже удалён",
+  "appearanceTabGeneral": "Общие",
+  "appearanceTabThemes": "Темы",
+  "appearanceAmoled": "Чистый чёрный (AMOLED)",
+  "appearanceAmoledNeedsDark": "Доступно при включённой тёмной теме",
+  "appearanceHalloween": "Показывать праздничное оформление",
+  "appearanceHalloweenUntil": "До 2 ноября",
+  "appearanceHaptics": "Отзываться вибрацией",
+  "appearanceShowTraffic": "Показывать скорость и объём трафика",
+  "appearanceShowTime": "Показывать, сколько длится подключение",
+  "appearanceShowTrafficSplit": "Считать трафик VPN и обхода раздельно",
+  "appearanceWaveLatencyColor": "Красить волну по пингу",
+  "appearanceFontTitle": "Шрифт",
+  "appearanceFontSystem": "Системный",
+  "settingsResetConfirmTitle": "Сбросить настройки?",
+  "settingsResetConfirmAction": "Сбросить",
+  "settingsXrayResetConfirm": "Настройки ядра Xray, TUN и локальные порты вернутся к значениям по умолчанию. Действие нельзя отменить.",
+  "settingsPermissionsTitle": "Разрешения",
+  "settingsPermissionsSubtitle": "Посмотреть и отозвать разрешения приложения",
+  "settingsPermNotifTitle": "Уведомления",
+  "settingsPermNotifDesc": "Строка статуса VPN и уведы об обновлении подписок",
+  "settingsPermBatteryTitle": "Работа в фоне без ограничений",
+  "settingsPermBatteryDesc": "Без неё система может не дать включить VPN из шторки",
+  "settingsPermAutostartTitle": "Автозапуск",
+  "settingsPermAutostartDesc": "Настройка прошивки: без неё VPN может не включаться из шторки и отключаться в фоне",
+  "settingsPermAutostartHint": "Найдите автозапуск и работу в фоне (обычно в разделе батареи) и разрешите их",
+  "settingsPermStatusGranted": "Разрешено",
+  "settingsPermStatusDenied": "Запрещено",
+  "settingsPermCameraTitle": "Камера",
+  "settingsPermCameraDesc": "Сканирование QR-кодов конфигураций",
+  "settingsPermInstallTitle": "Установка приложений",
+  "settingsPermInstallDesc": "Установка обновлений приложения",
+  "settingsPermOpenAppSettings": "Открыть настройки приложения",
+  "settingsPermRevokeHint": "Отозвать любое разрешение можно в системных настройках приложения.",
+  "settingsPermTunHeader": "Режим TUN (Linux)",
+  "settingsPermTunHeaderMacos": "Режим TUN (macOS)",
+  "settingsPermTunPasswordlessTitle": "TUN без пароля",
+  "settingsPermTunDisabled": "Беспарольный TUN выключен",
+  "appearanceNotifSectionTitle": "Уведомления",
+  "appearanceNotifSpeedTitle": "Показывать скорость в уведомлении",
+  "appearanceNotifUptimeTitle": "Показывать время подключения в уведомлении",
+  "appearanceNotifSubUpdatesTitle": "Уведомлять об обновлении подписок",
+  "tunRememberInstalled": "Беспарольный TUN включён",
+  "tunRememberFailed": "Не удалось изменить авторизацию TUN",
+  "settingsRoutingPresetRefilterTitle": "Заблокировано в РФ (Re-filter)",
+  "settingsRoutingPresetWhitelistTitle": "Белые списки мобильной связи",
+  "settingsRoutingGeoUnknownTitle": "Нет в гео-базах, будет проигнорировано",
+  "settingsRoutingGeoPickerTooltip": "Вставить гео-код",
+  "settingsRoutingGeoPickerTitle": "Гео-коды из поставляемых баз",
+  "settingsRoutingGeoPickerSearchHint": "Поиск, например telegram",
+  "settingsRoutingGeoPickerEmpty": "Ничего не найдено",
+  "settingsRoutingGeoPickerGeosite": "Домены (geosite)",
+  "settingsRoutingGeoPickerGeoip": "Диапазоны IP (geoip)",
+  "settingsConnectionsTitle": "Соединения",
+  "connectionsEmpty": "Соединений пока не видно.",
+  "connectionsUnavailable": "Список соединений недоступен.",
+  "connectionsFilterHint": "Фильтр по домену, IP, процессу или правилу",
+  "connectionsCount": "{count, plural, =0{нет соединений} one{{count} соединение} few{{count} соединения} many{{count} соединений} other{{count} соединения}}",
+  "@connectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionsPause": "Приостановить обновление",
+  "connectionsResume": "Продолжить обновление",
+  "connectionsPaused": "Пауза",
+  "connectionsSourceApi": "живой снимок ядра",
+  "connectionsSourceLog": "из лога ядра",
+  "connectionsSourceUnavailable": "нет источника",
+  "connectionsRuleHint": "Домены и сработавшее правило ядро пишет только на уровне логов Info.",
+  "connectionsRuleHintAction": "Включить Info",
+  "connectionsRuleHintApplied": "Уровень логов ядра теперь Info. Переподключитесь, чтобы применить",
+  "connectionsRuleDefault": "без правила (действие по умолчанию)",
+  "connectionsRuleViaCore": "решает ядро (нужны логи Info)",
+  "connectionsRuleViaCoreUnseen": "решает ядро, его решения нет в логе",
+  "@connectionsRuleViaCoreUnseen": {},
+  "connectionsVerdictCore": "ЯДРО",
+  "connectionsVerdictProxy": "ПРОКСИ",
+  "connectionsVerdictDirect": "НАПРЯМУЮ",
+  "connectionsVerdictBlock": "БЛОК",
+  "connectionsClosed": "закрыто",
+  "connectionsAppNamesHint": "Название приложения сообщает система, а она знает только живые соединения, поэтому у закрытых имени не будет.",
+  "connectionsSplitTunnelNote": "Приложения, выведенные из туннеля, здесь не появятся: Android пускает их мимо. Строка с правилом outside-vpn значит, что такое приложение само полезло в туннель, и ядро его не пустило.",
+  "connectionsDetailsIp": "IP",
+  "connectionsDetailsApp": "приложение",
+  "connectionsDetailsRule": "правило",
+  "connectionsDetailsExit": "выход",
+  "connectionsDetailsInbound": "вход",
+  "connectionsDetailsSource": "источник",
+  "connectionsDetailsStarted": "начало",
+  "connectionsDetailsFirst": "первое",
+  "connectionsDetailsTraffic": "трафик",
+  "connectionsDetailsOpenFor": "открыто {time}",
+  "connectionsDetailsRouteNamed": "маршрут «{name}»",
+  "connectionsDetailsRouteFinal": "ни один маршрут не подошёл",
+  "connectionsDetailsExitActive": "{protocol}, сервер, к которому подключено приложение",
+  "connectionsDetailsExitRoute": "{protocol}, сервер маршрута",
+  "connectionsDetailsExitDirect": "мимо VPN, с адреса этого устройства",
+  "connectionsDetailsExitBlock": "соединение сброшено",
+  "connectionsDetailsCopy": "Скопировать",
+  "connectionsDetailsMembers": "Соединения: {count}",
+  "connectionsDetailsMore": "ещё {count}",
+  "connectionsDetailsOpen": "открыто",
+  "connectionsDetailsLists": "Во встроенных списках",
+  "connectionsDetailsListRouteOn": "маршрут включён",
+  "connectionsDetailsListUnknown": "нет в базе",
+  "subscriptionsExpiredOn": "Подписка истекла {when}",
+  "@subscriptionsExpiredOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionsExpiredHint": "Провайдер больше не обновляет список серверов. Продлите подписку, чтобы она продолжала работать.",
+  "subscriptionsExpiringNotifTitle": "Подписка скоро закончится",
+  "subscriptionsExpiringNotifBody": "«{name}» закончится {date}. Продлите подписку, чтобы серверы продолжали работать.",
+  "@subscriptionsExpiringNotifBody": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "subscriptionsExpiredNotifTitle": "Подписка истекла",
+  "subscriptionsExpiredNotifBody": "«{name}» истекла {date}. Провайдер перестал обновлять список серверов. Продлите подписку, чтобы серверы продолжали работать.",
+  "@subscriptionsExpiredNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chainTitle": "Цепочка прокси",
+  "chainNew": "Новая цепочка",
+  "chainCreate": "Собрать цепочку",
+  "chainCreateDesc": "Пустить трафик через несколько серверов подряд",
+  "chainGroupTitle": "Цепочки",
+  "chainNameLabel": "Название цепочки",
+  "chainNameHint": "Оставьте пустым, назовём по маршруту",
+  "chainHint": "Трафик идёт сверху вниз: устройство подключается к первому узлу, а адрес последнего видят сайты.",
+  "chainDeviceNode": "Это устройство",
+  "chainInternetNode": "Интернет",
+  "chainAddNode": "Добавить узел",
+  "chainRemoveNode": "Убрать узел",
+  "chainExitNodeHint": "Выходной узел, его адрес видят сайты",
+  "chainNodeMissing": "Сервера больше нет, работаем по сохранённой копии",
+  "chainSave": "Сохранить цепочку",
+  "chainNeedsTwoNodes": "В цепочке нужно хотя бы два узла",
+  "chainPickNode": "Выберите сервер",
+  "chainPickSearch": "Поиск по серверам",
+  "chainPickEmpty": "Нет серверов, которые {core} может поставить в цепочку. Другое ядро выбирается в «О приложении».",
+  "chainEdit": "Изменить цепочку",
+  "chainDelete": "Удалить цепочку",
+  "chainRouteLabel": "Маршрут",
+  "chainMaxNodes": "В цепочке не больше {max} узлов",
+  "chainDeleteConfirm": "Удалить цепочку «{name}»? Серверы из неё останутся в списке.",
+  "chainNodesCount": "{count, plural, =0{нет узлов} one{{count} узел} few{{count} узла} many{{count} узлов} other{{count} узла}}",
+  "@chainMaxNodes": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@chainDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@chainNodesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsInternalsTitle": "О приложении",
+  "settingsInternalsSubtitle": "Версия, ядра, geo-базы и текущая сессия",
+  "aboutTelegramChat": "Чат в Telegram",
+  "aboutDocs": "Документация",
+  "settingsCoreXraySubtitle": "Ядро по умолчанию. Исполняет ссылки, цепочки и готовые конфиги Xray.",
+  "settingsCoreMihomoSubtitle": "Ядро, совместимое с Clash. Готовые конфиги xray остаются на Xray.",
+  "settingsCoreHint": "Применится на следующем подключении, текущая сессия не перезапускается.",
+  "settingsProxyAuthTitle": "Пароль для прокси",
+  "settingsProxyAuthSubtitle": "Прокси открыт любому приложению на устройстве",
+  "settingsProxyAuthUser": "Логин",
+  "settingsProxyAuthPass": "Пароль",
+  "settingsTunnelModeSection": "Режим подключения",
+  "settingsTunnelModeVpn": "VPN",
+  "settingsTunnelModeVpnSubtitle": "Весь трафик устройства через туннель",
+  "settingsTunnelModeProxy": "Прокси",
+  "settingsTunnelModeProxySubtitle": "Только локальный прокси, без VPN",
+  "settingsCoreSkipClash": "У активного сервера готовый конфиг Clash: его исполняет только mihomo, при любом выборе ядра.",
+  "settingsCoreSkipClashTemplate": "Подписка активного сервера пришла с группами для mihomo: её серверы идут через mihomo при любом выборе ядра, пока не включено «Не учитывать правила провайдера».",
+  "settingsCoreSkipCustom": "У активного сервера готовый JSON-конфиг Xray: он идёт через libxray при любом выборе ядра. Для mihomo нужна подписка с обычными ссылками.",
+  "settingsCoreSkipChainXrayOnly": "У активного сервера цепочка, и часть её узлов mihomo связать не может: она исполняется на Xray при любом выборе ядра.",
+  "settingsCoreSkipChainMihomoOnly": "В цепочке активного сервера есть узел, который связывает только mihomo, например профиль AmneziaWG: она исполняется на mihomo при любом выборе ядра.",
+  "settingsCoreSkipAwg": "У активного сервера профиль AmneziaWG: его исполняет mihomo при любом выборе ядра.",
+  "settingsCoreSkipPlatform": "Ядро mihomo не поставляется на этой платформе, поэтому подключение идёт через ядро Xray.",
+  "settingsCoreSkipLinkXrayOnly": "Ссылка активного сервера на транспорте, которого у mihomo для этого протокола нет: она исполняется на Xray при любом выборе ядра.",
+  "settingsCoreSkipLinkMihomoOnly": "Ссылка активного сервера на транспорте, который Xray 26 убрал: она исполняется на mihomo при любом выборе ядра.",
+  "settingsInternalsCores": "Ядра",
+  "settingsInternalsGeo": "Geo-базы",
+  "settingsInternalsSession": "Текущая сессия",
+  "settingsInternalsExits": "Почему закрывалось приложение",
+  "settingsInternalsExitsHint": "Записи ведёт сама система. Если VPN отключился в фоне, скопируйте их кнопкой сверху и пришлите.",
+  "settingsInternalsExitSystem": "Остановлено системой или прошивкой",
+  "settingsInternalsExitMemory": "Системе не хватило памяти",
+  "settingsInternalsExitCrash": "Сбой приложения",
+  "settingsInternalsExitUser": "Закрыто вручную",
+  "settingsInternalsExitUserOrUpdate": "Закрыто вручную или обновлением",
+  "settingsInternalsExitUpdate": "Обновление или смена разрешений",
+  "settingsInternalsExitSelf": "Приложение завершилось само",
+  "settingsInternalsExitVpnOn": "VPN был включён",
+  "appLogTitle": "Журнал приложения",
+  "appLogSubtitle": "Что происходило и что упало — по частям приложения",
+  "appLogSourceApp": "Приложение",
+  "appLogSourceAppDesc": "Интерфейс, подписки, подключение",
+  "appLogSourceNative": "Нативная часть",
+  "appLogSourceNativeDesc": "Служба VPN, плитка в шторке, окно подключения",
+  "appLogSourceExitsDesc": "Записи системы: когда и почему закрывалось приложение",
+  "appLogProblems": "{count, plural, =0{Без проблем} one{{count} проблема} few{{count} проблемы} many{{count} проблем} other{{count} проблемы}}",
+  "appLogOnlyProblems": "Только проблемы",
+  "appLogEmpty": "Здесь пока пусто",
+  "appLogCopyAll": "Скопировать весь журнал",
+  "appLogShareFile": "Отправить журнал файлом",
+  "settingsInternalsBuild": "Приложение и устройство",
+  "settingsInternalsCopyAll": "Скопировать отчёт",
+  "settingsInternalsCopied": "Отчёт скопирован",
+  "settingsInternalsNoCores": "Для этой платформы ядра не поставляются",
+  "settingsInternalsCoreMissing": "не найдено",
+  "settingsInternalsVersionFromEngines": "собрано из исходников",
+  "settingsInternalsRoleCore": "Прокси-движок и TUN",
+  "settingsInternalsRoleProxy": "Прокси-движок",
+  "settingsInternalsRoleTun": "TUN-устройство",
+  "settingsInternalsGeoCodes": "кодов: {count}",
+  "settingsInternalsGeoTrimmed": "База стран урезанная",
+  "settingsInternalsGeoTrimmedHint": "Только коды для пресетов приложения; правило с другой страной отбрасывается.",
+  "settingsInternalsGeoDownload": "Скачать полную базу",
+  "settingsInternalsGeoDownloadFailed": "Не удалось скачать: {error}",
+  "settingsInternalsStatus": "Состояние",
+  "settingsInternalsStatusError": "Ошибка",
+  "settingsInternalsEngine": "Движок",
+  "settingsInternalsMode": "Режим",
+  "settingsInternalsPorts": "Локальные порты",
+  "settingsInternalsClashPort": "Порт Clash API",
+  "settingsInternalsUptime": "Время сессии",
+  "settingsInternalsCorePids": "Процессы ядра",
+  "settingsInternalsElevated": "Права администратора",
+  "settingsInternalsYes": "да",
+  "settingsInternalsNo": "нет",
+  "settingsInternalsAppVersion": "Версия приложения",
+  "settingsInternalsPackage": "Пакет",
+  "settingsInternalsOs": "Система",
+  "settingsInternalsAbi": "Архитектура",
+  "settingsInternalsDart": "Dart",
+  "settingsInternalsBuildMode": "Сборка",
+  "settingsInternalsUnavailable": "—",
+  "appearanceCustomColorTitle": "Свой цвет",
+  "appearanceCustomColorSheetTitle": "Свой цвет",
+  "appearanceCustomColorHue": "Оттенок",
+  "appearanceCustomColorSaturation": "Насыщенность",
+  "appearanceCustomColorBrightness": "Яркость",
+  "appearanceCustomColorHex": "HEX-код",
+  "appearanceCustomColorInvalid": "Шесть шестнадцатеричных цифр, например 7B2CBF",
+  "appearanceCustomColorApply": "Применить",
+  "appearanceCustomColorVariant": "Палитра",
+  "appearanceCustomColorVariantCalm": "Спокойная",
+  "appearanceCustomColorVariantVibrant": "Яркая",
+  "appearanceCustomColorVariantExact": "Точная",
+  "appearanceCustomColorVariantHint": "Насыщенность и яркость слышно только на «Точной»: остальные две подбирают их сами.",
+  "appearanceUiScaleTitle": "Размер интерфейса",
+  "appearanceUiScaleSubtitle": "Весь интерфейс целиком, поверх системного масштаба.",
+  "appearanceIconShapeTitle": "Форма иконок",
+  "appearanceIconShapeCircle": "Круг",
+  "subscriptionCardThemeTitle": "Подложка",
+  "subscriptionCardThemeNone": "Без темы",
+  "subscriptionCardThemeInServers": "Показывать в списке серверов",
+"subscriptionCardLookTitle": "Оформление карточки",
+  "subscriptionCardVeilTitle": "Затемнение картинки",
+  "subscriptionCardVeilNone": "Нет",
+  "subscriptionCardVeilLight": "Лёгкое",
+  "subscriptionCardVeilMedium": "Среднее",
+  "subscriptionCardVeilStrong": "Плотное",
+  "subscriptionCardAutoSelect": "Показывать кнопку «Авто»",
+  "subscriptionCardAutoSelectHint": "Приложение само выбирает и меняет сервер",
+  "subscriptionCardContentTitle": "Что показывать",
+  "subscriptionCardPresetFull": "Полная",
+  "subscriptionCardPresetCompact": "Компактная",
+  "subscriptionCardPresetMinimal": "Минимальная",
+  "subscriptionCardPresetCustom": "Своя",
+  "subscriptionCardElementAnnounce": "Объявление провайдера",
+  "subscriptionCardElementUsage": "Трафик",
+  "subscriptionCardElementMeta": "Срок и обновление",
+  "subscriptionCardElementActions": "Кнопки",
+  "subscriptionCardContentHint": "Предупреждения показываются всегда: просроченная подписка, небезопасная ссылка, неудачное обновление.",
+  "appearanceIconShapeSquare": "Квадрат",
+  "appearanceIconShapeArch": "Арка",
+  "appearanceSectionServers": "Список серверов",
+  "appearanceSectionUnderButton": "Под кнопкой подключения",
+  "appearanceSectionConnectPanel": "Главный экран",
+  "appearanceConnectPanelLegacy": "Легаси",
+  "appearanceConnectPanelModern": "Модерн",
+  "appearanceBarMainland": "Материк",
+  "appearanceBarIslands": "Острова",
+  "appearancePartTop": "Верх экрана",
+  "appearancePartBottom": "Нижняя панель",
+  "appearanceSectionFeel": "Нажатия",
+  "appearanceIconShapeClover": "Клевер",
+  "appearanceIconShapeCookie": "Печенье",
+  "appearanceIconShapeFlower": "Цветок",
+  "appearanceIconShapeSlanted": "Наклонный",
+  "appearanceIconShapePill": "Пилюля",
+  "appearanceIconShapeGem": "Кристалл",
+  "appearanceIconShapeSunny": "Солнце",
+  "appearanceIconShapePuffy": "Облако",
+  "appearanceIconShapePebble": "Галька",
+  "cardImageRejectAspect": "Картинка слишком высокая для карточки. Нужна широкая, примерно от 3:2 до 5:1.",
+  "cardImageRejectSmall": "Картинка мелкая: нужно от {width} px по ширине.",
+  "cardImageRejectLarge": "Картинка слишком большая: не больше {width} px по ширине.",
+  "cardImageRejectUnreadable": "Не удалось прочитать эту картинку.",
+  "backupTransferTitle": "На другое устройство",
+  "backupTransferOpen": "Перенести на другое устройство",
+  "backupTransferReceive": "Принять копию",
+  "backupTransferReceiveHint": "С другого устройства в этой сети",
+  "backupTransferGive": "Отдать копию",
+  "backupTransferGiveHint": "На другое устройство в этой сети",
+  "backupTransferScan": "Сканировать код",
+  "backupTransferScanHint": "С экрана другого устройства",
+  "backupTransferHowTo": "На другом устройстве откройте Резервное копирование и отсканируйте код. Оба устройства должны быть в одной сети Wi-Fi.",
+  "backupTransferWaitingReceive": "Жду копию…",
+  "backupTransferWaitingGive": "Жду, когда копию заберут…",
+  "backupTransferGiven": "Копию забрали",
+  "backupTransferNoNetwork": "Устройство не подключено к сети",
+  "backupTransferSendTitle": "Отправить копию",
+  "backupTransferSendMessage": "Копия этого устройства уйдёт на {host}. Там выберут, что из неё восстановить.",
+  "backupTransferSendAction": "Отправить",
+  "backupTransferSent": "Копия отправлена",
+  "backupTransferFetchTitle": "Принять копию",
+  "backupTransferFetching": "Забираю копию с {host}…",
+  "backupTransferRetry": "Ещё раз",
+  "backupTransferNotOurCode": "Это не код резервной копии keqdroid",
+  "backupTransferUnreachable": "Устройство не отвечает. Оба должны быть в одной сети Wi-Fi, а на компьютере keqdroid должен быть разрешён в брандмауэре",
+  "backupTransferExpired": "Код уже использован или закрыт. Откройте его на другом устройстве заново",
+  "backupTransferRejected": "Не удалось передать копию: {error}",
+  "backupFromReleaseBuild": "Эту копию сделал выпуск keqdroid, а в этой сборке нет его ключа"
+}

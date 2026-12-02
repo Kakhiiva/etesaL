@@ -1,0 +1,418 @@
+part of '../settings_tab.dart';
+
+class _HotkeySettingsScreen extends ConsumerStatefulWidget {
+  const _HotkeySettingsScreen();
+
+  @override
+  ConsumerState<_HotkeySettingsScreen> createState() =>
+      _HotkeySettingsScreenState();
+}
+
+class _HotkeySettingsScreenState extends ConsumerState<_HotkeySettingsScreen> {
+  HotkeyAction? _recording;
+  bool _needsModifierHint = false;
+  final FocusNode _captureFocus = FocusNode(debugLabel: 'hotkeyCapture');
+
+  // снимок для dispose(): ref там кидает StateError и оставляет живую подписку на мёртвом элементе
+  Map<String, String> _lastHotkeys = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    // подсказка зависит от того, кто держит сочетания на Linux: X11, портал или только окно
+    if (Platform.isLinux) {
+      unawaited(
+        HotkeyService.linuxBackend().then((_) {
+          if (mounted) setState(() {});
+        }),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_recording != null) {
+      _reapplyBindings();
+    }
+    HotkeyService.captureMode = false;
+    _captureFocus.dispose();
+    super.dispose();
+  }
+
+  void _reapplyBindings() {
+    unawaited(HotkeyService.apply(HotkeyService.parseBindings(_lastHotkeys)));
+  }
+
+  void _startRecording(HotkeyAction action) {
+    setState(() {
+      _recording = action;
+      _needsModifierHint = false;
+    });
+    HotkeyService.captureMode = true;
+    // на Windows зарегистрированное сочетание съест система, на время записи снимаем все
+    unawaited(HotkeyService.apply(const {}));
+    _captureFocus.requestFocus();
+  }
+
+  void _stopRecording() {
+    HotkeyService.captureMode = false;
+    _reapplyBindings();
+    if (_recording != null) {
+      setState(() {
+        _recording = null;
+        _needsModifierHint = false;
+      });
+    }
+  }
+
+  Future<void> _saveBinding(HotkeyAction action, HotkeyBinding? binding) async {
+    final settings =
+        ref.read(settingsNotifierProvider).value ?? const AppSettings();
+    final map = Map<String, String>.of(settings.hotkeys);
+    if (binding == null) {
+      map.remove(action.id);
+    } else {
+      map.removeWhere(
+        (key, value) => value == binding.toToken() && key != action.id,
+      );
+      map[action.id] = binding.toToken();
+    }
+    await ref
+        .read(settingsNotifierProvider.notifier)
+        .save(settings.copyWith(hotkeys: map));
+  }
+
+  KeyEventResult _onCaptureKey(FocusNode node, KeyEvent event) {
+    final action = _recording;
+    if (action == null) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent) return KeyEventResult.handled;
+
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
+      _stopRecording();
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.backspace ||
+        event.logicalKey == LogicalKeyboardKey.delete) {
+      unawaited(_saveBinding(action, null));
+      _stopRecording();
+      return KeyEventResult.handled;
+    }
+
+    final token = HotkeyKeys.tokenForPhysical(event.physicalKey);
+    if (token == null) {
+      return KeyEventResult.handled;
+    }
+    final hk = HardwareKeyboard.instance;
+    final binding = HotkeyBinding(
+      ctrl: hk.isControlPressed,
+      alt: hk.isAltPressed,
+      shift: hk.isShiftPressed,
+      meta: hk.isMetaPressed,
+      key: token,
+    );
+    if (!binding.isValid) {
+      setState(() => _needsModifierHint = true);
+      return KeyEventResult.handled;
+    }
+    unawaited(_saveBinding(action, binding));
+    _stopRecording();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final settings =
+        ref.watch(settingsNotifierProvider).value ?? const AppSettings();
+    _lastHotkeys = settings.hotkeys;
+
+    final actions = <(HotkeyAction, IconData, String)>[
+      (
+        HotkeyAction.toggleConnection,
+        Icons.power_settings_new_rounded,
+        l10n.hotkeyActionToggleConnection,
+      ),
+      (
+        HotkeyAction.toggleTunMode,
+        Icons.vpn_lock_rounded,
+        l10n.hotkeyActionToggleTun,
+      ),
+      (
+        HotkeyAction.bestPingServer,
+        Icons.network_check_rounded,
+        l10n.hotkeyActionBestPing,
+      ),
+      (
+        HotkeyAction.toggleWindow,
+        Icons.flip_to_front_rounded,
+        l10n.hotkeyActionToggleWindow,
+      ),
+    ];
+
+    return Scaffold(
+      backgroundColor: AppTheme.bg(context),
+      appBar: ExpressiveScrolledUnderBar(
+        builder: (context, background) => AppBar(
+          backgroundColor: background,
+          title: Text(l10n.settingsHotkeysTitle),
+        ),
+      ),
+      body: Focus(
+        focusNode: _captureFocus,
+        onKeyEvent: _onCaptureKey,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: _recording != null ? _stopRecording : null,
+          child: SmoothScroll(
+            builder: (context, controller) => ListView(
+              controller: controller,
+              physics: const ClampingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.accent(context).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(ExpressiveShape.large),
+                    border: Border.all(
+                      color: AppTheme.accent(context).withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: AppTheme.accent(context),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          HotkeyService.systemConfirmsBindings
+                              ? l10n.hotkeysHintPortal
+                              : HotkeyService.isGlobal
+                              ? l10n.hotkeysHintGlobal
+                              : l10n.hotkeysHintInApp,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                height: 1.4,
+                                color: AppTheme.textLight(context),
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                for (final (action, icon, title) in actions) ...[
+                  _HotkeyRow(
+                    icon: icon,
+                    title: title,
+                    binding: HotkeyBinding.fromToken(
+                      settings.hotkeys[action.id],
+                    ),
+                    recording: _recording == action,
+                    recordingHint: _needsModifierHint
+                        ? l10n.hotkeyNeedsModifier
+                        : l10n.hotkeyRecordingHint,
+                    needsModifier: _needsModifierHint,
+                    notSetLabel: l10n.hotkeyNotSet,
+                    pressKeysLabel: l10n.hotkeyPressKeys,
+                    clearTooltip: l10n.hotkeyClearTooltip,
+                    onChipTap: () {
+                      if (_recording == action) {
+                        _stopRecording();
+                      } else {
+                        _startRecording(action);
+                      }
+                    },
+                    onClear: () => unawaited(_saveBinding(action, null)),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HotkeyRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final HotkeyBinding? binding;
+  final bool recording;
+  final String recordingHint;
+  final bool needsModifier;
+  final String notSetLabel;
+  final String pressKeysLabel;
+  final String clearTooltip;
+  final VoidCallback onChipTap;
+  final VoidCallback onClear;
+
+  const _HotkeyRow({
+    required this.icon,
+    required this.title,
+    required this.binding,
+    required this.recording,
+    required this.recordingHint,
+    required this.needsModifier,
+    required this.notSetLabel,
+    required this.pressKeysLabel,
+    required this.clearTooltip,
+    required this.onChipTap,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = AppTheme.accent(context);
+
+    return ExpressiveCard(
+      outline: recording ? accent.withValues(alpha: 0.6) : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ExpressiveIconBadge(
+                icon: icon,
+                background: accent.withValues(alpha: 0.2),
+                foreground: AppTheme.text(context),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.text(context),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              _bindingChip(context),
+            ],
+          ),
+          if (recording) ...[
+            const SizedBox(height: 10),
+            Text(
+              recordingHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: needsModifier
+                    ? AppTheme.red(context)
+                    : AppTheme.textLight(context),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _bindingChip(BuildContext context) {
+    final accent = AppTheme.accent(context);
+
+    if (recording) {
+      return GestureDetector(
+        onTap: onChipTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(ExpressiveShape.medium),
+            border: Border.all(color: accent, width: 1.5),
+          ),
+          child: Text(
+            pressKeysLabel,
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(color: accent),
+          ),
+        ),
+      );
+    }
+
+    final b = binding;
+    if (b == null) {
+      return GestureDetector(
+        onTap: onChipTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppTheme.inset(context),
+            borderRadius: BorderRadius.circular(ExpressiveShape.medium),
+            border: Border.all(color: AppTheme.divider(context)),
+          ),
+          child: Text(
+            notSetLabel,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppTheme.textLight(context)),
+          ),
+        ),
+      );
+    }
+
+    final parts = b.label.split(' + ');
+    return GestureDetector(
+      onTap: onChipTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < parts.length; i++) ...[
+            if (i > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Text(
+                  '+',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.textLight(context),
+                  ),
+                ),
+              ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: AppTheme.inset(context),
+                borderRadius: BorderRadius.circular(ExpressiveShape.small),
+                border: Border.all(color: AppTheme.divider(context)),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppTheme.divider(context).withValues(alpha: 0.6),
+                    offset: const Offset(0, 1.5),
+                  ),
+                ],
+              ),
+              child: Text(
+                parts[i],
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: AppTheme.text(context),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(width: 6),
+          Tooltip(
+            message: clearTooltip,
+            child: InkWell(
+              onTap: onClear,
+              borderRadius: BorderRadius.circular(ExpressiveShape.medium),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 15,
+                  color: AppTheme.textLight(context),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

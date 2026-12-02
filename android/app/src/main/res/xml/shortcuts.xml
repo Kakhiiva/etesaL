@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- цель закрытый алиас: лаунчер запускает ярлык от имени приложения, а MainActivity с таким extra открыть может кто угодно -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="connect"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_monochrome"
+        android:shortcutShortLabel="@string/shortcut_connect_short"
+        android:shortcutLongLabel="@string/shortcut_connect_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.keqdroid.keqdroid"
+            android:targetClass="com.keqdroid.keqdroid.LaunchAction">
+            <extra
+                android:name="action"
+                android:value="connect_from_notification" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="disconnect"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_monochrome"
+        android:shortcutShortLabel="@string/shortcut_disconnect_short"
+        android:shortcutLongLabel="@string/shortcut_disconnect_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.keqdroid.keqdroid"
+            android:targetClass="com.keqdroid.keqdroid.LaunchAction">
+            <extra
+                android:name="action"
+                android:value="disconnect_from_shortcut" />
+        </intent>
+    </shortcut>
+
+</shortcuts>

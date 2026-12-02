@@ -1,0 +1,664 @@
+Echo requests from the desktop tun inbound go out as real ICMP, past the tunnel.
+
+The stack answers every echo request itself (handleICMP in stack.go, gVisor's
+BuildLocalEchoReply before xray 26.10.21), so with the TUN up, ping and tracert
+showed about 1 ms and an answer for any address, a dead one included. keqdroid
+ran desktop TUN on sing-box before the move to xray, and its route sent ICMP to
+the direct outbound: ping measured the real path past the VPN, and tracert
+listed the hops.
+
+Now an echo request goes out through a raw ICMP socket bound to the interface
+autoOutboundsInterface found (IP_UNICAST_IF on Windows, SO_BINDTODEVICE on
+Linux), opened again when that interface changes, with the request's TTL. The
+echo reply, and a Time Exceeded or Destination Unreachable quoting the
+request, are written back into the TUN with the client's ident and address.
+The ident sent out is one of our own, so the system's ping socket does not get
+the real reply as well and print every answer twice.
+
+Windows and Linux only, where the TUN process has the rights for a raw socket
+(administrator, root). Without the socket, without autoOutboundsInterface, and
+on every other platform, Android included, the stack answers locally as
+upstream does. Only the stack of the tun inbound sends echo out: WireGuard runs
+on the same stack since 26.10.21 and keeps answering for its peers itself.
+
+diff --git a/proxy/tun/icmp_direct.go b/proxy/tun/icmp_direct.go
+new file mode 100644
+index 0000000..08be313
+--- /dev/null
++++ b/proxy/tun/icmp_direct.go
+@@ -0,0 +1,358 @@
++//go:build windows || (linux && !android)
++
++package tun
++
++import (
++	"context"
++	"encoding/binary"
++	stdnet "net"
++	"net/netip"
++	"sync"
++	"syscall"
++	"time"
++
++	"github.com/xtls/xray-core/common/errors"
++	"golang.org/x/net/ipv4"
++	"golang.org/x/net/ipv6"
++)
++
++// keqdroid patch, see tool/patches/xray-desktop-icmp-direct.patch: echo
++// requests from the TUN go out as real ICMP past the tunnel, on the interface
++// autoOutboundsInterface found, the way sing-box's direct route sent them.
++// Replies, and the errors routers send for them (traceroute), come back into
++// the TUN. Without a raw socket the stack answers locally, as upstream does.
++
++const icmpPendingTTL = 30 * time.Second
++
++const (
++	icmpv4EchoReply      = 0
++	icmpv4DstUnreachable = 3
++	icmpv4Echo           = 8
++	icmpv4TimeExceeded   = 11
++	icmpv6DstUnreachable = 1
++	icmpv6TimeExceeded   = 3
++	icmpv6EchoRequest    = 128
++	icmpv6EchoReply      = 129
++)
++
++type icmpPendingKey struct {
++	dst   netip.Addr
++	ident uint16
++	seq   uint16
++}
++
++type icmpPending struct {
++	src      netip.Addr
++	ident    uint16
++	checksum uint16
++	at       time.Time
++}
++
++type icmpSocket struct {
++	sync.Mutex
++	conn    stdnet.PacketConn
++	p4      *ipv4.PacketConn
++	p6      *ipv6.PacketConn
++	ifIndex int
++}
++
++type icmpDirect struct {
++	stack *stack
++
++	mu      sync.Mutex
++	sockets [2]*icmpSocket
++	failed  [2]bool
++	pending map[icmpPendingKey]icmpPending
++	nextID  uint16
++	closed  bool
++}
++
++func newICMPDirect(s *stack) *icmpDirect {
++	return &icmpDirect{stack: s, pending: map[icmpPendingKey]icmpPending{}}
++}
++
++func (d *icmpDirect) ctx() context.Context {
++	if d.stack == nil {
++		return context.Background()
++	}
++	return d.stack.ctx
++}
++
++// icmpChecksum fills the checksum of message, an ICMPv6 one with the
++// pseudo-header of src and dst
++func icmpChecksum(message []byte, src, dst netip.Addr) {
++	message[2], message[3] = 0, 0
++	if src.Is4() {
++		binary.BigEndian.PutUint16(message[2:], checksum(sum(message, 0)))
++		return
++	}
++	var ip [ipv6HeaderSize]byte
++	n := putIPHeader(ip[:], protoICMPv6, src, dst)
++	binary.BigEndian.PutUint16(message[2:], transportChecksum(ip[:n], protoICMPv6, message, nil))
++}
++
++// forward reports whether the request is taken care of; false leaves it to
++// the local reply.
++func (d *icmpDirect) forward(p packet) bool {
++	if d == nil || updater == nil {
++		return false
++	}
++	iface := updater.Get()
++	if iface == nil {
++		return false
++	}
++	v6 := p.proto == protoICMPv6
++	request := p.payload
++	if len(request) < 8 {
++		return false
++	}
++	sock := d.socket(v6, iface)
++	if sock == nil {
++		return false
++	}
++
++	message := append([]byte(nil), request...)
++	ident := binary.BigEndian.Uint16(message[4:6])
++	seq := binary.BigEndian.Uint16(message[6:8])
++	now := time.Now()
++
++	d.mu.Lock()
++	d.sweepLocked(now)
++	d.nextID++
++	id := d.nextID
++	key := icmpPendingKey{dst: p.dst, ident: id, seq: seq}
++	d.pending[key] = icmpPending{
++		src:      p.src,
++		ident:    ident,
++		checksum: binary.BigEndian.Uint16(message[2:4]),
++		at:       now,
++	}
++	d.mu.Unlock()
++
++	// an ident of our own: the system's ping socket would also take the real
++	// reply for its ident, and ping would print every answer twice
++	binary.BigEndian.PutUint16(message[4:6], id)
++	if v6 {
++		// the kernel fills the ICMPv6 checksum of a raw socket, it needs the source address
++		binary.BigEndian.PutUint16(message[2:4], 0)
++	} else {
++		icmpChecksum(message, p.src, p.dst)
++	}
++
++	sock.Lock()
++	var err error
++	if v6 {
++		err = sock.p6.SetHopLimit(int(p.ttl))
++	} else {
++		err = sock.p4.SetTTL(int(p.ttl))
++	}
++	if err == nil {
++		_, err = sock.conn.WriteTo(message, &stdnet.IPAddr{IP: p.dst.AsSlice()})
++	}
++	sock.Unlock()
++	if err != nil {
++		// as if the network lost it: the client times out
++		errors.LogDebugInner(d.ctx(), err, "[tun][icmp] failed to send echo request to ", p.dst)
++		d.drop(key)
++	}
++	return true
++}
++
++func (d *icmpDirect) drop(key icmpPendingKey) {
++	d.mu.Lock()
++	delete(d.pending, key)
++	d.mu.Unlock()
++}
++
++func (d *icmpDirect) sweepLocked(now time.Time) {
++	if len(d.pending) < 1024 {
++		return
++	}
++	for key, p := range d.pending {
++		if now.Sub(p.at) > icmpPendingTTL {
++			delete(d.pending, key)
++		}
++	}
++}
++
++// socket opens a raw ICMP socket bound to iface, and opens it again when the
++// outbound interface changes, as the binding is made once at creation
++func (d *icmpDirect) socket(v6 bool, iface *stdnet.Interface) *icmpSocket {
++	i := 0
++	if v6 {
++		i = 1
++	}
++	d.mu.Lock()
++	defer d.mu.Unlock()
++	if d.closed || d.failed[i] {
++		return nil
++	}
++	if s := d.sockets[i]; s != nil {
++		if s.ifIndex == iface.Index {
++			return s
++		}
++		s.conn.Close()
++		d.sockets[i] = nil
++	}
++
++	network := "ip4:icmp"
++	if v6 {
++		network = "ip6:ipv6-icmp"
++	}
++	lc := stdnet.ListenConfig{Control: func(_, _ string, c syscall.RawConn) error {
++		var bindErr error
++		if err := c.Control(func(fd uintptr) {
++			bindErr = bindICMPSocket(fd, v6, iface)
++		}); err != nil {
++			return err
++		}
++		return bindErr
++	}}
++	conn, err := lc.ListenPacket(context.Background(), network, "")
++	if err != nil {
++		// no rights for a raw socket: stays local for the whole session
++		d.failed[i] = true
++		errors.LogInfoInner(d.ctx(), err, "[tun][icmp] no raw ", network, " socket, echo is answered locally")
++		return nil
++	}
++	s := &icmpSocket{conn: conn, ifIndex: iface.Index}
++	if v6 {
++		s.p6 = ipv6.NewPacketConn(conn)
++	} else {
++		s.p4 = ipv4.NewPacketConn(conn)
++	}
++	d.sockets[i] = s
++	go d.read(s, v6)
++	return s
++}
++
++func (d *icmpDirect) read(s *icmpSocket, v6 bool) {
++	buf := make([]byte, 65535)
++	for {
++		n, peer, err := s.conn.ReadFrom(buf)
++		if err != nil {
++			return
++		}
++		ipAddr, ok := peer.(*stdnet.IPAddr)
++		if !ok {
++			continue
++		}
++		from, ok := netip.AddrFromSlice(ipAddr.IP)
++		if !ok {
++			continue
++		}
++		d.handle(v6, append([]byte(nil), buf[:n]...), from.Unmap())
++	}
++}
++
++func (d *icmpDirect) handle(v6 bool, message []byte, from netip.Addr) {
++	reply, src, dst, ok := d.translate(v6, message, from)
++	if !ok {
++		return
++	}
++	proto := byte(protoICMPv4)
++	if v6 {
++		proto = protoICMPv6
++	}
++	var ip [ipv6HeaderSize]byte
++	n := putIPHeader(ip[:], proto, src, dst)
++	if err := d.stack.write(ip[:n], reply); err != nil {
++		errors.LogDebugInner(d.ctx(), err, "[tun][icmp] failed to write a reply into the TUN")
++	}
++}
++
++// translate turns a message from the network into the one for the TUN client:
++// the client's ident back in an echo reply, and in an error, the client's
++// address and ident in the quoted request
++func (d *icmpDirect) translate(v6 bool, message []byte, from netip.Addr) ([]byte, netip.Addr, netip.Addr, bool) {
++	if len(message) < 8 || from.Is4() == v6 {
++		return nil, netip.Addr{}, netip.Addr{}, false
++	}
++	echoReply, echoRequest := byte(icmpv4EchoReply), byte(icmpv4Echo)
++	isError := message[0] == icmpv4TimeExceeded || message[0] == icmpv4DstUnreachable
++	if v6 {
++		echoReply, echoRequest = icmpv6EchoReply, icmpv6EchoRequest
++		isError = message[0] == icmpv6TimeExceeded || message[0] == icmpv6DstUnreachable
++	}
++
++	switch {
++	case message[0] == echoReply && message[1] == 0:
++		key := icmpPendingKey{dst: from, ident: binary.BigEndian.Uint16(message[4:6]), seq: binary.BigEndian.Uint16(message[6:8])}
++		p, ok := d.take(key)
++		if !ok {
++			return nil, netip.Addr{}, netip.Addr{}, false
++		}
++		binary.BigEndian.PutUint16(message[4:6], p.ident)
++		icmpChecksum(message, from, p.src)
++		return message, from, p.src, true
++
++	case isError:
++		quoted := message[8:]
++		var ipLen int
++		var inner netip.Addr
++		if v6 {
++			if len(quoted) < ipv6HeaderSize+8 || quoted[0]>>4 != 6 || quoted[6] != protoICMPv6 {
++				return nil, netip.Addr{}, netip.Addr{}, false
++			}
++			ipLen = ipv6HeaderSize
++			inner = netip.AddrFrom16([16]byte(quoted[24:40]))
++		} else {
++			if len(quoted) < ipv4HeaderSize || quoted[0]>>4 != 4 {
++				return nil, netip.Addr{}, netip.Addr{}, false
++			}
++			ipLen = int(quoted[0]&0x0f) * 4
++			if ipLen < ipv4HeaderSize || len(quoted) < ipLen+8 || quoted[9] != protoICMPv4 {
++				return nil, netip.Addr{}, netip.Addr{}, false
++			}
++			inner = netip.AddrFrom4([4]byte(quoted[16:20]))
++		}
++		echo := quoted[ipLen:]
++		if echo[0] != echoRequest {
++			return nil, netip.Addr{}, netip.Addr{}, false
++		}
++		key := icmpPendingKey{dst: inner, ident: binary.BigEndian.Uint16(echo[4:6]), seq: binary.BigEndian.Uint16(echo[6:8])}
++		p, ok := d.take(key)
++		if !ok {
++			return nil, netip.Addr{}, netip.Addr{}, false
++		}
++		if v6 {
++			src := p.src.As16()
++			copy(quoted[8:24], src[:])
++		} else {
++			src := p.src.As4()
++			copy(quoted[12:16], src[:])
++			quoted[10], quoted[11] = 0, 0
++			binary.BigEndian.PutUint16(quoted[10:], checksum(sum(quoted[:ipLen], 0)))
++		}
++		binary.BigEndian.PutUint16(echo[2:4], p.checksum)
++		binary.BigEndian.PutUint16(echo[4:6], p.ident)
++		icmpChecksum(message, from, p.src)
++		return message, from, p.src, true
++	}
++	return nil, netip.Addr{}, netip.Addr{}, false
++}
++
++func (d *icmpDirect) take(key icmpPendingKey) (icmpPending, bool) {
++	d.mu.Lock()
++	defer d.mu.Unlock()
++	p, ok := d.pending[key]
++	if ok {
++		delete(d.pending, key)
++	}
++	return p, ok
++}
++
++func (d *icmpDirect) close() {
++	if d == nil {
++		return
++	}
++	d.mu.Lock()
++	defer d.mu.Unlock()
++	d.closed = true
++	for i, s := range d.sockets {
++		if s != nil {
++			s.conn.Close()
++			d.sockets[i] = nil
++		}
++	}
++}
+diff --git a/proxy/tun/icmp_direct_linux.go b/proxy/tun/icmp_direct_linux.go
+new file mode 100644
+index 0000000..d8dc548
+--- /dev/null
++++ b/proxy/tun/icmp_direct_linux.go
+@@ -0,0 +1,14 @@
++//go:build linux && !android
++
++package tun
++
++import (
++	stdnet "net"
++
++	"golang.org/x/sys/unix"
++)
++
++// the device binding also keeps the replies it writes into the TUN off the socket
++func bindICMPSocket(fd uintptr, _ bool, iface *stdnet.Interface) error {
++	return unix.BindToDevice(int(fd), iface.Name)
++}
+diff --git a/proxy/tun/icmp_direct_other.go b/proxy/tun/icmp_direct_other.go
+new file mode 100644
+index 0000000..b924705
+--- /dev/null
++++ b/proxy/tun/icmp_direct_other.go
+@@ -0,0 +1,14 @@
++//go:build !windows && !(linux && !android)
++
++package tun
++
++// keqdroid patch, see tool/patches/xray-desktop-icmp-direct.patch: Windows and
++// Linux only, elsewhere the stack answers echo locally
++
++type icmpDirect struct{}
++
++func newICMPDirect(*stack) *icmpDirect { return nil }
++
++func (*icmpDirect) forward(packet) bool { return false }
++
++func (*icmpDirect) close() {}
+diff --git a/proxy/tun/icmp_direct_test.go b/proxy/tun/icmp_direct_test.go
+new file mode 100644
+index 0000000..bc95b3b
+--- /dev/null
++++ b/proxy/tun/icmp_direct_test.go
+@@ -0,0 +1,132 @@
++//go:build windows || (linux && !android)
++
++package tun
++
++import (
++	"encoding/binary"
++	"net/netip"
++	"testing"
++	"time"
++)
++
++var (
++	icmpClient = netip.MustParseAddr("172.19.0.1")
++	icmpTarget = netip.MustParseAddr("1.1.1.1")
++	icmpRouter = netip.MustParseAddr("10.0.0.1")
++)
++
++func echoMessage(typ byte, ident, seq uint16, payload string) []byte {
++	m := make([]byte, 8+len(payload))
++	m[0] = typ
++	binary.BigEndian.PutUint16(m[4:6], ident)
++	binary.BigEndian.PutUint16(m[6:8], seq)
++	copy(m[8:], payload)
++	binary.BigEndian.PutUint16(m[2:4], checksum(sum(m, 0)))
++	return m
++}
++
++func validV4Checksum(m []byte) bool {
++	return checksum(sum(m, 0)) == 0
++}
++
++func newTestDirect() *icmpDirect {
++	d := newICMPDirect(nil)
++	d.pending[icmpPendingKey{dst: icmpTarget, ident: 7, seq: 3}] = icmpPending{
++		src:      icmpClient,
++		ident:    0x1234,
++		checksum: 0xbeef,
++		at:       time.Now(),
++	}
++	return d
++}
++
++func TestICMPDirectEchoReplyGetsClientIdentBack(t *testing.T) {
++	d := newTestDirect()
++	out, src, dst, ok := d.translate(false, echoMessage(icmpv4EchoReply, 7, 3, "abc"), icmpTarget)
++	if !ok {
++		t.Fatal("reply not matched")
++	}
++	if binary.BigEndian.Uint16(out[4:6]) != 0x1234 || binary.BigEndian.Uint16(out[6:8]) != 3 {
++		t.Fatalf("ident/seq %x/%d", out[4:6], out[6:8])
++	}
++	if !validV4Checksum(out) {
++		t.Fatal("bad checksum")
++	}
++	if src != icmpTarget || dst != icmpClient {
++		t.Fatalf("addresses %v -> %v", src, dst)
++	}
++	if len(d.pending) != 0 {
++		t.Fatal("pending kept")
++	}
++	if _, _, _, ok := d.translate(false, echoMessage(icmpv4EchoReply, 7, 3, "abc"), icmpTarget); ok {
++		t.Fatal("second reply matched")
++	}
++}
++
++func TestICMPDirectForeignReplyIgnored(t *testing.T) {
++	d := newTestDirect()
++	if _, _, _, ok := d.translate(false, echoMessage(icmpv4EchoReply, 8, 3, ""), icmpTarget); ok {
++		t.Fatal("foreign ident matched")
++	}
++	if _, _, _, ok := d.translate(false, echoMessage(icmpv4EchoReply, 7, 3, ""), icmpRouter); ok {
++		t.Fatal("foreign address matched")
++	}
++	if len(d.pending) != 1 {
++		t.Fatal("pending lost")
++	}
++}
++
++func TestICMPDirectTimeExceededQuotesTheClient(t *testing.T) {
++	d := newTestDirect()
++	inner := make([]byte, ipv4HeaderSize)
++	putIPHeader(inner, protoICMPv4, netip.MustParseAddr("192.168.1.5"), icmpTarget)
++	inner[8] = 1
++	setIPLength(inner, ipv4HeaderSize+8)
++	quotedEcho := echoMessage(icmpv4Echo, 7, 3, "")
++	message := append([]byte{icmpv4TimeExceeded, 0, 0, 0, 0, 0, 0, 0}, inner...)
++	message = append(message, quotedEcho...)
++	binary.BigEndian.PutUint16(message[2:4], checksum(sum(message, 0)))
++
++	out, src, dst, ok := d.translate(false, message, icmpRouter)
++	if !ok {
++		t.Fatal("error not matched")
++	}
++	if src != icmpRouter || dst != icmpClient {
++		t.Fatalf("addresses %v -> %v", src, dst)
++	}
++	if !validV4Checksum(out) {
++		t.Fatal("bad outer checksum")
++	}
++	ip := out[8 : 8+ipv4HeaderSize]
++	if netip.AddrFrom4([4]byte(ip[12:16])) != icmpClient || checksum(sum(ip, 0)) != 0 {
++		t.Fatalf("quoted source %v, header checksum %x", netip.AddrFrom4([4]byte(ip[12:16])), checksum(sum(ip, 0)))
++	}
++	echo := out[8+ipv4HeaderSize:]
++	if binary.BigEndian.Uint16(echo[4:6]) != 0x1234 || binary.BigEndian.Uint16(echo[2:4]) != 0xbeef {
++		t.Fatalf("quoted echo %x", echo[:8])
++	}
++}
++
++// the v6 reply carries a checksum over the pseudo-header of the TUN addresses
++func TestICMPDirectEchoReplyV6(t *testing.T) {
++	client, target := netip.MustParseAddr("fdfe:dcba:9876::1"), netip.MustParseAddr("2606:4700:4700::1111")
++	d := newICMPDirect(nil)
++	d.pending[icmpPendingKey{dst: target, ident: 9, seq: 1}] = icmpPending{src: client, ident: 0x4321, at: time.Now()}
++	out, src, dst, ok := d.translate(true, echoMessage(icmpv6EchoReply, 9, 1, "xyz"), target)
++	if !ok || src != target || dst != client || binary.BigEndian.Uint16(out[4:6]) != 0x4321 {
++		t.Fatalf("ok %v, %v -> %v, ident %x", ok, src, dst, out[4:6])
++	}
++	var ip [ipv6HeaderSize]byte
++	n := putIPHeader(ip[:], protoICMPv6, src, dst)
++	if checksum(sum(out, pseudoSum(ip[:n], protoICMPv6, len(out)))) != 0 {
++		t.Fatal("bad v6 checksum")
++	}
++}
++
++// a raw socket gets every echo reply of the system, a v4 one is no v6 answer
++func TestICMPDirectWrongFamilyIgnored(t *testing.T) {
++	d := newTestDirect()
++	if _, _, _, ok := d.translate(true, echoMessage(icmpv6EchoReply, 7, 3, ""), icmpTarget); ok {
++		t.Fatal("v4 sender matched a v6 reply")
++	}
++}
+diff --git a/proxy/tun/icmp_direct_windows.go b/proxy/tun/icmp_direct_windows.go
+new file mode 100644
+index 0000000..25adcd9
+--- /dev/null
++++ b/proxy/tun/icmp_direct_windows.go
+@@ -0,0 +1,21 @@
++//go:build windows
++
++package tun
++
++import (
++	"encoding/binary"
++	stdnet "net"
++	"unsafe"
++
++	"golang.org/x/sys/windows"
++)
++
++// IP_UNICAST_IF takes the index in network byte order, IPV6_UNICAST_IF as is
++func bindICMPSocket(fd uintptr, v6 bool, iface *stdnet.Interface) error {
++	if v6 {
++		return windows.SetsockoptInt(windows.Handle(fd), windows.IPPROTO_IPV6, IPV6_UNICAST_IF, iface.Index)
++	}
++	var index [4]byte
++	binary.BigEndian.PutUint32(index[:], uint32(iface.Index))
++	return windows.SetsockoptInt(windows.Handle(fd), windows.IPPROTO_IP, IP_UNICAST_IF, *(*int)(unsafe.Pointer(&index[0])))
++}
+diff --git a/proxy/tun/packet.go b/proxy/tun/packet.go
+index 697d20e..7263fe7 100644
+--- a/proxy/tun/packet.go
++++ b/proxy/tun/packet.go
+@@ -50,6 +50,8 @@ type packet struct {
+ 	more     bool
+ 	offset   int
+ 	id       uint32
++	// keqdroid, icmp_direct.go: TTL or hop limit, an echo request goes out with it
++	ttl byte
+ }
+ 
+ // parsePacket reads the IP header of a packet that is b and rest bytes after it
+@@ -67,7 +69,7 @@ func parsePacket(b []byte, rest int) (p packet, ok bool) {
+ 		if f := binary.BigEndian.Uint16(b[6:]); f&0x3fff != 0 {
+ 			p.fragment, p.more, p.offset, p.id = true, f&0x2000 != 0, int(f&0x1fff)*8, uint32(binary.BigEndian.Uint16(b[4:]))
+ 		}
+-		p.proto = b[9]
++		p.proto, p.ttl = b[9], b[8]
+ 		p.src = netip.AddrFrom4([4]byte(b[12:16]))
+ 		p.dst = netip.AddrFrom4([4]byte(b[16:20]))
+ 		p.payload, p.rest = b[size:min(total, len(b))], max(total-len(b), 0)
+@@ -79,7 +81,7 @@ func parsePacket(b []byte, rest int) (p packet, ok bool) {
+ 		if total > len(b)+rest {
+ 			return p, false
+ 		}
+-		p.proto = b[6]
++		p.proto, p.ttl = b[6], b[7]
+ 		p.src = netip.AddrFrom16([16]byte(b[8:24]))
+ 		p.dst = netip.AddrFrom16([16]byte(b[24:40]))
+ 		p.payload, p.rest = b[ipv6HeaderSize:min(total, len(b))], max(total-len(b), 0)
+diff --git a/proxy/tun/stack.go b/proxy/tun/stack.go
+index b6712d2..8f98890 100644
+--- a/proxy/tun/stack.go
++++ b/proxy/tun/stack.go
+@@ -89,6 +89,8 @@ type stack struct {
+ 	// goes to the others
+ 	fragments      reassembly
+ 	identification [64]atomic.Uint32
++
++	icmp *icmpDirect
+ }
+ 
+ // NewStack builds new ip stack. Without a handler it takes no connections, only opens them
+@@ -119,6 +121,8 @@ func NewStack(ctx context.Context, options StackOptions, handler ConnectionHandl
+ 		var exitOf func(src net.Destination, dst net.Destination) string
+ 		if h, ok := handler.(*Handler); ok {
+ 			exitOf = h.udpExitFunc()
++			// the tun inbound only, the stack of a WireGuard peer answers itself
++			s.icmp = newICMPDirect(s)
+ 		}
+ 		s.udp = newUdpConnectionHandler(s.handle, s.writeUDP, exitOf)
+ 	}
+@@ -142,6 +146,7 @@ func (s *stack) Close() error {
+ 	sockets := s.sockets
+ 	s.sockets = nil
+ 	s.mu.Unlock()
++	s.icmp.close()
+ 	for _, c := range conns {
+ 		c.mu.Lock()
+ 		if c.err == nil {
+@@ -581,6 +586,10 @@ func (s *stack) handleICMP(p packet) {
+ 		// a stack that takes no connections is one host, not all of them
+ 		return
+ 	}
++	// keqdroid patch, see tool/patches/xray-desktop-icmp-direct.patch
++	if s.icmp.forward(p) {
++		return
++	}
+ 	var b [ipv6HeaderSize]byte
+ 	n := putIPHeader(b[:], p.proto, p.dst, p.src)
+ 	// the reply is the request with another type

@@ -1,0 +1,159 @@
+name: etesaL
+description: "etesaL proxy/VPN client for Android, Windows and Linux."
+publish_to: 'none'
+
+version: 0.40.3+96
+
+environment:
+  sdk: ^3.11.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.3.1
+  dio: ^5.9.0
+  # CryptoAPI на Windows зовём сами (platform/windows_cert_trust.dart), раньше пакет приходил только транзитивно
+  ffi: ^2.2.0
+  crypto: ^3.0.6
+  cryptography: ^2.9.0
+  shared_preferences: ^2.5.5
+  # своё хранилище на Windows (services/windows_prefs_store.dart) наследует интерфейс плагина
+  shared_preferences_platform_interface: ^2.4.2
+  uuid: ^4.5.1
+  file_picker: ^12.0.0-beta.5
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  share_plus: ^13.1.0
+  qr_flutter: ^4.1.0
+  workmanager: ^0.10.7
+  flutter_local_notifications: ^22.0.0
+  dynamic_color: ^1.8.1
+  # Тональные палитры M3. Приходит транзитивно с dynamic_color, но мы считаем
+  # ими сами (см. utils/system_accent.dart) — значит зависимость наша, прямая.
+  material_color_utilities: ^0.13.0
+  country_flags: ^4.1.2
+  # Рисуем флаги из ассетов country_flags сами: его виджет не умеет часть
+  # положенных в пакет картинок (🇪🇺, 🇺🇳, флаги субъектов). См. FlagArt.
+  jovial_svg: ^1.1.30
+  intl: ^0.20.2
+  open_filex: ^4.5.0
+  url_launcher: ^6.3.1
+  package_info_plus: ^10.1.0
+  flutter_markdown_plus: ^1.0.7
+  window_manager: ^0.5.1
+  tray_manager: ^0.5.3
+  mobile_scanner: ^7.2.0
+  androidx_graphics_shapes: ^1.6.1
+  # Подписки для clash-клиентов приходят в YAML. Приходит транзитивно с
+  # тулингом, но разбираем его мы сами (см. utils/custom_clash_config.dart) —
+  # значит зависимость наша, прямая.
+  yaml: ^3.1.3
+  # Пасхалка в экране «О приложении». Пакет автономен: ни одного импорта из
+  # keqdroid, всё нужное ему приходит параметрами.
+  keqtris:
+    path: packages/keqtris
+  video_player: ^2.14.1
+  zxing2: ^0.2.4
+
+# tray_manager собирает меню трея на Windows одним вызовом TrackPopupMenu, и в
+# опубликованном пакете он сделан с двумя отступлениями от документации Win32:
+# меню не закрывается по клику мимо и уезжает под панель задач. Из Dart это не
+# лечится — параметров у метода нет. Копия с патчем на три строки лежит в
+# third_party/tray_manager, разбор — в его PATCH.md.
+dependency_overrides:
+  tray_manager:
+    path: third_party/tray_manager
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.1
+  flutter_native_splash: ^2.4.1
+  mocktail: ^1.0.4
+  image: ^4.8.0
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#ffb2bd"
+  adaptive_icon_foreground: "assets/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon_foreground.png"
+  # windows/runner/resources/app_icon.ico рисует tool/make_desktop_icons.dart:
+  # отсюда в ico попадал один кадр 256, и значок на панели задач мылился.
+
+flutter_native_splash:
+  color: "#FFF5F7"
+  color_dark: "#1A1014"
+  image: assets/icon.png
+  image_dark: assets/icon.png
+  android_12:
+    color: "#FFF5F7"
+    color_dark: "#1A1014"
+    image: assets/icon.png
+    image_dark: assets/icon.png
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    # Эти четыре значка, обычные и с точкой подключения, рисует
+    # tool/make_desktop_icons.dart.
+    - assets/icon.png
+    - assets/icon_connected.png
+    # Иконка трея: .ico, а не .png — Windows берёт из него кадр нужного размера.
+    - assets/tray_icon.ico
+    - assets/tray_icon_connected.ico
+    - assets/author.jpg
+    # icon_foreground.png и icon_windows_launcher.png сюда не входят: их с
+    # диска читают только генераторы значков (flutter_launcher_icons,
+    # tool/prepare_windows_icon.dart, tool/make_desktop_icons.dart), а в пакете
+    # они были 300 КБ мёртвого веса.
+    # OFL-лицензии шрифтов обязаны ехать вместе со шрифтами в дистрибутиве.
+    - assets/fonts/Comfortaa-OFL.txt
+    - assets/fonts/Montserrat-OFL.txt
+    - assets/fonts/Rubik-OFL.txt
+    # Geo DBs for xray/mihomo routing (geoip:/geosite: rules on Android).
+    #
+    # geoip ships TRIMMED: the full v2fly base is 23.5 MB of which 58% is five
+    # countries no default rule mentions, while everything the app can emit by
+    # itself fits in 0.6 MB (tool/geo_lite.dart builds it, XrayGeoAssets
+    # extracts it). Whatever a user's own rule needs beyond that is downloaded
+    # on demand — see GeoBaseDownloader.
+    #
+    # geosite ships whole: its needed codes are already 44.5% of the file, and
+    # with 1534 codes in there a user rule hits a missing one far too easily to
+    # trade that for half a megabyte.
+    - assets/geo/geoip-lite.dat
+    - assets/bin/windows/geosite.dat
+  shaders:
+    - shaders/edge_fade.frag
+    - shaders/liquid_bar.frag
+    - shaders/liquid_bud.frag
+    - shaders/liquid_drop.frag
+    - shaders/reflection.frag
+    - shaders/smooth_fade.frag
+  # NOTE: core binaries (assets/bin/windows, assets/bin/linux) are deliberately
+  # NOT Flutter assets. Flutter bundles assets into every platform, which dragged
+  # the Windows .exe + Linux ELF + geo data into the Android APK (~150 MB of dead
+  # weight; Android uses jniLibs instead). They're now installed next to the
+  # executable per-platform by windows/ and linux/ CMakeLists.txt, so each
+  # desktop build ships only its own and the APK ships none.
+
+  fonts:
+    # Comfortaa (variable, OFL, с кириллицей) — шрифт kawaii-пресета темы.
+    - family: Comfortaa
+      fonts:
+        - asset: assets/fonts/Comfortaa-Variable.ttf
+    # Montserrat (variable, OFL, с кириллицей) — опция выбора шрифта в Appearance.
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Variable.ttf
+    # Rubik (variable, OFL, с кириллицей) — опция выбора шрифта в Appearance.
+    - family: Rubik
+      fonts:
+        - asset: assets/fonts/Rubik-Variable.ttf

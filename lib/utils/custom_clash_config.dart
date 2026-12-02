@@ -1,0 +1,1082 @@
+import 'dart:convert';
+
+import 'package:yaml/yaml.dart';
+
+import 'geo_asset_index.dart';
+import 'geo_rule_sanitizer.dart';
+
+// храним JSON: YAML 1.2 его надмножество, и mihomo разбирает тем же парсером; инбаунды автора не берём никогда
+class CustomClashConfig {
+  CustomClashConfig._(this.map);
+
+  final Map<String, dynamic> map;
+
+  static const _requiredKey = 'proxies';
+
+  static const _remarkKeys = ['remarks', 'remark', 'name', 'profile-name'];
+
+  // tun самый опасный: ядро полезет поднимать своё устройство поверх VpnService, и сессия умрёт
+  static const _strippedKeys = {
+    'tun',
+    'port',
+    'socks-port',
+    'mixed-port',
+    'redir-port',
+    'tproxy-port',
+    'bind-address',
+    'authentication',
+    'skip-auth-prefixes',
+    'lan-allowed-ips',
+    'lan-disallowed-ips',
+    'listeners',
+    'external-controller',
+    'external-controller-tls',
+    'external-controller-unix',
+    'external-controller-pipe',
+    'external-controller-cors',
+    'external-ui',
+    'external-ui-url',
+    'external-ui-name',
+    'secret',
+    'tls',
+    'interface-name',
+    'routing-mark',
+    // те же входы, что listeners, только мимо allow-lan: ss, vmess и tuic сервер, проброс портов (hub/executor)
+    'ss-config',
+    'vmess-config',
+    'tuic-server',
+    'tunnels',
+    'iptables',
+    // автообновление geo пошло бы в сеть раньше, чем поднялся туннель
+    'geo-auto-update',
+    'geo-update-interval',
+    'geox-url',
+  };
+
+  static bool looksLikeClash(String raw) {
+    final text = raw.trimLeft();
+    if (text.isEmpty) return false;
+    if (text.startsWith('{')) {
+      // или proxy-providers: без этого профиль на провайдерах уезжал в неизвестный формат, то есть на xray
+      return RegExp(r'"(proxies|proxy-providers)"\s*:').hasMatch(text);
+    }
+    return RegExp(
+      r'^(proxies|proxy-groups|proxy-providers)\s*:',
+      multiLine: true,
+    ).hasMatch(text);
+  }
+
+  static CustomClashConfig? tryParse(String raw) {
+    final decoded = _decode(raw);
+    if (decoded == null) return null;
+    return _fromMap(decoded);
+  }
+
+  static CustomClashConfig? _fromMap(Map<String, dynamic> map) {
+    if (proxiesOf(
+      map,
+    ).any((p) => p['type'] != null && serverOf(p).address.isNotEmpty)) {
+      return CustomClashConfig._(map);
+    }
+    if (usesProviderNodes(map)) return CustomClashConfig._(map);
+    return null;
+  }
+
+  // группы обязательны: без них primaryTarget вернёт DIRECT, и трафик молча пойдёт мимо туннеля
+  static bool usesProviderNodes(Map<String, dynamic> map) {
+    final providers = map['proxy-providers'];
+    if (providers is! Map || providers.isEmpty) return false;
+    final groups = map['proxy-groups'];
+    return groups is List && groups.isNotEmpty;
+  }
+
+  // локальный direct рядом не мешает: так устроен пример docs/example/conf.md самого mihomo
+  bool get usesProviders => usesProviderNodes(map);
+
+  // у wireguard адрес бывает только в peers (WireGuardPeerOption в adapter/outbound/wireguard.go)
+  static ({String address, int port}) serverOf(Map<String, dynamic> proxy) {
+    var node = proxy;
+    final peers = proxy['peers'];
+    if ((proxy['server']?.toString().trim() ?? '').isEmpty &&
+        peers is List &&
+        peers.isNotEmpty &&
+        peers.first is Map) {
+      node = (peers.first as Map).cast<String, dynamic>();
+    }
+    return (
+      address: node['server']?.toString().trim() ?? '',
+      port: int.tryParse(node['port']?.toString() ?? '') ?? 0,
+    );
+  }
+
+  static String? describeProblem(String raw) {
+    final decoded = _decode(raw);
+    if (decoded == null) {
+      final reason = _decodeError(raw);
+      return reason == null
+          ? 'not a Clash config: expected a YAML or JSON object'
+          : 'YAML could not be parsed ($reason)';
+    }
+    if (_fromMap(decoded) != null) return null;
+    if (proxiesOf(decoded).isEmpty) {
+      final providers = decoded['proxy-providers'];
+      if (providers is Map && providers.isNotEmpty) {
+        return 'nodes live in "proxy-providers" but the config has no '
+            '"proxy-groups" to route through';
+      }
+      return 'no "proxies" and no "proxy-providers" — nothing to connect '
+          'through';
+    }
+    return '"proxies" carry no type/server — this is not a proxy list';
+  }
+
+  static String? _decodeError(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) return 'empty response';
+    try {
+      loadYaml(text);
+      return null;
+    } on Object catch (e) {
+      final message = e.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+      return message.length > 200 ? '${message.substring(0, 200)}…' : message;
+    }
+  }
+
+  static List<String> extractConfigs(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) return const [];
+    final decoded = _decodeRaw(text);
+    if (decoded is Map<String, dynamic>) {
+      final config = _fromMap(decoded);
+      return config == null ? const [] : [config.encode()];
+    }
+    if (decoded is List) {
+      final out = <String>[];
+      for (final item in decoded) {
+        if (item is! Map<String, dynamic>) continue;
+        final config = _fromMap(item);
+        if (config != null) out.add(config.encode());
+      }
+      return out;
+    }
+    return const [];
+  }
+
+  static Map<String, dynamic>? _decode(String raw) {
+    final decoded = _decodeRaw(raw);
+    return decoded is Map<String, dynamic> ? decoded : null;
+  }
+
+  static Object? _decodeRaw(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) return null;
+    if (text.startsWith('{') || text.startsWith('[')) {
+      try {
+        return _plain(jsonDecode(text));
+      } on Object {
+        // не JSON, пробуем как YAML
+      }
+    }
+    try {
+      return _plain(loadYaml(text), yamlMerge: true);
+    } on Object {
+      return null;
+    }
+  }
+
+  // слияние << из YAML 1.1: package:yaml его не знает, а go-yaml у mihomo раскрывает; без этого узлы на якорях теряли type
+  static Object? _plain(Object? node, {bool yamlMerge = false}) {
+    if (node is Map) {
+      final out = <String, dynamic>{};
+      for (final entry in node.entries) {
+        final key = entry.key.toString();
+        if (!yamlMerge || key != '<<') {
+          out[key] = _plain(entry.value, yamlMerge: yamlMerge);
+          continue;
+        }
+        final sources = entry.value;
+        for (final source in sources is List ? sources : [sources]) {
+          if (source is! Map) continue;
+          final merged =
+              _plain(source, yamlMerge: true) as Map<String, dynamic>;
+          for (final m in merged.entries) {
+            if (!node.containsKey(m.key) && !out.containsKey(m.key)) {
+              out[m.key] = m.value;
+            }
+          }
+        }
+      }
+      return out;
+    }
+    if (node is List) {
+      return [for (final item in node) _plain(item, yamlMerge: yamlMerge)];
+    }
+    return node;
+  }
+
+  String encode() => const JsonEncoder.withIndent('  ').convert(map);
+
+  static List<Map<String, dynamic>> proxiesOf(Map<String, dynamic> map) {
+    final raw = map[_requiredKey];
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        if (item is Map) item.cast<String, dynamic>(),
+    ];
+  }
+
+  List<Map<String, dynamic>> get proxies => proxiesOf(map);
+
+  String get remarks {
+    for (final key in _remarkKeys) {
+      final value = map[key];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    return '';
+  }
+
+  // на группу, а не на узел: узлы переключают внутри неё, и правило должно ехать за выбором
+  String get primaryTarget {
+    final name = _primaryName?.trim() ?? '';
+    return name.isEmpty ? 'DIRECT' : name;
+  }
+
+  // без обрезки: в списках и группах узел зовут по точному имени, обрезанное годится только правилу
+  String? get _primaryName {
+    final groups = map['proxy-groups'];
+    if (groups is List) {
+      final hops = _hopGroups;
+      for (final group in groups) {
+        if (group is! Map) continue;
+        final name = group['name']?.toString() ?? '';
+        if (name.trim().isNotEmpty && !hops.contains(name)) return name;
+      }
+    }
+    final first = proxies.isEmpty ? null : proxies.first;
+    final name = first?['name']?.toString() ?? '';
+    return name.trim().isEmpty ? null : name;
+  }
+
+  // группа, до которой доходят только по dialer-proxy, звено цепочки: правило на неё вело бы мимо самого узла
+  Set<String> get _hopGroups {
+    final raw = map['proxy-groups'];
+    final groups = <String, Map<Object?, Object?>>{
+      if (raw is List)
+        for (final group in raw)
+          if (group is Map && group['name'] != null)
+            group['name'].toString(): group,
+    };
+    Set<String> reachable(Iterable<Object?> starts) {
+      final out = <String>{};
+      final queue = [for (final s in starts) s?.toString() ?? ''];
+      while (queue.isNotEmpty) {
+        final name = queue.removeLast();
+        final group = groups[name];
+        if (group == null || !out.add(name)) continue;
+        final members = group['proxies'];
+        if (members is List) {
+          queue.addAll([for (final m in members) m.toString()]);
+        }
+      }
+      return out;
+    }
+
+    final viaDialer = reachable([for (final p in proxies) p['dialer-proxy']]);
+    if (viaDialer.isEmpty) return const {};
+    final subRules = map['sub-rules'];
+    return viaDialer.difference(
+      reachable([
+        ...groups.keys.where((name) => !viaDialer.contains(name)),
+        for (final rule in [
+          ..._rulesOf(map),
+          if (subRules is Map)
+            for (final list in subRules.values)
+              if (list is List) ...list.map((r) => r.toString()),
+        ])
+          _parseRule(rule)?.target,
+      ]),
+    );
+  }
+
+  static const _builtinTargets = {
+    'DIRECT',
+    'REJECT',
+    'REJECT-DROP',
+    'COMPATIBLE',
+    'PASS',
+    'PASS-RULE',
+  };
+
+  // Узел со звеньями dialer-proxy, без них ядро его не соберёт. Звеном бывает и группа (BasicOption в base.go),
+  // тогда едет её состав. null, если звена нет в конфиге или состав группы набирает ядро
+  static ({
+    List<Map<String, dynamic>> proxies,
+    List<Map<String, dynamic>> groups,
+  })?
+  withHops(
+    Map<String, dynamic> node,
+    List<Map<String, dynamic>> proxies,
+    List<Map<String, dynamic>> groups,
+  ) {
+    final proxyByName = {
+      for (final proxy in proxies)
+        if ((proxy['name']?.toString() ?? '').isNotEmpty)
+          proxy['name'].toString(): proxy,
+    };
+    final groupByName = {
+      for (final group in groups)
+        if ((group['name']?.toString() ?? '').isNotEmpty)
+          group['name'].toString(): group,
+    };
+    final seen = {node['name']?.toString() ?? ''};
+    final outProxies = [node];
+    final outGroups = <Map<String, dynamic>>[];
+    bool reach(Object? ref) {
+      final name = ref?.toString() ?? '';
+      if (name.isEmpty || _builtinTargets.contains(name) || !seen.add(name)) {
+        return true;
+      }
+      if (proxyByName[name] case final proxy?) {
+        outProxies.add(proxy);
+        return true;
+      }
+      if (groupByName[name] case final group?) {
+        outGroups.add(group);
+        return true;
+      }
+      return false;
+    }
+
+    for (var p = 0, g = 0; p < outProxies.length || g < outGroups.length;) {
+      if (p < outProxies.length) {
+        if (!reach(outProxies[p++]['dialer-proxy'])) return null;
+        continue;
+      }
+      final group = outGroups[g++];
+      final members = group['proxies'];
+      if (_coreFillsGroup(group) || members is! List || members.isEmpty) {
+        return null;
+      }
+      if (!members.every(reach) || !reach(group['empty-fallback'])) return null;
+    }
+    return (proxies: outProxies, groups: outGroups);
+  }
+
+  // exclude-filter ядро сверяет с именами и у явного списка (groupbase.go), а имена мы меняем
+  static bool _coreFillsGroup(Map<String, dynamic> group) {
+    bool set(Object? value) =>
+        value != null &&
+        value != false &&
+        !(value is List && value.isEmpty) &&
+        !const {'', '0', 'false'}.contains(value.toString().toLowerCase());
+    return set(group['use']) ||
+        set(group['include-all']) ||
+        set(group['include-all-proxies']) ||
+        set(group['include-all-providers']) ||
+        set(group['exclude-filter']);
+  }
+
+  // в маршрут идут узлы и группы, до которых дотягивается primaryTarget, под именами tag, tag-1...
+  // имена автора совпали бы с узлами сессии. null, если состав группы набирает ядро (use, include-all)
+  ({List<Map<String, dynamic>> proxies, List<Map<String, dynamic>> groups})?
+  routeNodes(String tag) {
+    final proxyByName = <String, Map<String, dynamic>>{
+      for (final proxy in proxies)
+        if ((proxy['name']?.toString() ?? '').isNotEmpty)
+          proxy['name'].toString(): proxy,
+    };
+    final rawGroups = map['proxy-groups'];
+    final groupByName = <String, Map<String, dynamic>>{
+      if (rawGroups is List)
+        for (final group in rawGroups)
+          if (group is Map && (group['name']?.toString() ?? '').isNotEmpty)
+            group['name'].toString(): group.cast<String, dynamic>(),
+    };
+
+    final start = _primaryName ?? '';
+    if (!proxyByName.containsKey(start) && !groupByName.containsKey(start)) {
+      return null;
+    }
+    final names = <String, String>{start: tag};
+    final queue = [start];
+    bool reach(Object? ref) {
+      final name = ref?.toString() ?? '';
+      if (name.isEmpty || _builtinTargets.contains(name)) return true;
+      if (names.containsKey(name)) return true;
+      if (!proxyByName.containsKey(name) && !groupByName.containsKey(name)) {
+        return false;
+      }
+      names[name] = '$tag-${names.length}';
+      queue.add(name);
+      return true;
+    }
+
+    for (var i = 0; i < queue.length; i++) {
+      final group = groupByName[queue[i]];
+      if (group != null) {
+        if (_coreFillsGroup(group)) return null;
+        final members = group['proxies'];
+        if (members is! List || members.isEmpty) return null;
+        if (!members.every(reach)) return null;
+        if (!reach(group['empty-fallback'])) return null;
+      } else if (!reach(proxyByName[queue[i]]!['dialer-proxy'])) {
+        return null;
+      }
+    }
+
+    String rename(Object? ref) => names[ref?.toString()] ?? ref.toString();
+    Map<String, dynamic> copy(Map<String, dynamic> node) =>
+        (jsonDecode(jsonEncode(node)) as Map).cast<String, dynamic>();
+    return (
+      proxies: [
+        for (final proxy in proxies)
+          if (names.containsKey(proxy['name']?.toString()))
+            {
+              ...copy(proxy),
+              'name': rename(proxy['name']),
+              if (proxy['dialer-proxy'] != null)
+                'dialer-proxy': rename(proxy['dialer-proxy']),
+            },
+      ],
+      groups: [
+        for (final MapEntry(key: name, value: group) in groupByName.entries)
+          if (names.containsKey(name))
+            {
+              ...copy(group),
+              'name': rename(name),
+              'proxies': [for (final m in group['proxies'] as List) rename(m)],
+              if (group['empty-fallback'] != null)
+                'empty-fallback': rename(group['empty-fallback']),
+            },
+      ],
+    );
+  }
+
+  // конфиги с include-all и exclude-filter нельзя переименовать для общей пачки, но в одиночном замере ядро соберёт их само
+  Map<String, dynamic>? buildStandalonePingConfig({
+    required Map<String, dynamic> inbound,
+    required Map<String, dynamic> dns,
+    String? outboundInterface,
+  }) {
+    if (usesProviders || proxies.isEmpty) return null;
+    final target = primaryTarget;
+    if (target == 'DIRECT') return null;
+
+    bool hasProviderUse(Map<Object?, Object?> group) {
+      final use = group['use'];
+      return use != null &&
+          use != false &&
+          !(use is List && use.isEmpty) &&
+          !const {'', '0', 'false'}.contains(use.toString().toLowerCase());
+    }
+
+    final stubNames = <String>{
+      for (final p in proxies)
+        if (_isStubProxyAddress(serverOf(p).address) &&
+            (p['name']?.toString() ?? '').isNotEmpty)
+          p['name'].toString(),
+    };
+    final known = <String>{
+      ..._builtinTargets,
+      for (final p in proxies)
+        if ((p['name']?.toString() ?? '').isNotEmpty) p['name'].toString(),
+    };
+    final rawGroups = map['proxy-groups'];
+    final groups = <Map<String, dynamic>>[];
+    if (rawGroups is List) {
+      for (final g in rawGroups) {
+        if (g is! Map) continue;
+        if (hasProviderUse(g)) return null;
+        final copy = (jsonDecode(jsonEncode(g)) as Map).cast<String, dynamic>();
+        final name = copy['name']?.toString() ?? '';
+        if (name.isEmpty) return null;
+        // заглушку 127.0.0.1 в proxies ставят на случай пустого filter, но parser.go кладёт её нулевым узлом
+        // раньше include-all-proxies, и быстрый пинг бьётся об неё до первого url-test; в empty-fallback она сработает только пустой группе
+        final includesAll =
+            copy['include-all'] == true || copy['include-all-proxies'] == true;
+        final members = copy['proxies'];
+        if (includesAll && stubNames.isNotEmpty && members is List) {
+          final realMembers = [
+            for (final m in members)
+              if (!stubNames.contains(m.toString())) m,
+          ];
+          final firstStub = members
+              .map((m) => m.toString())
+              .where(stubNames.contains)
+              .firstOrNull;
+          if (firstStub != null) {
+            if (realMembers.isEmpty) {
+              copy.remove('proxies');
+            } else {
+              copy['proxies'] = realMembers;
+            }
+            if ((copy['empty-fallback']?.toString() ?? '').isEmpty) {
+              copy['empty-fallback'] = firstStub;
+            }
+          }
+        }
+        known.add(name);
+        groups.add(copy);
+      }
+    }
+    for (final p in proxies) {
+      final via = p['dialer-proxy']?.toString() ?? '';
+      if (via.isNotEmpty && !known.contains(via)) return null;
+    }
+    for (final g in groups) {
+      final members = g['proxies'];
+      if (members is List) {
+        for (final m in members) {
+          if (!known.contains(m.toString())) return null;
+        }
+      } else if (!_coreFillsGroup(g)) {
+        return null;
+      }
+      final fallback = g['empty-fallback']?.toString() ?? '';
+      if (fallback.isNotEmpty && !known.contains(fallback)) return null;
+    }
+
+    final out = <String, dynamic>{
+      ...inbound,
+      'bind-address': '127.0.0.1',
+      'allow-lan': false,
+      'ipv6': false,
+      'mode': 'rule',
+      'log-level': 'silent',
+      'find-process-mode': 'off',
+      'geo-auto-update': false,
+      'interface-name': ?outboundInterface,
+      'dns': dns,
+      'proxies': [
+        for (final p in proxies)
+          (jsonDecode(jsonEncode(p)) as Map).cast<String, dynamic>(),
+      ],
+      if (groups.isNotEmpty) 'proxy-groups': groups,
+      'rules': ['MATCH,$target'],
+    };
+    return _aliasCommaTargets(_aliasTrimmedTarget(out));
+  }
+
+  static bool _isStubProxyAddress(String address) {
+    final lower = address.trim().toLowerCase();
+    return lower == '127.0.0.1' ||
+        lower == '0.0.0.0' ||
+        lower == 'localhost' ||
+        lower == '::1' ||
+        lower == '::';
+  }
+
+  ({String address, int port}) get endpoint {
+    for (final proxy in proxies) {
+      final server = serverOf(proxy);
+      if (server.address.isNotEmpty) return server;
+    }
+    return (address: '', port: 0);
+  }
+
+  String get address => endpoint.address;
+  int get port => endpoint.port;
+
+  // DNS автора только включённый: с выключенным ядро идёт в системный резолвер, а на Android его нет
+  bool get _authorDnsEnabled {
+    final dns = map['dns'];
+    return dns is Map &&
+        dns['enable'] == true &&
+        (dns['nameserver'] as List?)?.isNotEmpty == true;
+  }
+
+  bool get hasProviderDns => _authorDnsEnabled;
+
+  // адрес своего tun ядро берёт из dns.fake-ip-range с маской /30, даже без fake-ip (parseTun)
+  String? tunRange({required bool ownDns}) {
+    final dns = map['dns'];
+    if (ownDns || !_authorDnsEnabled || dns is! Map) return null;
+    final range = dns['fake-ip-range']?.toString() ?? '';
+    final octets = range.split('/').first.split('.').map(int.tryParse).toList();
+    if (octets.length != 4 ||
+        octets.any((o) => o == null || o < 0 || o > 255)) {
+      return null;
+    }
+    return '${octets[0]}.${octets[1]}.${octets[2]}.${octets[3]! & ~3}/30';
+  }
+
+  // наши списки перед авторским MATCH: после catch-all правило не сработает никогда
+  Map<String, dynamic> buildSessionConfig({
+    required Map<String, dynamic> inbound,
+    required Map<String, dynamic> sniffer,
+    required String logLevel,
+    Map<String, dynamic>? dns,
+    bool ownDns = false,
+    List<String> prependRules = const [],
+    List<String> appendRules = const [],
+    List<Map<String, dynamic>> extraProxies = const [],
+    List<Map<String, dynamic>> extraGroups = const [],
+    Map<String, dynamic> extra = const {},
+  }) {
+    final out = Map<String, dynamic>.from(map);
+    for (final key in _remarkKeys) {
+      out.remove(key);
+    }
+    for (final key in _strippedKeys) {
+      out.remove(key);
+    }
+
+    out.addAll(inbound);
+    // global и direct ядро исполняет мимо правил, а с ними мимо защиты от утечки и сплита
+    out['mode'] = 'rule';
+    out['log-level'] = logLevel;
+    out['sniffer'] = sniffer;
+    out['geodata-mode'] = true;
+    out['geo-auto-update'] = false;
+    // с off ядро не ищет процесс вовсе, и правила автора по приложениям молча не срабатывают (tunnel.go)
+    out['find-process-mode'] = _hasProcessRules(out) ? 'strict' : 'off';
+
+    if ((ownDns || !_authorDnsEnabled) && dns != null) out['dns'] = dns;
+    // свой DNS-сервер на устройстве не нужен, перехват туннеля идёт в резолвер ядра напрямую
+    final keptDns = out['dns'];
+    if (keptDns is Map && keptDns.containsKey('listen')) {
+      out['dns'] = {...keptDns}..remove('listen');
+    }
+    // ядро с правами переводило бы системные часы
+    final ntp = out['ntp'];
+    if (ntp is Map && ntp.containsKey('write-to-system')) {
+      out['ntp'] = {...ntp}..remove('write-to-system');
+    }
+
+    out['rules'] = _mergeRules(
+      authorRules: _rulesOf(out),
+      prepend: prependRules,
+      append: appendRules,
+    );
+
+    // после авторских: первым у автора должен остаться его узел
+    if (extraProxies.isNotEmpty) {
+      final authorProxies = out['proxies'];
+      out['proxies'] = [
+        if (authorProxies is List) ...authorProxies,
+        ...extraProxies,
+      ];
+    }
+    if (extraGroups.isNotEmpty) {
+      final authorGroups = out['proxy-groups'];
+      out['proxy-groups'] = [
+        if (authorGroups is List) ...authorGroups,
+        ...extraGroups,
+      ];
+    }
+
+    out.addAll(extra);
+    return _aliasCommaTargets(_aliasTrimmedTarget(out));
+  }
+
+  // ядро срезает пробелы у цели правила (trimArr в rules/common/base.go), а у имени узла нет;
+  // наши правила ведут на обрезанное имя, и ему заводится группа-двойник
+  Map<String, dynamic> _aliasTrimmedTarget(Map<String, dynamic> out) {
+    final raw = _primaryName;
+    final target = primaryTarget;
+    if (raw == null || raw == target) return out;
+    final authorGroups = out['proxy-groups'];
+    final taken = {
+      ..._builtinTargets,
+      for (final proxy in proxiesOf(out)) proxy['name']?.toString(),
+      if (authorGroups is List)
+        for (final group in authorGroups)
+          if (group is Map) group['name']?.toString(),
+    };
+    if (taken.contains(target)) return out;
+    return {
+      ...out,
+      'proxy-groups': [
+        if (authorGroups is List) ...authorGroups,
+        {
+          'name': target,
+          'type': 'select',
+          'proxies': [raw],
+        },
+      ],
+    };
+  }
+
+  // ядро режет правило по запятым без экранирования (rules/common/base.go), и узел с запятой в имени правилом
+  // не найти; правила ведём на группу-двойник с широкой запятой, сам узел и ссылки на него прежние
+  static Map<String, dynamic> _aliasCommaTargets(Map<String, dynamic> out) {
+    final authorGroups = out['proxy-groups'];
+    final taken = <String>{
+      for (final proxy in proxiesOf(out)) proxy['name']?.toString() ?? '',
+      if (authorGroups is List)
+        for (final group in authorGroups)
+          if (group is Map) group['name']?.toString() ?? '',
+    };
+    final unsafe = [
+      for (final name in taken)
+        if (name.contains(',')) name,
+    ]..sort((a, b) => b.length.compareTo(a.length));
+    if (unsafe.isEmpty) return out;
+
+    final alias = <String, String>{};
+    for (final name in unsafe) {
+      final base = name.replaceAll(',', '，').trim();
+      var candidate = base;
+      for (var i = 2; taken.contains(candidate); i++) {
+        candidate = '$base $i';
+      }
+      taken.add(candidate);
+      alias[name] = candidate;
+    }
+    String retarget(Object? rule) {
+      var text = rule.toString();
+      for (final name in unsafe) {
+        text = text.replaceAll(
+          RegExp(',\\s*${RegExp.escape(name.trim())}\\s*(?=,|\$)'),
+          ',${alias[name]}',
+        );
+      }
+      return text;
+    }
+
+    final rules = out['rules'];
+    if (rules is List) {
+      out['rules'] = [for (final rule in rules) retarget(rule)];
+    }
+    final subRules = out['sub-rules'];
+    if (subRules is Map) {
+      out['sub-rules'] = {
+        for (final MapEntry(:key, :value) in subRules.entries)
+          key.toString(): value is List
+              ? [for (final r in value) retarget(r)]
+              : value,
+      };
+    }
+    out['proxy-groups'] = [
+      if (authorGroups is List) ...authorGroups,
+      for (final name in unsafe)
+        {
+          'name': alias[name],
+          'type': 'select',
+          'proxies': [name],
+        },
+    ];
+    return out;
+  }
+
+  // то же, что у xray: его сайты в DIRECT и REJECT и его MATCH уходят, свой MATCH ставит генератор
+  CustomClashConfig withoutProviderRules() {
+    final raw = map['rules'];
+    if (raw is! List) return this;
+    return CustomClashConfig._({
+      ...map,
+      'rules': [
+        for (final rule in raw)
+          if (!_isProviderSiteRule(rule.toString())) rule,
+      ],
+    });
+  }
+
+  // на коде, которого нет в geosite.dat, mihomo отказывает всему конфигу (list ru-direct not found);
+  // правило заменяем по таблице или выбрасываем, как у xray, а lan у GEOIP ядро понимает без базы
+  ({CustomClashConfig config, List<String> dropped}) withKnownGeo(
+    GeoAssetIndex index,
+  ) {
+    final dropped = <String>[];
+    List<Object?> clean(List<Object?> rules) {
+      final out = <Object?>[];
+      for (final rule in rules) {
+        final text = rule.toString();
+        final asn = _asnCondition.firstMatch(text);
+        if (asn != null) {
+          dropped.add('ip-asn:${asn.group(1)}');
+          continue;
+        }
+        final unknown = index.isEmpty ? null : _unknownGeoIn(text, index);
+        if (unknown == null) {
+          out.add(rule);
+          continue;
+        }
+        final parsed = _parseRule(text);
+        final subs = geoSubstitutes(unknown, index);
+        if (parsed != null && parsed.type == 'GEOSITE' && subs != null) {
+          final tail = text.substring(
+            text.indexOf(parsed.payload) + parsed.payload.length,
+          );
+          out.addAll([
+            for (final s in subs)
+              'GEOSITE,${s.substring('geosite:'.length)}$tail',
+          ]);
+        } else {
+          dropped.add(unknown);
+        }
+      }
+      return out;
+    }
+
+    final out = Map<String, dynamic>.from(map);
+    final rules = out['rules'];
+    if (rules is List) out['rules'] = clean(rules);
+    final subRules = out['sub-rules'];
+    if (subRules is Map) {
+      out['sub-rules'] = {
+        for (final MapEntry(:key, :value) in subRules.entries)
+          key.toString(): value is List ? clean(value) : value,
+      };
+    }
+    final dns = out['dns'];
+    if (dns is Map && !index.isEmpty) {
+      out['dns'] = _cleanDnsGeo(dns, index, dropped, clean);
+    }
+    return (config: CustomClashConfig._(out), dropped: dropped);
+  }
+
+  static Map<String, dynamic> _cleanDnsGeo(
+    Map<dynamic, dynamic> rawDns,
+    GeoAssetIndex index,
+    List<String> dropped,
+    List<Object?> Function(List<Object?> raw) cleanRules,
+  ) {
+    final dns = Map<String, dynamic>.from(rawDns);
+    List<String> resolveGeositeCode(String rawCode) {
+      var code = rawCode.trim().toLowerCase();
+      final attr = code.indexOf('@');
+      if (attr >= 0) code = code.substring(0, attr);
+      final token = 'geosite:$code';
+      if (isKnownGeoToken(token, index)) return [rawCode.trim()];
+      final subs = geoSubstitutes(token, index);
+      if (subs != null) {
+        return [for (final s in subs) s.substring('geosite:'.length)];
+      }
+      dropped.add(token);
+      return const [];
+    }
+
+    Map<String, dynamic> cleanPolicy(Map<dynamic, dynamic> rawPolicy) {
+      final out = <String, dynamic>{};
+      for (final MapEntry(:key, :value) in rawPolicy.entries) {
+        final k = key.toString().trim();
+        final lower = k.toLowerCase();
+        if (!lower.startsWith('geosite:')) {
+          out[k] = value;
+          continue;
+        }
+        final kept = <String>[];
+        for (final part in k.substring('geosite:'.length).split(',')) {
+          if (part.trim().isEmpty) continue;
+          kept.addAll(resolveGeositeCode(part));
+        }
+        if (kept.isNotEmpty) {
+          out['geosite:${kept.join(',')}'] = value;
+        }
+      }
+      return out;
+    }
+
+    if (dns['nameserver-policy'] is Map) {
+      dns['nameserver-policy'] = cleanPolicy(dns['nameserver-policy'] as Map);
+    }
+    if (dns['proxy-server-nameserver-policy'] is Map) {
+      dns['proxy-server-nameserver-policy'] = cleanPolicy(
+        dns['proxy-server-nameserver-policy'] as Map,
+      );
+    }
+
+    final filterMode = dns['fake-ip-filter-mode']?.toString().toLowerCase();
+    if (dns['fake-ip-filter'] is List) {
+      if (filterMode == 'rule') {
+        dns['fake-ip-filter'] = cleanRules(
+          (dns['fake-ip-filter'] as List).cast<Object?>(),
+        );
+      } else {
+        final cleanedFilter = <Object?>[];
+        for (final item in dns['fake-ip-filter'] as List) {
+          final s = item.toString().trim();
+          if (s.toLowerCase().startsWith('geosite:')) {
+            final kept = <String>[];
+            for (final part in s.substring('geosite:'.length).split(',')) {
+              if (part.trim().isEmpty) continue;
+              kept.addAll(resolveGeositeCode(part));
+            }
+            if (kept.isNotEmpty) {
+              cleanedFilter.add('geosite:${kept.join(',')}');
+            }
+          } else {
+            cleanedFilter.add(item);
+          }
+        }
+        dns['fake-ip-filter'] = cleanedFilter;
+      }
+    }
+
+    final fbRaw = dns['fallback-filter'];
+    if (fbRaw is Map) {
+      final fb = Map<String, dynamic>.from(fbRaw);
+      if (fb['geoip'] != false) {
+        final rawCode = fb['geoip-code']?.toString().trim() ?? 'CN';
+        final code = rawCode.toLowerCase();
+        if (code.isNotEmpty &&
+            code != 'lan' &&
+            !isKnownGeoToken('geoip:$code', index)) {
+          fb['geoip'] = false;
+          dropped.add('geoip:$code');
+        }
+      }
+      if (fb['geosite'] is List) {
+        fb['geosite'] = [
+          for (final item in fb['geosite'] as List)
+            ...resolveGeositeCode(item.toString()),
+        ];
+      }
+      dns['fallback-filter'] = fb;
+    }
+    return dns;
+  }
+
+  // базы ASN мы не возим, а без неё ядро до подъёма туннеля качает её с GitHub и на отказе не берёт весь конфиг (geodata.InitASN)
+  static final _asnCondition = RegExp(
+    r'(?:^|\()\s*(?:SRC-)?IP-ASN\s*,\s*([^,)\s]+)',
+    caseSensitive: false,
+  );
+
+  static final _geoCondition = RegExp(
+    r'(?:^|\()\s*(GEOSITE|GEOIP)\s*,\s*([^,)\s]+)',
+    caseSensitive: false,
+  );
+
+  static String? _unknownGeoIn(String rule, GeoAssetIndex index) {
+    for (final m in _geoCondition.allMatches(rule)) {
+      final geoip = m.group(1)!.toUpperCase() == 'GEOIP';
+      var code = m.group(2)!.trim().toLowerCase();
+      final attr = code.indexOf('@');
+      if (attr >= 0) code = code.substring(0, attr);
+      if (geoip && code == 'lan') continue;
+      final token = '${geoip ? 'geoip' : 'geosite'}:$code';
+      if (!isKnownGeoToken(token, index)) return token;
+    }
+    return null;
+  }
+
+  bool get hasProviderRules => _rulesOf(map).any(_isProviderSiteRule);
+
+  static const _siteRuleTypes = {
+    'DOMAIN',
+    'DOMAIN-SUFFIX',
+    'DOMAIN-KEYWORD',
+    'DOMAIN-REGEX',
+    'DOMAIN-WILDCARD',
+    'GEOSITE',
+    'GEOIP',
+    'IP-CIDR',
+    'IP-CIDR6',
+    'IP-SUFFIX',
+    'IP-ASN',
+    'RULE-SET',
+  };
+
+  static const _localTargets = {'DIRECT', 'REJECT', 'REJECT-DROP'};
+
+  static bool _isProviderSiteRule(String rule) {
+    final parsed = _parseRule(rule);
+    if (parsed == null) return false;
+    if (parsed.type == 'MATCH') return true;
+    if (const {'IP-CIDR', 'IP-CIDR6'}.contains(parsed.type) &&
+        const {'0.0.0.0/0', '::/0'}.contains(parsed.payload.trim())) {
+      return true;
+    }
+    if (!_localTargets.contains(parsed.target.toUpperCase())) return false;
+    if (_siteRuleTypes.contains(parsed.type)) return true;
+    if (const {'AND', 'OR', 'NOT'}.contains(parsed.type)) {
+      final payload = parsed.payload.toUpperCase();
+      return _siteRuleTypes.any((type) => payload.contains('($type,'));
+    }
+    return false;
+  }
+
+  // у AND, OR, NOT и SUB-RULE условие в скобках со своими запятыми, цель после закрывающей
+  static ({String type, String payload, String target})? _parseRule(
+    String rule,
+  ) {
+    final text = rule.trim();
+    final comma = text.indexOf(',');
+    if (comma < 0) return null;
+    final type = text.substring(0, comma).trim().toUpperCase();
+    var rest = text.substring(comma + 1).trimLeft();
+    if (type == 'MATCH') {
+      return (type: type, payload: '', target: rest.split(',').first.trim());
+    }
+    // в регулярке свои запятые ({1,3}), ядро берёт цель последней (ParseRulePayload)
+    if (const {
+      'DOMAIN-REGEX',
+      'PROCESS-NAME-REGEX',
+      'PROCESS-PATH-REGEX',
+    }.contains(type)) {
+      final last = rest.lastIndexOf(',');
+      if (last < 0) return null;
+      return (
+        type: type,
+        payload: rest.substring(0, last),
+        target: rest.substring(last + 1).trim(),
+      );
+    }
+    final String payload;
+    if (rest.startsWith('(')) {
+      var depth = 0;
+      var end = -1;
+      for (var i = 0; i < rest.length; i++) {
+        if (rest[i] == '(') depth++;
+        if (rest[i] == ')' && --depth == 0) {
+          end = i;
+          break;
+        }
+      }
+      if (end < 0) return null;
+      payload = rest.substring(0, end + 1);
+      rest = rest.substring(end + 1).trimLeft();
+      if (!rest.startsWith(',')) return null;
+      rest = rest.substring(1);
+    } else {
+      final next = rest.indexOf(',');
+      if (next < 0) return null;
+      payload = rest.substring(0, next);
+      rest = rest.substring(next + 1);
+    }
+    return (type: type, payload: payload, target: rest.split(',').first.trim());
+  }
+
+  static final _processCondition = RegExp(
+    r'(?:^|\()\s*(?:PROCESS-[A-Z-]+|UID)\s*,',
+    caseSensitive: false,
+  );
+
+  static bool _hasProcessRules(Map<String, dynamic> map) {
+    final subRules = map['sub-rules'];
+    return [
+      ..._rulesOf(map),
+      if (subRules is Map)
+        for (final list in subRules.values)
+          if (list is List) ...list.map((r) => r.toString()),
+    ].any(_processCondition.hasMatch);
+  }
+
+  static List<String> _rulesOf(Map<String, dynamic> map) {
+    final raw = map['rules'];
+    if (raw is! List) return const [];
+    return [for (final rule in raw) rule.toString()];
+  }
+
+  // своего MATCH не добавляем: без авторского ядро само шлёт в DIRECT, это его решение
+  static List<String> _mergeRules({
+    required List<String> authorRules,
+    required List<String> prepend,
+    required List<String> append,
+  }) {
+    final matchIndex = authorRules.indexWhere(
+      (rule) => rule.trimLeft().toUpperCase().startsWith('MATCH'),
+    );
+    if (matchIndex < 0) {
+      return [...prepend, ...authorRules, ...append];
+    }
+    return [
+      ...prepend,
+      ...authorRules.take(matchIndex),
+      ...append,
+      ...authorRules.skip(matchIndex),
+    ];
+  }
+}

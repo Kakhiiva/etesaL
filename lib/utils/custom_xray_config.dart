@@ -1,0 +1,1122 @@
+import 'dart:convert';
+
+import 'deprecated_xray_fields.dart';
+import 'geo_asset_index.dart';
+import 'geo_rule_sanitizer.dart';
+import 'removed_tls_fields.dart';
+
+class CustomXrayConfig {
+  CustomXrayConfig._(this.json);
+
+  final Map<String, dynamic> json;
+
+  static const _localOutboundProtocols = {
+    'freedom',
+    'blackhole',
+    'dns',
+    'loopback',
+  };
+
+  static const _requiredKey = 'outbounds';
+
+  static const _remarkKeys = ['remarks', 'remark', 'ps', 'name', 'label'];
+
+  // остальное ядро исполняет на устройстве: api и metrics открывают порты, env меняет окружение ядра,
+  // geodata по расписанию перезаписывает файлы в каталоге геобаз, а на Windows там каталог программы
+  static const _providerKeys = {
+    'dns',
+    'routing',
+    'outbounds',
+    'policy',
+    'stats',
+    'fakedns',
+    'fakeDns',
+    'observatory',
+    'burstObservatory',
+    'version',
+  };
+
+  static bool looksLikeJson(String raw) => raw.trimLeft().startsWith('{');
+
+  static CustomXrayConfig? tryParse(String raw) {
+    if (!looksLikeJson(raw)) return null;
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on Object {
+      return null;
+    }
+    if (decoded is! Map) return null;
+    final map = _asStringMap(decoded);
+    return _fromMap(map);
+  }
+
+  static CustomXrayConfig? _fromMap(Map<String, dynamic> map) {
+    final outbounds = _outboundsOf(map);
+    if (outbounds.isEmpty) return null;
+    // у sing-box аутбаунд различается по type, у xray по protocol, а protocol у SSR-узла sing-box задаёт обфускацию
+    if (!outbounds.any(_isXrayOutbound)) return null;
+    return CustomXrayConfig._(map);
+  }
+
+  static String? describeProblem(String raw) {
+    if (!looksLikeJson(raw)) return 'Not a JSON object';
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on Object catch (e) {
+      return 'Invalid JSON: $e';
+    }
+    if (decoded is! Map) return 'JSON config must be an object';
+    final map = _asStringMap(decoded);
+    final outbounds = _outboundsOf(map);
+    if (outbounds.isEmpty) {
+      return 'JSON config has no "outbounds" — this is not an Xray config';
+    }
+    if (!outbounds.any(_isXrayOutbound)) {
+      return 'This looks like a sing-box config (outbounds use "type"). '
+          'Only Xray JSON configs are supported.';
+    }
+    return null;
+  }
+
+  static bool _isXrayOutbound(Map<String, dynamic> outbound) =>
+      outbound.containsKey('protocol') && !outbound.containsKey('type');
+
+  static List<String> extractConfigs(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) return const [];
+    Object? decoded;
+    try {
+      decoded = jsonDecode(text);
+    } on Object {
+      try {
+        decoded = jsonDecode(_withoutComments(text));
+      } on Object {
+        return const [];
+      }
+    }
+    if (decoded is Map) {
+      final config = _fromMap(_asStringMap(decoded));
+      return config == null ? const [] : [config.encode()];
+    }
+    if (decoded is List) {
+      final out = <String>[];
+      for (final item in decoded) {
+        if (item is! Map) continue;
+        final config = _fromMap(_asStringMap(item));
+        if (config != null) out.add(config.encode());
+      }
+      return out;
+    }
+    return const [];
+  }
+
+  // сам xray читает // /* */ и # вне строк (infra/conf/json/reader.go), примеры Xray-examples ими полны
+  static String _withoutComments(String text) {
+    final out = StringBuffer();
+    String? quote;
+    var i = 0;
+    while (i < text.length) {
+      final c = text[i];
+      final next = i + 1 < text.length ? text[i + 1] : '';
+      if (quote != null) {
+        out.write(c);
+        if (c == '\\' && next.isNotEmpty) {
+          out.write(next);
+          i += 2;
+          continue;
+        }
+        if (c == quote) quote = null;
+        i++;
+      } else if (c == '"' || c == "'") {
+        quote = c;
+        out.write(c);
+        i++;
+      } else if (c == '#' || (c == '/' && next == '/')) {
+        while (i < text.length && text[i] != '\n') {
+          i++;
+        }
+      } else if (c == '/' && next == '*') {
+        final end = text.indexOf('*/', i + 2);
+        i = end < 0 ? text.length : end + 2;
+      } else {
+        out.write(c);
+        i++;
+      }
+    }
+    return out.toString();
+  }
+
+  String encode() => const JsonEncoder.withIndent('  ').convert(json);
+
+  String get remarks {
+    for (final key in _remarkKeys) {
+      final value = json[key];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    return '';
+  }
+
+  Map<String, dynamic>? get primaryOutbound {
+    final outbounds = _outboundsOf(json);
+    for (final outbound in outbounds) {
+      final protocol = outbound['protocol']?.toString().toLowerCase() ?? '';
+      if (_localOutboundProtocols.contains(protocol)) continue;
+      return outbound;
+    }
+    return outbounds.isEmpty ? null : outbounds.first;
+  }
+
+  String get primaryOutboundTag {
+    final tag = primaryOutbound?['tag']?.toString().trim() ?? '';
+    return tag.isEmpty ? 'proxy' : tag;
+  }
+
+  // в маршрут идёт главный выход и те, через которые он ходит сам, под тегами tag, tag-1...
+  // теги автора совпали бы с тегами сессии. null, если dialerProxy ведёт мимо его выходов
+  List<Map<String, dynamic>>? routeOutbounds(String tag) {
+    final primary = primaryOutbound;
+    if (primary == null) return null;
+    final byTag = <String, Map<String, dynamic>>{
+      for (final outbound in _outboundsOf(json))
+        if ((outbound['tag']?.toString() ?? '').isNotEmpty)
+          outbound['tag'].toString(): outbound,
+    };
+    final picked = [primary];
+    final tags = <String, String>{
+      if ((primary['tag']?.toString() ?? '').isNotEmpty)
+        primary['tag'].toString(): tag,
+    };
+    for (var i = 0; i < picked.length; i++) {
+      final dialer = _dialerProxyOf(picked[i]);
+      if (dialer == null || tags.containsKey(dialer)) continue;
+      final next = byTag[dialer];
+      if (next == null) return null;
+      tags[dialer] = '$tag-${picked.length}';
+      picked.add(next);
+    }
+
+    final out = <Map<String, dynamic>>[];
+    for (var i = 0; i < picked.length; i++) {
+      final copy = _withoutReverse(
+        (jsonDecode(jsonEncode(picked[i])) as Map).cast<String, dynamic>(),
+      );
+      copy['tag'] = i == 0 ? tag : tags[picked[i]['tag'].toString()];
+      final sockopt = (copy['streamSettings'] as Map?)?['sockopt'];
+      final dialer = _dialerProxyOf(copy);
+      if (sockopt is Map && dialer != null) {
+        sockopt['dialerProxy'] = tags[dialer];
+      }
+      out.add(copy);
+    }
+    final wrapped = <String, dynamic>{'outbounds': out};
+    stripRemovedTlsFields(wrapped);
+    migrateDeprecatedXrayFields(wrapped);
+    return out;
+  }
+
+  // обратный прокси VLESS: сервер сам открывает соединения к пользователю, и direct-private пускает их в локальную сеть;
+  // script в finalmask запускает Lua так же, как в роутинге и DNS (transport_finalmask.go)
+  static Map<String, dynamic> _withoutReverse(Map<String, dynamic> outbound) {
+    var out = outbound;
+    final settings = out['settings'];
+    if (out['protocol']?.toString().toLowerCase() == 'vless' &&
+        settings is Map &&
+        settings.containsKey('reverse')) {
+      out = {...out, 'settings': _asStringMap(settings)..remove('reverse')};
+    }
+    final stream = out['streamSettings'];
+    if (stream is Map && stream['finalmask'] is Map) {
+      final cleanMask = _asStringMap(stream['finalmask'] as Map);
+      for (final key in const ['udp', 'tcp']) {
+        final list = cleanMask[key];
+        if (list is List) {
+          cleanMask[key] = [
+            for (final item in list)
+              item is Map ? _withoutScriptField(item) : item,
+          ];
+        }
+      }
+      out = {
+        ...out,
+        'streamSettings': {..._asStringMap(stream), 'finalmask': cleanMask},
+      };
+    }
+    return out;
+  }
+
+  static Map<String, dynamic> _withoutScriptField(Map<dynamic, dynamic> mask) {
+    final clean = _asStringMap(mask)
+      ..removeWhere((k, _) => k.toLowerCase() == 'script');
+    final settings = clean['settings'];
+    if (settings is Map) {
+      clean['settings'] = _asStringMap(settings)
+        ..removeWhere((k, _) => k.toLowerCase() == 'script');
+    }
+    return clean;
+  }
+
+  static void _ensurePrimaryTag(List<Object?> outbounds) {
+    if (outbounds.isEmpty) return;
+    Map<String, dynamic>? primary;
+    for (final item in outbounds) {
+      if (item is! Map<String, dynamic>) continue;
+      final proto = item['protocol']?.toString().toLowerCase() ?? '';
+      if (!_localOutboundProtocols.contains(proto)) {
+        primary = item;
+        break;
+      }
+    }
+    primary ??= outbounds.whereType<Map<String, dynamic>>().firstOrNull;
+    if (primary != null && (primary['tag']?.toString().trim() ?? '').isEmpty) {
+      primary['tag'] = 'proxy';
+    }
+  }
+
+  // script запускает Lua со стандартными библиотеками, а с ними и os.execute; webhook шлёт сведения о соединениях
+  // на чужой адрес
+  static Map<String, dynamic> _routingForCore(Map<dynamic, dynamic> routing) {
+    final out = _asStringMap(routing)..remove('script');
+    final rules = out['rules'];
+    if (rules is List) {
+      out['rules'] = [
+        for (final rule in rules)
+          rule is Map && rule.containsKey('webhook')
+              ? (_asStringMap(rule)..remove('webhook'))
+              : rule,
+      ];
+    }
+    return out;
+  }
+
+  static String? _dialerProxyOf(Map<String, dynamic> outbound) {
+    final stream = outbound['streamSettings'];
+    if (stream is! Map) return null;
+    final sockopt = stream['sockopt'];
+    if (sockopt is! Map) return null;
+    final dialer = sockopt['dialerProxy']?.toString().trim() ?? '';
+    return dialer.isEmpty ? null : dialer;
+  }
+
+  // по адресу tcp-пинг и исключение сервера из TUN, иначе коннект ядра к серверу уйдёт в петлю
+  ({String address, int port}) get endpoint {
+    for (final outbound in _outboundsOf(json)) {
+      final protocol = outbound['protocol']?.toString().toLowerCase() ?? '';
+      if (_localOutboundProtocols.contains(protocol)) continue;
+      final found = _endpointOf(outbound);
+      if (found != null) return found;
+    }
+    return (address: '', port: 0);
+  }
+
+  List<String> get allServerAddresses {
+    final seen = <String>{};
+    for (final outbound in _outboundsOf(json)) {
+      final protocol = outbound['protocol']?.toString().toLowerCase() ?? '';
+      if (_localOutboundProtocols.contains(protocol)) continue;
+      for (final ep in _allEndpointsOf(outbound)) {
+        if (ep.address.isNotEmpty) seen.add(ep.address);
+      }
+    }
+    return seen.toList();
+  }
+
+  // в пинге burstObservatory ещё не успел опросить узлы и leastLoad сваливается на мёртвый fallbackTag;
+  // разбираем selector и штрафы costs сами (weight.go), чтобы мерить живые выходы в порядке приоритета
+  List<String> pingExitTags({int maxCandidates = 6}) {
+    final outbounds = _outboundsOf(_deepCopy(json));
+    _ensurePrimaryTag(outbounds);
+    final nonLocalTags = <String>[];
+    final localTags = <String>{};
+    for (final o in outbounds) {
+      final tag = o['tag']?.toString().trim() ?? '';
+      if (tag.isEmpty) continue;
+      final proto = o['protocol']?.toString().toLowerCase() ?? '';
+      if (_localOutboundProtocols.contains(proto)) {
+        localTags.add(tag);
+      } else if (!nonLocalTags.contains(tag)) {
+        nonLocalTags.add(tag);
+      }
+    }
+
+    final routing = json['routing'];
+    if (routing is Map) {
+      final routingMap = _asStringMap(routing);
+      final catchAll = _rulesOf(routingMap)?.where(_isCatchAll).firstOrNull;
+      if (catchAll != null) {
+        final balancerTag = catchAll['balancerTag']?.toString().trim() ?? '';
+        if (balancerTag.isNotEmpty) {
+          final resolved = _resolveBalancerTags(
+            routingMap,
+            balancerTag,
+            nonLocalTags,
+          );
+          if (resolved.isNotEmpty) {
+            return resolved.take(maxCandidates).toList();
+          }
+        }
+        final outboundTag = catchAll['outboundTag']?.toString().trim() ?? '';
+        if (outboundTag.isNotEmpty &&
+            !localTags.contains(outboundTag) &&
+            nonLocalTags.contains(outboundTag)) {
+          return [outboundTag];
+        }
+      }
+    }
+    return [primaryOutboundTag];
+  }
+
+  static List<String> _resolveBalancerTags(
+    Map<String, dynamic> routing,
+    String balancerTag,
+    List<String> nonLocalTags,
+  ) {
+    final balancers = routing['balancers'];
+    if (balancers is! List) return const [];
+    Map<String, dynamic>? balancer;
+    for (final raw in balancers) {
+      if (raw is! Map) continue;
+      final map = _asStringMap(raw);
+      if (map['tag']?.toString().trim() == balancerTag) {
+        balancer = map;
+        break;
+      }
+    }
+    if (balancer == null) return const [];
+
+    final rawSelector = balancer['selector'];
+    final selectors = <String>[
+      if (rawSelector is List)
+        for (final item in rawSelector)
+          if (item != null && item.toString().isNotEmpty) item.toString(),
+    ];
+    final matched = <String>[
+      for (final tag in nonLocalTags)
+        if (selectors.any(tag.startsWith)) tag,
+    ];
+    if (matched.length > 1) {
+      final weights = _balancerWeights(balancer, matched);
+      final indexed = matched.indexed.toList()
+        ..sort((a, b) {
+          final byWeight = weights[a.$2]!.compareTo(weights[b.$2]!);
+          return byWeight != 0 ? byWeight : a.$1.compareTo(b.$1);
+        });
+      matched
+        ..clear()
+        ..addAll(indexed.map((e) => e.$2));
+    }
+    final fallback = balancer['fallbackTag']?.toString().trim() ?? '';
+    if (fallback.isNotEmpty &&
+        nonLocalTags.contains(fallback) &&
+        !matched.contains(fallback)) {
+      matched.add(fallback);
+    }
+    return matched;
+  }
+
+  static final _weightNumber = RegExp(r'\d+(\.\d+)?');
+
+  static Map<String, double> _balancerWeights(
+    Map<String, dynamic> balancer,
+    List<String> tags,
+  ) {
+    final strategy = balancer['strategy'];
+    final settings = strategy is Map ? strategy['settings'] : null;
+    final costs = settings is Map ? settings['costs'] : null;
+    if (costs is! List || costs.isEmpty) {
+      return {for (final tag in tags) tag: 1.0};
+    }
+    double weightOf(String tag) {
+      for (final raw in costs) {
+        if (raw is! Map) continue;
+        final find = raw['match']?.toString() ?? '';
+        if (find.isEmpty) continue;
+        final isRegexp = raw['regexp'] == true;
+        String matched = '';
+        if (!isRegexp) {
+          if (tag.contains(find)) matched = find;
+        } else {
+          try {
+            matched = RegExp(find).firstMatch(tag)?.group(0) ?? '';
+          } on FormatException {
+            matched = '';
+          }
+        }
+        if (matched.isEmpty) continue;
+        final rawVal = raw['value'];
+        final val = rawVal is num
+            ? rawVal.toDouble()
+            : double.tryParse(rawVal?.toString() ?? '') ?? 0.0;
+        if (val > 0) return val;
+        final numStr = _weightNumber.firstMatch(matched)?.group(0);
+        if (numStr == null) return 1.0;
+        return double.tryParse(numStr) ?? 1.0;
+      }
+      return 1.0;
+    }
+
+    return {for (final tag in tags) tag: weightOf(tag)};
+  }
+
+  String get address => endpoint.address;
+  int get port => endpoint.port;
+
+  // script запускает Lua и в dns, а useSystemHosts подмешивает системный hosts машины
+  static Map<String, dynamic> _dnsForCore(Map<dynamic, dynamic> dns) =>
+      _asStringMap(dns)
+        ..remove('script')
+        ..remove('useSystemHosts');
+
+  Map<String, dynamic>? get authorDns {
+    final raw = json['dns'];
+    if (raw is! Map) return null;
+    final servers = raw['servers'];
+    if (servers is! List || servers.isEmpty) return null;
+    return {
+      ..._dnsForCore(raw),
+      'servers': [for (final server in servers) _overTcp(server)],
+    };
+  }
+
+  // доменные резолверы автора (например 77.88.8.8 на мобильном белом списке) в пинге обязаны идти +local:
+  // без +local запрос к DNS попадёт в роутер и уйдёт в ещё не поднятый прокси; geosite/geoip убираем, в пинге нет geoIndex
+  List<Map<String, dynamic>> get authorPingDnsServers {
+    final raw = json['dns'];
+    if (raw is! Map) return const [];
+    final servers = raw['servers'];
+    if (servers is! List || servers.isEmpty) return const [];
+    final out = <Map<String, dynamic>>[];
+    for (final server in servers) {
+      if (server is! Map) continue;
+      final map = _asStringMap(server);
+      final rawDomains = map['domains'];
+      if (rawDomains is! List || rawDomains.isEmpty) continue;
+      final domains = <String>[
+        for (final item in rawDomains)
+          if (_isPlainDnsRuleToken(item)) item.toString().trim(),
+      ];
+      if (domains.isEmpty) continue;
+      final localAddr = _toLocalDnsAddress(
+        map['address']?.toString().trim() ?? '',
+        int.tryParse(map['port']?.toString() ?? ''),
+      );
+      if (localAddr == null) continue;
+      var lostIpFilter = false;
+      final cleaned = <String, dynamic>{
+        'address': localAddr,
+        'domains': domains,
+        if (map['skipFallback'] == true) 'skipFallback': true,
+      };
+      for (final field in const ['expectIPs', 'expectedIPs']) {
+        final rawIps = map[field];
+        if (rawIps is! List) continue;
+        final ips = <String>[
+          for (final item in rawIps)
+            if (_isPlainDnsRuleToken(item)) item.toString().trim(),
+        ];
+        if (ips.isEmpty && rawIps.isNotEmpty) {
+          lostIpFilter = true;
+          break;
+        }
+        if (ips.isNotEmpty) cleaned[field] = ips;
+      }
+      if (!lostIpFilter) out.add(cleaned);
+    }
+    return out;
+  }
+
+  static bool _isPlainDnsRuleToken(Object? raw) {
+    final token = raw?.toString().trim() ?? '';
+    if (token.isEmpty) return false;
+    final lower = token.toLowerCase();
+    return !lower.startsWith('geosite:') &&
+        !lower.startsWith('geoip:') &&
+        !lower.startsWith('ext:');
+  }
+
+  static String? _toLocalDnsAddress(String address, int? port) {
+    if (address.isEmpty) return null;
+    final lower = address.toLowerCase();
+    if (lower.startsWith('tcp+local://') ||
+        lower.startsWith('https+local://') ||
+        lower.startsWith('h2c+local://') ||
+        lower.startsWith('quic+local://')) {
+      return address;
+    }
+    if (lower.startsWith('tcp://')) {
+      return 'tcp+local://${address.substring('tcp://'.length)}';
+    }
+    if (lower.startsWith('https://')) {
+      return 'https+local://${address.substring('https://'.length)}';
+    }
+    if (lower.startsWith('h2c://')) {
+      return 'h2c+local://${address.substring('h2c://'.length)}';
+    }
+    return _publicDnsEndpoint(address, port, local: true);
+  }
+
+  // UDP-53 автора едет через его узел, а узел без UDP глотает запрос молча: по 4 с на сервер на каждое имя,
+  // сайт открывался 16-25 с (стенд 20.11). тот же резолвер по TCP так не застревает
+  static Object? _overTcp(Object? server) {
+    final address = switch (server) {
+      String s => s,
+      Map<Object?, Object?> m => m['address']?.toString(),
+      _ => null,
+    };
+    if (address == null) return server;
+    final endpoint = _publicDnsEndpoint(
+      address.trim(),
+      server is Map ? int.tryParse(server['port']?.toString() ?? '') : null,
+    );
+    if (endpoint == null) return server;
+    if (server is! Map) return endpoint;
+    return {..._asStringMap(server), 'address': endpoint}..remove('port');
+  }
+
+  static String? _publicDnsEndpoint(
+    String address,
+    int? port, {
+    bool local = false,
+  }) {
+    var host = address;
+    var p = port ?? 53;
+    if (address.startsWith('[')) {
+      final close = address.indexOf(']');
+      if (close < 0) return null;
+      host = address.substring(1, close);
+      final rest = address.substring(close + 1);
+      if (rest.isNotEmpty) {
+        if (!rest.startsWith(':')) return null;
+        final parsed = int.tryParse(rest.substring(1));
+        if (parsed == null) return null;
+        p = parsed;
+      }
+    } else if (':'.allMatches(address).length == 1) {
+      final colon = address.indexOf(':');
+      host = address.substring(0, colon);
+      final parsed = int.tryParse(address.substring(colon + 1));
+      if (parsed == null) return null;
+      p = parsed;
+    }
+    final ip = _parseIp(host);
+    if (ip == null || _isLocalIp(ip)) return null;
+    final scheme = local ? 'tcp+local' : 'tcp';
+    return ip.length == 4 ? '$scheme://$host:$p' : '$scheme://[$host]:$p';
+  }
+
+  static List<int>? _parseIp(String host) {
+    try {
+      return host.contains(':')
+          ? Uri.parseIPv6Address(host)
+          : Uri.parseIPv4Address(host);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  // локальный DNS (роутер, сеть оператора) через узел не ходит, его не трогаем
+  static bool _isLocalIp(List<int> ip) {
+    if (ip.length == 4) {
+      final a = ip[0], b = ip[1];
+      return a == 10 ||
+          a == 127 ||
+          a == 0 ||
+          (a == 172 && b >= 16 && b < 32) ||
+          (a == 192 && b == 168) ||
+          (a == 169 && b == 254) ||
+          (a == 100 && b >= 64 && b < 128);
+    }
+    final loopback = ip.take(15).every((b) => b == 0) && ip[15] == 1;
+    return loopback ||
+        (ip[0] & 0xfe) == 0xfc ||
+        (ip[0] == 0xfe && (ip[1] & 0xc0) == 0x80);
+  }
+
+  // хвост на случай, когда авторский резолвер недостижим: DPI режет udp:1.1.1.1:53 на российском входе,
+  // а наш DoH идёт по 443; записи с domains в хвост не идут
+  static Map<String, dynamic>? mergeDns(
+    Map<String, dynamic>? author,
+    Map<String, dynamic>? fallback,
+  ) {
+    if (author == null) return fallback;
+    if (fallback == null) return author;
+
+    final authorServers = (author['servers'] as List?) ?? const [];
+    final seen = <String>{
+      for (final server in authorServers) _dnsServerAddress(server),
+    }..remove('');
+
+    final tail = <Object?>[];
+    for (final server in (fallback['servers'] as List?) ?? const []) {
+      if (server is Map && server['domains'] != null) continue;
+      final address = _dnsServerAddress(server);
+      if (address.isEmpty || !seen.add(address)) continue;
+      tail.add(server);
+    }
+
+    if (tail.isEmpty) return author;
+    return <String, dynamic>{
+      ...author,
+      'servers': [...authorServers, ...tail],
+    };
+  }
+
+  static String _dnsServerAddress(Object? server) {
+    if (server is String) return server.trim();
+    if (server is Map) return server['address']?.toString().trim() ?? '';
+    return '';
+  }
+
+  Map<String, dynamic> buildSessionConfig({
+    required List<Map<String, dynamic>> inbounds,
+    required String logLevel,
+    Map<String, dynamic>? dns,
+    bool ownDns = false,
+    List<Map<String, dynamic>> prependRules = const [],
+    List<Map<String, dynamic>> appendRules = const [],
+    GeoAssetIndex? geoIndex,
+  }) {
+    final out = <String, dynamic>{
+      for (final entry in _deepCopy(json).entries)
+        if (_providerKeys.contains(entry.key) ||
+            entry.key == 'log' ||
+            entry.key == 'inbounds')
+          entry.key: entry.value,
+    };
+    // по путям из журнала автора ядро писало бы в любой файл, на Windows в TUN от администратора
+    out['log'] = {'loglevel': logLevel};
+    out['inbounds'] = inbounds;
+    if (out['routing'] is Map) {
+      out['routing'] = _routingForCore(out['routing'] as Map);
+    }
+    if (out['outbounds'] is List) {
+      final cleaned = <Object?>[
+        for (final outbound in out['outbounds'] as List)
+          outbound is Map ? _withoutReverse(_asStringMap(outbound)) : outbound,
+      ];
+      _ensurePrimaryTag(cleaned);
+      out['outbounds'] = cleaned;
+    }
+
+    if (ownDns) {
+      out
+        ..remove('fakedns')
+        ..remove('fakeDns');
+    }
+    final mergedDns = ownDns ? dns : mergeDns(authorDns, dns);
+    if (mergedDns != null) {
+      out['dns'] = _dnsForCore(mergedDns);
+    } else if (out['dns'] is Map) {
+      out['dns'] = _dnsForCore(out['dns'] as Map);
+    }
+
+    if (prependRules.isNotEmpty || appendRules.isNotEmpty) {
+      final routing = Map<String, dynamic>.from(
+        (out['routing'] as Map?)?.cast<String, dynamic>() ?? const {},
+      );
+      routing['rules'] = <Map<String, dynamic>>[
+        ...prependRules,
+        ...?_rulesOf(routing),
+        ...appendRules,
+      ];
+      out['routing'] = routing;
+    }
+
+    if (geoIndex != null && !geoIndex.isEmpty) {
+      stripUnknownGeoFromConfig(out, geoIndex);
+    }
+    stripRemovedTlsFields(out);
+    migrateDeprecatedXrayFields(out);
+    return out;
+  }
+
+  Map<String, dynamic> buildPingConfig({
+    required List<Map<String, dynamic>> inbounds,
+    required List<Map<String, dynamic>> rules,
+    Map<String, dynamic>? dns,
+  }) {
+    final outbounds = [
+      for (final o in _outboundsOf(_deepCopy(json))) _withoutReverse(o),
+    ];
+    // без tag на главном выходе правило на primaryOutboundTag не найдёт аутбаунд ни в одиночном замере, ни в пачке
+    _ensurePrimaryTag(outbounds);
+    final out = <String, dynamic>{
+      'log': {'loglevel': 'none'},
+      'dns':
+          dns ??
+          {
+            'servers': [
+              'https+local://1.1.1.1/dns-query',
+              'https+local://8.8.8.8/dns-query',
+            ],
+            'queryStrategy': 'UseIPv4',
+          },
+      'inbounds': inbounds,
+      'outbounds': outbounds,
+      'routing': {'domainStrategy': 'AsIs', 'rules': rules},
+    };
+    stripRemovedTlsFields(out);
+    migrateDeprecatedXrayFields(out);
+    return out;
+  }
+
+  // Не учитывать правила провайдера: уходят его сайты напрямую и в блок и его catch-all. Правила к его узлам
+  // и технические (протокол, порт, вход) остаются, без них ломаются конфиги на несколько узлов
+  CustomXrayConfig withoutProviderRules() {
+    final routing = json['routing'];
+    if (routing is! Map) return this;
+    final routingMap = _asStringMap(routing);
+    final rules = _rulesOf(routingMap);
+    if (rules == null) return this;
+    final local = <String>{
+      for (final outbound in _outboundsOf(json))
+        if (const {
+          'freedom',
+          'blackhole',
+        }.contains(outbound['protocol']?.toString().toLowerCase()))
+          outbound['tag']?.toString() ?? '',
+    }..remove('');
+    return CustomXrayConfig._({
+      ...json,
+      'routing': {
+        ...routingMap,
+        'rules': [
+          for (final rule in rules)
+            if (!_isProviderSiteRule(rule, local) && !_isCatchAll(rule)) rule,
+        ],
+      },
+    });
+  }
+
+  // куда вело его правило на всё остальное, если не напрямую и не в блок. null, если на главный выход
+  Map<String, String>? get providerExit {
+    final routing = json['routing'];
+    if (routing is! Map) return null;
+    final catchAll = _rulesOf(
+      _asStringMap(routing),
+    )?.where(_isCatchAll).firstOrNull;
+    if (catchAll == null) return null;
+    final balancer = catchAll['balancerTag']?.toString().trim() ?? '';
+    if (balancer.isNotEmpty) return {'balancerTag': balancer};
+    final outbound = catchAll['outboundTag']?.toString().trim() ?? '';
+    final local = {
+      for (final o in _outboundsOf(json))
+        if (_localOutboundProtocols.contains(
+          o['protocol']?.toString().toLowerCase(),
+        ))
+          o['tag']?.toString().trim(),
+    };
+    if (outbound.isEmpty ||
+        outbound == primaryOutboundTag ||
+        local.contains(outbound)) {
+      return null;
+    }
+    return {'outboundTag': outbound};
+  }
+
+  bool get hasProviderDns => authorDns != null;
+
+  bool get hasProviderRules {
+    final routing = json['routing'];
+    if (routing is! Map) return false;
+    final before = _rulesOf(_asStringMap(routing))?.length ?? 0;
+    final after =
+        _rulesOf(
+          _asStringMap(withoutProviderRules().json['routing'] as Map),
+        )?.length ??
+        0;
+    return after < before;
+  }
+
+  static bool _isProviderSiteRule(
+    Map<String, dynamic> rule,
+    Set<String> local,
+  ) =>
+      local.contains(rule['outboundTag']?.toString()) &&
+      (rule['domain'] != null || rule['ip'] != null);
+
+  static const _notConditions = {
+    'type',
+    'ruleTag',
+    'outboundTag',
+    'balancerTag',
+    'network',
+  };
+
+  // порт 0-65535 тоже catch-all: так его пишут провайдеры, у которых в конце всё напрямую;
+  // ip 0.0.0.0/0 тоже, им кончался шаблон панели (16.11.2026) и перебивал маршрут пользователя напрямую
+  static bool _isCatchAll(Map<String, dynamic> rule) {
+    final conditions = rule.keys
+        .where((k) => !_notConditions.contains(k))
+        .toSet();
+    if (conditions.isEmpty) return true;
+    if (conditions.length != 1) return false;
+    if (conditions.single == 'ip') {
+      final ip = rule['ip'];
+      return ip is List &&
+          ip.any((e) => _anyAddress.contains(e.toString().trim()));
+    }
+    if (conditions.single != 'port') return false;
+    final port = rule['port']?.toString().replaceAll(' ', '');
+    return port == '0-65535' || port == '1-65535';
+  }
+
+  static const _anyAddress = {'0.0.0.0/0', '::/0'};
+
+  // перевод устаревших полей правит карты на месте: без копии второй сбор того же конфига терял поля
+  static Map<String, dynamic> _deepCopy(Map<String, dynamic> map) =>
+      jsonDecode(jsonEncode(map)) as Map<String, dynamic>;
+
+  static Map<String, dynamic> _asStringMap(Map<dynamic, dynamic> raw) =>
+      <String, dynamic>{for (final e in raw.entries) e.key.toString(): e.value};
+
+  static List<Map<String, dynamic>> _outboundsOf(Map<String, dynamic> map) {
+    final raw = map[_requiredKey];
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        if (item is Map) _asStringMap(item),
+    ];
+  }
+
+  static List<Map<String, dynamic>>? _rulesOf(Map<String, dynamic> routing) {
+    final raw = routing['rules'];
+    if (raw is! List) return null;
+    return [
+      for (final item in raw)
+        if (item is Map) _asStringMap(item),
+    ];
+  }
+
+  static ({String address, int port})? _endpointOf(
+    Map<String, dynamic> outbound,
+  ) => _allEndpointsOf(outbound).firstOrNull;
+
+  static Iterable<({String address, int port})> _allEndpointsOf(
+    Map<String, dynamic> outbound,
+  ) sync* {
+    final settings = outbound['settings'];
+    if (settings is! Map) return;
+    final s = _asStringMap(settings);
+
+    for (final key in const ['vnext', 'servers']) {
+      final list = s[key];
+      if (list is! List) continue;
+      for (final item in list) {
+        if (item is! Map) continue;
+        final entry = _endpointFields(_asStringMap(item));
+        if (entry != null) yield entry;
+      }
+    }
+
+    final flat = _endpointFields(s);
+    if (flat != null) yield flat;
+
+    final peers = s['peers'];
+    if (peers is List) {
+      for (final peer in peers) {
+        if (peer is! Map) continue;
+        final endpoint = _asStringMap(peer)['endpoint']?.toString() ?? '';
+        final split = _splitHostPort(endpoint);
+        if (split != null) yield split;
+      }
+    }
+  }
+
+  static ({String address, int port})? _endpointFields(
+    Map<String, dynamic> map,
+  ) {
+    final address = (map['address'] ?? map['host'] ?? '').toString().trim();
+    if (address.isEmpty) return null;
+    final port = int.tryParse(map['port']?.toString() ?? '') ?? 0;
+    return (address: address, port: port);
+  }
+
+  static ({String address, int port})? _splitHostPort(String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return null;
+    final colon = value.lastIndexOf(':');
+    if (colon <= 0) return null;
+    final host = value.substring(0, colon).replaceAll(RegExp(r'^\[|\]$'), '');
+    final port = int.tryParse(value.substring(colon + 1)) ?? 0;
+    if (host.isEmpty) return null;
+    return (address: host, port: port);
+  }
+}
+
+({List<String> tokens, int removedRules}) previewUnknownGeo(
+  Map<String, dynamic> config,
+  GeoAssetIndex index,
+) {
+  if (index.isEmpty) return (tokens: const <String>[], removedRules: 0);
+  final copy = jsonDecode(jsonEncode(config)) as Map<String, dynamic>;
+  final before = _routingRuleCount(copy);
+  final tokens = stripUnknownGeoFromConfig(copy, index);
+  return (tokens: tokens, removedRules: before - _routingRuleCount(copy));
+}
+
+({int rules, List<String> tags}) previewDeadInboundRules(
+  Map<String, dynamic> config,
+  List<String> keptTags,
+) {
+  final routing = config['routing'];
+  if (routing is! Map) return (rules: 0, tags: const <String>[]);
+  final rules = routing['rules'];
+  if (rules is! List) return (rules: 0, tags: const <String>[]);
+
+  final dnsOutbounds = <String>{
+    for (final o in (config['outbounds'] as List? ?? const []))
+      if (o is Map &&
+          o['protocol']?.toString().toLowerCase() == 'dns' &&
+          o['tag'] is String)
+        o['tag'] as String,
+  };
+
+  var dead = 0;
+  final tags = <String>[];
+  for (final rule in rules) {
+    if (rule is! Map) continue;
+    final raw = rule['inboundTag'];
+    final ruleTags = switch (raw) {
+      String s => [s],
+      List<Object?> l => [for (final t in l) t.toString()],
+      _ => const <String>[],
+    }.where((t) => t.trim().isNotEmpty).toList();
+    if (ruleTags.isEmpty) continue;
+    if (ruleTags.any(keptTags.contains)) continue;
+    if (dnsOutbounds.contains(rule['outboundTag']?.toString())) continue;
+    dead++;
+    tags.addAll(ruleTags);
+  }
+  return (rules: dead, tags: tags);
+}
+
+int _routingRuleCount(Map<String, dynamic> config) {
+  final routing = config['routing'];
+  if (routing is! Map) return 0;
+  final rules = routing['rules'];
+  return rules is List ? rules.length : 0;
+}
+
+List<String> stripUnknownGeoFromConfig(
+  Map<String, dynamic> config,
+  GeoAssetIndex index,
+) {
+  final dropped = <String>[];
+  if (index.isEmpty) return dropped;
+
+  List<String>? clean(Object? raw) {
+    if (raw is! List) return null;
+    final kept = <String>[];
+    for (final item in raw) {
+      final token = item?.toString().trim() ?? '';
+      if (token.isEmpty) continue;
+      if (isKnownGeoToken(token, index)) {
+        kept.add(token);
+      } else if (geoSubstitutes(token, index) case final subs?) {
+        kept.addAll(subs);
+      } else {
+        dropped.add(token);
+      }
+    }
+    return kept;
+  }
+
+  final routing = config['routing'];
+  if (routing is Map) {
+    final rules = routing['rules'];
+    if (rules is List) {
+      final keptRules = <Object?>[];
+      for (final rule in rules) {
+        if (rule is! Map) {
+          keptRules.add(rule);
+          continue;
+        }
+        var lostCondition = false;
+        for (final field in const ['domain', 'ip']) {
+          final original = rule[field];
+          final cleaned = clean(original);
+          if (cleaned == null) continue;
+          if (cleaned.isEmpty) {
+            rule.remove(field);
+            if (original is List && original.isNotEmpty) lostCondition = true;
+          } else {
+            rule[field] = cleaned;
+          }
+        }
+        // Если условие вычистилось, правило стало бы шире задуманного ({ip: geoip:sberbank, port: 443} -> весь 443).
+        // Урезать можно, расширять нельзя. Без условий xray падает на this rule has no effective fields
+        if (lostCondition || !_ruleHasCondition(rule)) continue;
+        keptRules.add(rule);
+      }
+      routing['rules'] = keptRules;
+    }
+  }
+
+  final dns = config['dns'];
+  if (dns is Map) {
+    final servers = dns['servers'];
+    if (servers is List) {
+      final keptServers = <Object?>[];
+      for (final server in servers) {
+        if (server is! Map) {
+          keptServers.add(server);
+          continue;
+        }
+        final domains = clean(server['domains']);
+        // сервер без доменов стал бы общим для всех запросов
+        if (domains != null && domains.isEmpty) continue;
+        if (domains != null) server['domains'] = domains;
+        // пустой expectIPs пропускает любой адрес, шире, чем хотел автор
+        var lostFilter = false;
+        for (final field in const ['expectIPs', 'expectedIPs']) {
+          final original = server[field];
+          final ips = clean(original);
+          if (ips == null) continue;
+          if (ips.isEmpty) {
+            server.remove(field);
+            if (original is List && original.isNotEmpty) lostFilter = true;
+          } else {
+            server[field] = ips;
+          }
+        }
+        if (lostFilter) continue;
+        keptServers.add(server);
+      }
+      dns['servers'] = keptServers;
+    }
+  }
+
+  return dropped;
+}
+
+// ruleTag и domainMatcher служат метками, а не условиями; список по RawFieldRule в infra/conf/router.go,
+// без process правило по программе из готового конфига выбрасывалось как пустое
+bool _ruleHasCondition(Map<dynamic, dynamic> rule) =>
+    const [
+      'domain',
+      'domains',
+      'ip',
+      'port',
+      'sourcePort',
+      'network',
+      'source',
+      'sourceIP',
+      'user',
+      'vlessRoute',
+      'inboundTag',
+      'protocol',
+      'attrs',
+      'localIP',
+      'localPort',
+      'process',
+      'localOS',
+    ].any((field) {
+      final value = rule[field];
+      if (value == null) return false;
+      if (value is Iterable) return value.isNotEmpty;
+      if (value is String) return value.trim().isNotEmpty;
+      if (value is Map) return value.isNotEmpty;
+      return true;
+    });

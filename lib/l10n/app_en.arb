@@ -1,0 +1,1773 @@
+{
+  "@@locale": "en",
+  "appTitle": "keqdroid",
+  "vpnConnectedTo": "Connected to: {serverName}",
+  "@vpnConnectedTo": {
+    "placeholders": {
+      "serverName": {}
+    }
+  },
+  "vpnConnecting": "Connecting...",
+  "vpnDisconnecting": "Disconnecting...",
+  "vpnTapToConnect": "Tap to connect to {serverName}",
+  "@vpnTapToConnect": {
+    "placeholders": {
+      "serverName": {}
+    }
+  },
+  "vpnSelectServer": "Select a server below",
+  "vpnSelectServerFirst": "Select a server first",
+  "updateTitle": "Update Available",
+  "updateWhatsNew": "What's new:",
+  "updateActionLater": "Later",
+  "updateActionNow": "Update",
+  "updateApplying": "Applying update...",
+  "errorSubscriptionTitle": "Subscription error",
+  "errorConnectionPermission": "Connection failed: permission",
+  "errorConnectionNetwork": "Connection failed: network",
+  "errorConnectionConfig": "Connection failed: config",
+  "errorConnectionAuth": "Connection failed: auth",
+  "errorConnectionGeneric": "Connection error",
+  "errorProviderConfigTitle": "Provider configuration required",
+  "errorProviderNoHostsMessage": "Provider has no hosts assigned to this subscription.",
+  "errorProviderNoHostsAction": "Open provider panel, add or assign hosts, then refresh subscription.",
+  "errorActionLabel": "Action: {action}",
+  "@errorActionLabel": {
+    "placeholders": {
+      "action": {}
+    }
+  },
+  "splitTunnelingTitle": "Split Tunneling",
+  "splitModeAllApps": "All apps",
+  "splitModeSelectedOnly": "Selected only",
+  "splitModeAllExceptSelected": "All except selected",
+  "splitSearchHint": "Search apps...",
+  "splitNoAppsFound": "No apps found",
+  "splitFailedLoadApps": "Failed to load apps: {error}",
+  "@splitFailedLoadApps": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "splitSelectedAppsCount": "{count} app(s) selected",
+  "@splitSelectedAppsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitHideSystemApps": "Hide system apps",
+  "splitShowSystemApps": "Show system apps",
+  "splitAddRussianAppsBypass": "Add Russian apps to bypass",
+  "splitClear": "Clear",
+  "splitNoRussianAppsFound": "No Russian apps found in the installed apps list",
+  "splitRussianAppsAlreadyAdded": "All Russian apps already in bypass list",
+  "splitAddedRussianApps": "Added {count} Russian app(s) to bypass list",
+  "@splitAddedRussianApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navServers": "Servers",
+  "navSubscriptions": "Subscriptions",
+  "navSettings": "Settings",
+  "serversEmptyTitle": "No servers yet",
+  "serversEmptyHint": "Add a subscription in the Subscriptions tab",
+  "subscriptionsTitle": "Subscriptions",
+  "subscriptionsAddButton": "Add subscription",
+  "subscriptionsEmptyTitle": "No subscriptions",
+  "subscriptionsEmptyHint": "Tap + to add a subscription URL",
+  "settingsTitle": "Settings",
+  "settingsThemeTitle": "Appearance",
+  "settingsSplitTitle": "Split Tunneling",
+  "settingsRoutingTitle": "Routing",
+  "settingsSplitConfigured": "{count} apps configured",
+  "@settingsSplitConfigured": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRoutingPresetsTitle": "Ready-made lists",
+  "settingsRoutingPresetRuTitle": "Russian sites",
+  "settingsRoutingPresetIrTitle": "Iranian sites",
+  "settingsRoutingPresetAdsTitle": "Ads & trackers",
+  "settingsRoutingDirectTitle": "Direct",
+  "settingsRoutingProxyTitle": "Via VPN",
+  "settingsRoutingBlockTitle": "Block",
+  "settingsRoutingFinalTitle": "Everything else",
+  "settingsRoutingReconnect": "Reconnect",
+  "routingCheatSheetTitle": "How to write rules",
+  "routingCheatSheetBody": "A route reads “who → what → where”. In Custom sites each line is a domain, an IP, a geo tag or a link to a list, and where they go is the route’s own choice: direct, via VPN or blocked.\n\n## Domains\nvk.com — the domain itself and all its subdomains\nru — anything ending in .ru (a bare word, no dot)\n.example.com and *.example.com — the same as example.com\nfull:example.com — exactly this host, no subdomains\nregexp:… — a regex, if you really need to get fancy\n\n## IP addresses\n1.2.3.4 — a single address\n10.0.0.0/8 — a whole range (CIDR)\n\n## GeoIP: by country\ngeoip:ru — every Russian IP. Swap ru for any country: us, de, cn, ua, kz…\nPlus ready-made bundles: geoip:private (LAN), geoip:telegram, geoip:google.\nNeed it by country? This is the one, geoip knows them all.\n\n## GeoSite: ready-made lists\ngeosite:google, geosite:netflix, geosite:telegram, geosite:category-ads-all…\nThese aren't countries but service categories someone already put together for you.\nHardly any countries here (just geolocation-cn and geolocation-!cn), so by-country is really geoip's job.\n\n## On PC\nGeo works the same as on the phone. It just needs geoip.dat and geosite.dat sitting next to keqdroid.exe. A release build already has them there. If geo rules look ignored, check those two files first.\n\n## Order\nTop to bottom, as on the screen: blocking, specific apps, all apps. Among all apps, a new Direct route lands above Via VPN. You can change the order: press and hold a route, then drag it up or down. Your server always goes direct before anything else, or you would get a loop. Whatever matches no route follows the Everything else row.",
+  "settingsRoutingItemCount": "{count, plural, =0{empty} =1{1 entry} other{{count} entries}}",
+  "@settingsRoutingItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routePickEmpty": "No servers the current core can run as a separate outbound. A ready-made config fits only its own core, and chains fit only mihomo.",
+  "@routePickEmpty": {},
+  "settingsRoutingRouteCount": "{count, plural, =0{no routes} =1{1 route} other{{count} routes}}",
+  "@settingsRoutingRouteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routesSectionBlock": "Blocking",
+  "@routesSectionBlock": {},
+  "routesSectionApps": "Apps",
+  "@routesSectionApps": {},
+  "routesSectionAllApps": "All apps",
+  "@routesSectionAllApps": {},
+  "routesHint": "The Direct, Via VPN and Block lists are now routes. Tap a route to change it.",
+  "@routesHint": {},
+  "routesHintDismiss": "Got it",
+  "@routesHintDismiss": {},
+  "routeNew": "New route",
+  "@routeNew": {},
+  "routeNewSubtitle": "An app, sites or a ready-made list",
+  "@routeNewSubtitle": {},
+  "routeNewSubtitleSites": "Sites or a ready-made list",
+  "@routeNewSubtitleSites": {},
+  "routeEditorTitle": "Route",
+  "@routeEditorTitle": {},
+  "routeWho": "Who",
+  "@routeWho": {},
+  "routeWhat": "What",
+  "@routeWhat": {},
+  "routeWhere": "Where",
+  "@routeWhere": {},
+  "routeWhoAllSubtitle": "Everything that goes through the VPN",
+  "@routeWhoAllSubtitle": {},
+  "routeWhoApps": "Specific apps",
+  "@routeWhoApps": {},
+  "routeWhoDone": "Done · {count}",
+  "@routeWhoDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeWhatAll": "All traffic",
+  "@routeWhatAll": {},
+  "routeWhatAllSubtitle": "Everything the app opens",
+  "@routeWhatAllSubtitle": {},
+  "routeWhatSites": "Custom sites",
+  "@routeWhatSites": {},
+  "routeWhatSitesSubtitle": "Domains, IPs and links to lists",
+  "@routeWhatSitesSubtitle": {},
+  "routeWhatPresetValue": "Ready-made list · {name}",
+  "@routeWhatPresetValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routeWhatSitesValue": "Custom sites · {entries}",
+  "@routeWhatSitesValue": {
+    "placeholders": {
+      "entries": {
+        "type": "String"
+      }
+    }
+  },
+  "routeWhereVpnSubtitle": "Through the server the app is connected to",
+  "@routeWhereVpnSubtitle": {},
+  "routeWhereDirectSubtitle": "Bypassing the VPN",
+  "@routeWhereDirectSubtitle": {},
+  "routeWhereBlockSubtitle": "Connections are not opened",
+  "@routeWhereBlockSubtitle": {},
+  "routeWhereServers": "Another server",
+  "@routeWhereServers": {},
+  "routeToVpn": "via VPN",
+  "@routeToVpn": {},
+  "routeToDirect": "direct",
+  "@routeToDirect": {},
+  "routeToBlock": "block",
+  "@routeToBlock": {},
+  "routeAllTrafficShort": "all traffic",
+  "@routeAllTrafficShort": {},
+  "routeDisabledShort": "off",
+  "@routeDisabledShort": {},
+  "routeEnabled": "Route enabled",
+  "@routeEnabled": {},
+  "routeDeleteConfirm": "Delete this route?",
+  "@routeDeleteConfirm": {},
+  "routeServerMissing": "server is gone, goes via VPN",
+  "@routeServerMissing": {},
+  "routeServerUnsupported": "the current core can't use this server, goes via VPN",
+  "@routeServerUnsupported": {},
+  "routeProtocol": "Protocol",
+  "@routeProtocol": {},
+  "routeProtocolAny": "Any",
+  "@routeProtocolAny": {},
+  "routeProtocolAnySubtitle": "TCP and UDP",
+  "@routeProtocolAnySubtitle": {},
+  "routeProtocolTcpSubtitle": "Websites, apps, downloads",
+  "@routeProtocolTcpSubtitle": {},
+  "routeProtocolUdpSubtitle": "Calls, games, QUIC",
+  "@routeProtocolUdpSubtitle": {},
+  "routePort": "Port",
+  "@routePort": {},
+  "routePortHint": "All ports",
+  "@routePortHint": {},
+  "routePortHelp": "Empty means all ports. One, several or a range: 443, 80, 27000-27050",
+  "@routePortHelp": {},
+  "routePortsAll": "all ports",
+  "@routePortsAll": {},
+  "routePortValue": "port {port}",
+  "@routePortValue": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "routePortsValue": "ports {ports}",
+  "@routePortsValue": {
+    "placeholders": {
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "routePortsInvalid": "the port is not a number from 1 to 65535, the route does nothing",
+  "@routePortsInvalid": {},
+  "routeAllTrafficNeedsProtocol": "all traffic of all apps already goes by Everything else, pick a protocol or a port",
+  "@routeAllTrafficNeedsProtocol": {},
+  "routeWhatAllProtocolSubtitle": "Any site, only over the chosen protocol",
+  "@routeWhatAllProtocolSubtitle": {},
+  "routeAppsUnsupported": "the current core can't tell apps apart, the route does nothing",
+  "@routeAppsUnsupported": {},
+  "routeAppsNeedTun": "works only in TUN mode",
+  "routeAppsNeedVpn": "works only in VPN mode",
+  "routingProfileMain": "Main",
+  "routingIgnoreProviderRules": "Ignore provider rules",
+  "routingIgnoreProviderRulesHint": "Only your routes apply",
+  "routingIgnoreFromProvider": "Ignore from provider",
+  "routingIgnoreProviderRulesChip": "Rules",
+  "routingIgnoreProviderDnsChip": "DNS",
+  "routingIgnoreProviderDnsHint": "The DNS from the app settings applies",
+  "@routingProfileMain": {},
+  "routingProfileScopeAll": "All subscriptions and your own servers",
+  "@routingProfileScopeAll": {},
+  "routingProfileScopeRest": "Other subscriptions and your own servers",
+  "@routingProfileScopeRest": {},
+  "routingProfileRouteCount": "{count, plural, =0{no routes} =1{1 route} other{{count} routes}}",
+  "@routingProfileRouteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routingProfileFinal": "everything else → {target}",
+  "@routingProfileFinal": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "routingProfileOff": "Off: the main profile applies",
+  "@routingProfileOff": {},
+  "routingProfileNoSubscriptions": "Not linked to any subscription",
+  "@routingProfileNoSubscriptions": {},
+  "routingProfileNew": "New profile",
+  "@routingProfileNew": {},
+  "routingProfileName": "Name",
+  "@routingProfileName": {},
+  "routingProfileForSubscriptions": "For subscriptions",
+  "@routingProfileForSubscriptions": {},
+  "routingProfileSubOnOther": "now on profile “{name}”",
+  "@routingProfileSubOnOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routingProfileStartFrom": "Start from",
+  "@routingProfileStartFrom": {},
+  "routingProfileStartCopy": "A copy of the main profile",
+  "@routingProfileStartCopy": {},
+  "routingProfileStartCopyHint": "The same routes, then adjust them for the subscription",
+  "@routingProfileStartCopyHint": {},
+  "routingProfileStartEmpty": "An empty profile",
+  "@routingProfileStartEmpty": {},
+  "routingProfileStartEmptyHint": "Only everything else through the VPN",
+  "@routingProfileStartEmptyHint": {},
+  "routingProfileCreate": "Create",
+  "@routingProfileCreate": {},
+  "routingProfileNoSubscriptionsYet": "No subscriptions yet: a profile applies to the servers of subscriptions",
+  "@routingProfileNoSubscriptionsYet": {},
+  "routingProfileRenameTitle": "Rename profile",
+  "@routingProfileRenameTitle": {},
+  "routingProfileSubscriptions": "Subscriptions",
+  "@routingProfileSubscriptions": {},
+  "routingProfileDeleteConfirm": "Delete the profile “{name}”? Its subscriptions go back to the main profile.",
+  "@routingProfileDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@routeAppsNeedTun": {},
+  "routeSplitExcluded": "split tunneling sends {apps} around the VPN",
+  "@routeSplitExcluded": {
+    "placeholders": {
+      "apps": {
+        "type": "String"
+      }
+    }
+  },
+  "routeRefilterUnmatched": "Everything else now goes direct",
+  "@routeRefilterUnmatched": {},
+  "settingsRoutingLinkDomains": "{count, plural, =1{1 domain from links} other{{formatted} domains from links}}",
+  "@settingsRoutingLinkDomains": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRoutingCountWithLinks": "{items}, {links}",
+  "@settingsRoutingCountWithLinks": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "links": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListDomainCount": "{count, plural, =1{1 domain} other{{formatted} domains}}",
+  "@ruleListDomainCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListLoaded": "{host} — {domains}, updated {when}",
+  "@ruleListLoaded": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "domains": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListLoadedStale": "{host} — {domains}, updated {when}; the latest copy did not download",
+  "@ruleListLoadedStale": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "domains": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListLoading": "{host} — downloading…",
+  "@ruleListLoading": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedNetwork": "{host} — not downloaded, will retry on the next connection",
+  "@ruleListFailedNetwork": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedInsecure": "{host} — the link must start with https",
+  "@ruleListFailedInsecure": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedHttp": "{host} — the server replied {code}",
+  "@ruleListFailedHttp": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleListFailedTooLarge": "{host} — the file is larger than 30 MB",
+  "@ruleListFailedTooLarge": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedEmpty": "{host} — no domains in the file",
+  "@ruleListFailedEmpty": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListMemoryWarning": "More than {limit} domains from links: the core will need much more memory, and the system may close it in the background.",
+  "@ruleListMemoryWarning": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAndroidColorsSubtitle": "Android colors · {mode}",
+  "@settingsAndroidColorsSubtitle": {
+    "placeholders": {
+      "mode": {}
+    }
+  },
+  "settingsSystemColorsSubtitle": "System colors · {mode}",
+  "@settingsSystemColorsSubtitle": {
+    "placeholders": {
+      "mode": {}
+    }
+  },
+  "themeModeDark": "Dark",
+  "themeModeLight": "Light",
+  "themeCustomizationTitle": "Appearance",
+  "themeUseDynamicColors": "Use Android dynamic colors",
+  "themePaletteHint": "Light or dark mode can be selected separately",
+  "themeUseSystemColors": "Use system accent colors",
+  "themeColorThemesTitle": "Color themes",
+  "serversColumnsTitle": "Multiple columns",
+  "serversColumnsNoRoom": "Don't fit at this interface size",
+  "serversColumnsOnlyFit": "Only {count} fit at this interface size",
+  "@serversColumnsOnlyFit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appearanceServerIconThemeColors": "Flagless server icons in theme colours",
+  "settingsLanProxyTitle": "LAN Proxy",
+  "settingsOff": "Off",
+  "settingsLanSharingOnIp": "Sharing on {ip}",
+  "@settingsLanSharingOnIp": {
+    "placeholders": {
+      "ip": {}
+    }
+  },
+  "settingsLanFirewallHint": "If other devices cannot connect, open ports {ports} in the firewall:",
+  "@settingsLanFirewallHint": {
+    "placeholders": {
+      "ports": {}
+    }
+  },
+  "settingsDeviceIpListTitle": "Device IP addresses on the network:",
+  "settingsIpCopied": "IP copied",
+  "settingsSetupAnotherDeviceTitle": "Setup on another device:",
+  "settingsSocks5PortLabel": "SOCKS5 port",
+  "settingsHttpPortLabel": "HTTP port",
+  "settingsLanUsernameLabel": "Username",
+  "settingsLanPasswordLabel": "Password",
+  "settingsLanAuthHint": "With both fields set, devices sign in to the proxy with them. Left empty, there is no password and anyone on your network can use it.",
+  "settingsLocalPortsTitle": "Local proxy ports",
+  "settingsLocalPortsHint": "SOCKS5 and HTTP, default 2080 / 2081, must differ. Applied on next connection.",
+  "settingsPortInvalid": "Enter a port between 1 and 65535",
+  "settingsPortsMustDiffer": "SOCKS and HTTP ports must differ",
+  "settingsTurnOffToChange": "Turn off to change setting",
+  "settingsProxyCopied": "{label} {address} copied",
+  "@settingsProxyCopied": {
+    "placeholders": {
+      "label": {},
+      "address": {}
+    }
+  },
+  "settingsXrayCoreTitle": "Core settings",
+  "settingsXrayCoreSubtitle": "DNS, Mux, fragmentation, TUN and logs",
+  "settingsXrayDnsSection": "DNS",
+  "settingsXrayDnsCustom": "Custom DNS servers",
+  "settingsXrayDnsCustomHint": "One address per line (DoH, DoT, or plain)",
+  "settingsXrayDnsCustomHintXray": "One address per line (DoH or plain), Xray has no DoT",
+  "settingsXrayDnsServers": "DNS servers",
+  "settingsXrayDnsSplitDirect": "Split resolver for direct domains",
+  "settingsXrayDnsSplitDirectHint": "Uses first server for domains from direct list",
+  "settingsXrayDnsSplitDirectSystemHint": "Domains from the direct list are resolved by the system DNS",
+  "settingsXrayDnsHosts": "Own addresses for domains",
+  "settingsXrayDnsPolicy": "Resolver for specific domains",
+  "settingsXrayDnsQueryStrategy": "Query strategy",
+  "settingsXrayDnsDisableCache": "Disable DNS cache",
+  "settingsXrayXmuxSection": "XMUX (XHTTP)",
+  "settingsXrayXmuxEnable": "Custom XMUX values",
+  "settingsXrayXmuxEnableHint": "Otherwise Xray keeps up to 3 connections and replaces each after 600-900 requests or 30-50 minutes",
+  "settingsXrayMuxSection": "Mux",
+  "settingsXrayMuxEnable": "Enable Mux",
+  "settingsXrayMuxEnableHint": "Many connections inside one: fewer handshakes, but usually worse on downloads and speed tests.",
+  "settingsXrayMuxParamsTitle": "Streams per connection",
+  "settingsXrayMuxParamsHint": "-1 turns multiplexing off. TCP up to 128, UDP up to 1024.",
+  "settingsXrayMuxConcurrency": "TCP streams",
+  "settingsXrayMuxXudpConcurrency": "UDP streams (XUDP)",
+  "settingsXrayMuxUdp443Title": "QUIC (UDP/443)",
+  "settingsXrayMuxUdp443Reject": "Reject",
+  "settingsXrayMuxUdp443Allow": "Send through Mux",
+  "settingsXrayMuxUdp443Skip": "Bypass Mux",
+  "settingsXrayGeneralSection": "General",
+  "settingsXrayLogLevel": "Log level",
+  "settingsXrayDomainStrategy": "Routing domain strategy",
+  "settingsXrayConcurrentDial": "Dial every address at once",
+  "settingsXrayConcurrentDialHint": "Helps when some of the server's addresses are blocked",
+  "settingsXraySniffing": "Detect domains in traffic (sniffing)",
+  "settingsXraySniffingRouteOnly": "Sniffed domain for routing only",
+  "settingsXrayDnsDefaultNote": "Default: Cloudflare and Google DoH",
+  "settingsXrayXmuxParamsTitle": "Tuning",
+  "settingsXrayXmuxParamsHint": "Blank uses the Xray default. A number or a range, e.g. 16-32.",
+  "settingsXraySniffingHint": "Detect destination protocol and domain from inbound traffic",
+  "settingsXraySniffingRouteOnlyHint": "The sniffed domain only picks the routing rule; the connection still goes to the address the app gave.",
+  "settingsXrayUdpPerAddress": "Route UDP by each destination address",
+  "settingsXrayUdpPerAddressHint": "The exit follows the rules for every destination address, not the first packet of a socket. P2P over STUN (calls, games, torrents) may not connect directly when the rules send the STUN server and the peer to different exits.",
+  "settingsXrayResetDefaults": "Reset to defaults",
+  "settingsXrayResetDone": "Xray core settings restored",
+  "settingsXrayXmuxMaxConcurrency": "Max concurrency",
+  "settingsXrayXmuxMaxConnections": "Max connections",
+  "settingsXrayXmuxOneOfTwo": "Only one of the two",
+  "settingsXrayXmuxConnectionsIgnored": "Ignored while max concurrency is set",
+  "settingsXrayXmuxCMaxReuseTimes": "Connection reuse limit",
+  "settingsXrayXmuxHMaxRequestTimes": "Max requests per stream",
+  "settingsXrayXmuxHMaxReusableSecs": "Stream reuse time (sec)",
+  "settingsXrayXmuxHKeepAlivePeriod": "Keep-alive period (sec)",
+  "settingsXrayFragmentSection": "Fragmentation",
+  "settingsXrayFragmentEnable": "Split the TLS ClientHello",
+  "settingsXrayFragmentEnableHint": "The first packet goes out in pieces, so DPI cannot read the SNI.",
+  "settingsXrayNoiseSection": "UDP noise",
+  "settingsXrayNoiseEnable": "Send noise before UDP",
+  "settingsXrayNoiseEnableHint": "A junk packet goes to the server before the first real one. For hysteria and mkcp, where there is no ClientHello to cut.",
+  "settingsXrayNoiseKindTitle": "What to send",
+  "settingsXrayNoiseKindRand": "Random junk",
+  "settingsXrayNoiseKindStr": "Own packet: text",
+  "settingsXrayNoiseKindHex": "Own packet: hex",
+  "settingsXrayNoiseKindBase64": "Own packet: base64",
+  "settingsXrayNoisePacket": "Packet",
+  "settingsXrayNoiseRandLength": "Length, bytes",
+  "settingsXrayNoiseRandBytes": "Byte values (0-255)",
+  "settingsXrayNoiseDelay": "Delay, ms",
+  "settingsXrayNoiseReset": "Repeat, sec",
+  "settingsXrayNoiseParamsHint": "A number or a range, e.g. 50-100. Blank leaves it to the core.",
+  "settingsXrayFragmentPacketsTitle": "What to split",
+  "settingsXrayFragmentPacketsTlsHello": "TLS ClientHello only",
+  "settingsXrayFragmentPacketsFirst": "First packets of the stream",
+  "settingsXrayFragmentParamsTitle": "Piece size and delay",
+  "settingsXrayFragmentParamsHint": "A number or a range, e.g. 100-200.",
+  "settingsXrayFragmentLength": "Size, bytes",
+  "settingsXrayFragmentInterval": "Delay, ms",
+  "settingsTunSection": "TUN mode",
+  "settingsTunSectionNote": "Applied on next connection.",
+  "settingsTunStackTitle": "Network stack",
+  "settingsTunStackSystemHint": "OS stack: the fastest, needs a firewall rule on Windows. On Linux with ufw or firewalld on, gVisor runs instead.",
+  "settingsTunStackGvisorHint": "Userspace stack: no listener, no firewall rules, slightly slower. Needs a core built with gVisor.",
+  "settingsTunStackMixedHint": "system for TCP, gVisor for UDP. Like system, needs a firewall rule on Windows, and on Linux with ufw or firewalld on gVisor runs instead. Needs a core built with gVisor.",
+  "settingsTunStackMipsHint": "Mihomo's own userspace stack instead of gVisor: lighter, with selectable TCP congestion control. Only on the mihomo core.",
+  "settingsTunMtu": "MTU",
+  "settingsTunMtuHint": "576–65535, default 9000",
+  "settingsTunUdpTimeout": "UDP timeout (sec)",
+  "settingsTunUdpTimeoutHint": "NAT lifetime of idle UDP sessions, default 300",
+  "settingsTunStrictRouteTitle": "Strict route",
+  "settingsTunStrictRouteHint": "Prevents DNS and traffic from leaking around the tunnel. On Windows it blocks the DNS of another active VPN (e.g. Tailscale MagicDNS).",
+  "settingsTunAutoRoute": "Auto route",
+  "settingsTunAutoRouteHint": "Adds system routes into the tunnel. Without it nothing reaches TUN.",
+  "settingsTunIpv6Title": "IPv6",
+  "settingsTunIpv6Close": "Block",
+  "settingsTunIpv6Vpn": "Through the VPN",
+  "settingsTunIpv6VpnHint": "Works with servers that have IPv6",
+  "settingsTunIpv6Bypass": "Around the VPN",
+  "settingsTunIpv6BypassHint": "Sites see your real IPv6 address",
+  "settingsVpnModeSection": "VPN mode",
+  "settingsFakeIp": "Fake IP",
+  "settingsFakeIpHint": "Instant resolution via fake addresses. Not used in Proxy mode.",
+  "settingsPingTitle": "Server ping",
+  "settingsPingMethodTitle": "Ping method",
+  "settingsPingMethodTcp": "TCP ping",
+  "settingsPingMethodTcpHint": "Fast reachability check",
+  "settingsPingMethodIcmp": "ICMP ping",
+  "settingsPingMethodIcmpHint": "Echo to server IP (some servers block it)",
+  "settingsPingMethodUrl": "HTTP via proxy",
+  "settingsPingMethodUrlHint": "Measures GET latency through the server",
+  "settingsPingKeepAliveTitle": "How it's measured",
+  "settingsPingKeepAlive": "Measure on a warm connection",
+  "settingsPingKeepAliveHint": "The request goes out twice and the second one counts, so the handshake stays out of the number. Off: a single request with the warm-up, like opening a site for the first time.",
+  "settingsPingAutoTitle": "When to ping",
+  "settingsPingAuto": "Ping automatically",
+  "settingsPingAutoHint": "When the app opens and right after a subscription updates",
+  "settingsPingMethodSpeed": "Speed test",
+  "settingsPingMethodSpeedHint": "Downloads a fixed payload through the server and shows throughput in Mbps (works without VPN)",
+  "settingsPingTargetTitle": "HTTP test URL",
+  "settingsPingTargetGstatic": "Google (generate_204)",
+  "settingsPingTargetCloudflare": "Cloudflare (trace)",
+  "settingsPingTargetMicrosoft": "Microsoft (connect test)",
+  "settingsPingTargetCustom": "Custom URL",
+  "settingsPingCustomUrl": "URL",
+  "settingsPingCustomUrlHint": "https:// or http:// address for GET request",
+  "settingsPingCustomUrlInvalid": "Invalid or unsafe URL (no localhost or private networks)",
+  "subscriptionNameLabel": "Name",
+  "subscriptionNameHint": "My Subscription",
+  "subscriptionUrlLabel": "URL",
+  "subscriptionUrlHint": "https://example.com/sub?token=...",
+  "subscriptionsAddSubscription": "Add Subscription",
+  "subscriptionsAddAndFetch": "Add & Fetch",
+  "subscriptionsEditSubscription": "Edit subscription",
+  "subscriptionsCopyUrl": "Copy URL",
+  "subscriptionsUrlCopied": "URL copied",
+  "subscriptionsShareButton": "Share (QR + link)",
+  "subscriptionsShareAction": "Share",
+  "subscriptionsShareFailed": "Could not share: {error}",
+  "@subscriptionsShareFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "subscriptionsQrSaved": "QR code saved: {path}",
+  "@subscriptionsQrSaved": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "subscriptionsQrSaveFailed": "Could not save the QR code: {error}",
+  "@subscriptionsQrSaveFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "subscriptionsQrSaveTitle": "Save QR code",
+  "subscriptionIdentityTitle": "Device identity",
+  "subscriptionIdentityHint": "What this panel sees: HWID, User-Agent and device headers. Applies to this subscription only.",
+  "subscriptionIdentityEnable": "Use a custom identity",
+  "subscriptionIdentityAppDefault": "App default",
+  "subscriptionIdentityAppDefaultHint": "Send this device's real value",
+  "subscriptionIdentityHwid": "HWID",
+  "subscriptionIdentityHwidOff": "Sharing the device HWID is turned off in Advanced settings, so no HWID is sent, custom or not.",
+  "subscriptionIdentityUserAgent": "User-Agent",
+  "subscriptionIdentityDeviceOs": "Device OS",
+  "subscriptionIdentityDeviceModel": "Device model",
+  "subscriptionIdentityOsVersion": "OS version",
+  "subscriptionIdentitySectionUsed": "Already in use",
+  "subscriptionIdentitySectionUaAndroid": "Android clients",
+  "subscriptionIdentitySectionUaApple": "iPhone & iPad clients",
+  "subscriptionIdentitySectionUaDesktop": "Desktop clients",
+  "subscriptionIdentitySectionUaCores": "Cores & plain http",
+  "subscriptionIdentitySectionOs": "OS",
+  "subscriptionIdentitySectionApple": "iPhone & iPad",
+  "subscriptionIdentitySectionDesktop": "Desktop",
+  "subscriptionIdentitySectionAndroidRelease": "Android releases",
+  "subscriptionIdentitySectionAndroidBuild": "Android builds",
+  "subscriptionIdentitySectionIosRelease": "iOS releases",
+  "subscriptionIdentitySectionIosBuild": "iOS builds",
+  "subscriptionIdentitySearchOrEnter": "Search or type your own",
+  "subscriptionIdentityUseTyped": "Use this value",
+  "subscriptionIdentityReset": "Reset",
+  "subscriptionIdentityApply": "Apply",
+  "subscriptionProtocolsTitle": "Protocols",
+  "subscriptionProtocolsHint": "Turned-off ones won't get into the list when the subscription updates",
+  "subscriptionProtocolsAll": "{count, plural, =1{All, 1 server} other{All, {count} servers}}",
+  "@subscriptionProtocolsAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionProtocolsKept": "{total, plural, =1{{kept} of 1 server} other{{kept} of {total} servers}}",
+  "@subscriptionProtocolsKept": {
+    "placeholders": {
+      "kept": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionProtocolsServerCount": "{count, plural, =1{1 server} other{{count} servers}}",
+  "@subscriptionProtocolsServerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionProtocolsTakeAll": "Take all",
+  "subscriptionsDeleteSubscription": "Delete subscription",
+  "subscriptionsDeleteConfirm": "Are you sure you want to delete \"{name}\"?\n\nThis will also remove all associated servers.",
+  "@subscriptionsDeleteConfirm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "subscriptionsRetry": "Retry",
+  "subscriptionsCancel": "Cancel",
+  "subscriptionsDelete": "Delete",
+  "subscriptionsSave": "Save",
+  "subscriptionsOff": "OFF",
+  "subscriptionsExpired": "Expired",
+  "subscriptionsEveryHour": "Every hour",
+  "subscriptionsEveryHours": "Every {hours} hours",
+  "@subscriptionsEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsEveryDay": "Every day",
+  "subscriptionsEveryDays": "Every {days} days",
+  "@subscriptionsEveryDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsAutoUpdateInterval": "Auto-update interval",
+  "subscriptionsCurrentInterval": "every {hours}h",
+  "@subscriptionsCurrentInterval": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsIntervalShort": "{hours}h",
+  "@subscriptionsIntervalShort": {
+    "description": "Compact interval label for the chip on the subscription card",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsJustNow": "just now",
+  "subscriptionsMinutesAgo": "{minutes}m ago",
+  "@subscriptionsMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsHoursAgo": "{hours}h ago",
+  "@subscriptionsHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsDaysAgo": "{days}d ago",
+  "@subscriptionsDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsInDays": "in {days}d",
+  "@subscriptionsInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsInHours": "in {hours}h",
+  "@subscriptionsInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsSoon": "soon",
+  "serversAddServer": "Add server",
+  "serversPasteLinks": "Paste link(s)",
+  "serversPasteLinksHint": "Server links or a whole config",
+  "serversImportFile": "Import file",
+  "serversImportFileHint": "A file with server links or a config",
+  "serversAddServerTitle": "Add Server",
+  "serversPasteVlessHint": "One link per line, or a whole config: Xray, Clash, sing-box, AmneziaWG",
+  "serversPasteHint": "vless://… or hy2://host:port?auth=…",
+  "serversAdd": "Add",
+  "serversManualServers": "Manual servers",
+  "serversRefreshSubscription": "Refresh subscription",
+  "serversPingAll": "Ping all",
+  "settingsAdvanced": "Advanced",
+  "settingsAdvancedSubtitle": "Core settings, ping, routing, diagnostics and HWID",
+  "serverEditorJsonValid": "Valid Xray config",
+  "serverEditorClashValid": "Valid Clash config",
+  "serverEditorModeFields": "Fields",
+  "serverEditorModeText": "Text",
+  "serverEditorXhttpDetails": "XHTTP details",
+  "serverEditorXhttpPadding": "Padding",
+  "serverEditorXhttpUplink": "Upload",
+  "serverEditorXhttpSession": "Session",
+  "serverEditorXhttpXmux": "Multiplexing XMUX",
+  "serverEditorXhttpRest": "Other parameters",
+  "serverEditorXhttpRestInvalid": "Not a JSON object, changes here are not saved",
+  "serverEditorXhttpShowAll": "All parameters",
+  "serverEditorXhttpHideEmpty": "Hide empty",
+  "serverEditorClashRest": "Other Clash keys, as they are",
+  "serverEditorJsonFormat": "Format",
+  "subscriptionsCardMenu": "More",
+  "subscriptionsAutoUpdateOff": "Do not update automatically",
+  "subscriptionsProviderPage": "Subscription page",
+  "subscriptionsSupport": "Support",
+  "subscriptionsLinkOpenFailed": "Could not open the link",
+  "settingsAdvancedGroupTraffic": "Traffic and core",
+  "settingsAdvancedGroupSystem": "System",
+  "settingsAdvancedGroupDiagnostics": "Diagnostics",
+  "settingsBackupRestore": "Backup & restore",
+  "settingsBackupRestoreSubtitle": "Export/import split tunneling, subscriptions, servers and settings",
+  "settingsSelectAtLeastOne": "Select at least one section to export",
+  "settingsBackupSaved": "Backup saved successfully",
+  "settingsSelectLocation": "Select location to save backup",
+  "settingsExportFile": "Export file",
+  "settingsImportFile": "Import from file",
+  "settingsImportBackup": "Import backup",
+  "settingsChooseWhatToImport": "Selected sections replace your current data",
+  "settingsSplitTunnelingApps": "Split tunneling apps",
+  "settingsSubscriptions": "Subscriptions",
+  "settingsServersActive": "Servers (and active server)",
+  "settingsAppSettings": "App settings",
+  "settingsImport": "Import",
+  "settingsExport": "Export",
+  "settingsPickExportedFile": "You pick what to restore after choosing the file",
+  "settingsWorking": "Working...",
+  "settingsImportedSections": "Imported: {count} section(s)",
+  "@settingsImportedSections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShareHwidTitle": "Share device HWID",
+  "settingsShareHwidOn": "Sent with subscription requests",
+  "settingsShareHwidOff": "Not shared",
+  "settingsConnectionsLogsTitle": "Connections and logs",
+  "settingsConnectionsLogsSubtitle": "Active connections, app and core logs",
+  "settingsLogsTab": "Logs",
+  "settingsXrayCoreLogs": "Core logs",
+  "settingsXrayCoreLogsDesc": "Xray and mihomo messages from the current or previous session",
+  "settingsRefresh": "Refresh",
+  "settingsCopyLogs": "Copy logs",
+  "settingsAppVersion": "App version",
+  "settingsChecking": "Checking...",
+  "settingsCheckFailed": "Check failed",
+  "settingsUpdateAvailable": "Update available",
+  "settingsUpToDate": "Up to date",
+  "settingsNewVersionAvailable": "New version available",
+  "settingsDownloading": "Downloading...",
+  "settingsCheckForUpdates": "Check for updates",
+  "settingsExportFailed": "Export failed: {error}",
+  "@settingsExportFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsImportFailed": "Import failed: {error}",
+  "@settingsImportFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsDownloadFailed": "Download failed: {error}",
+  "@settingsDownloadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsCheckFailedError": "Check failed: {error}",
+  "@settingsCheckFailedError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsLanguageTitle": "Language",
+  "settingsLanguageSubtitle": "{language}",
+  "@settingsLanguageSubtitle": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "settingsBehaviourTitle": "Updates and notifications",
+  "settingsBehaviourSubtitle": "Updates: {interval}",
+  "@settingsBehaviourSubtitle": {
+    "placeholders": {
+      "interval": {}
+    }
+  },
+  "behaviourUpdatesSection": "App updates",
+  "behaviourUpdatePrompt": "Tell me about a new version",
+  "behaviourEveryDay": "Every day",
+  "behaviourEvery3Days": "Every 3 days",
+  "behaviourEveryWeek": "Every week",
+  "settingsLanguageSystem": "System default",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageRussian": "Русский",
+  "settingsLanguageGerman": "Deutsch",
+  "settingsLanguageChinese": "中文",
+  "settingsLanguageFarsi": "فارسی",
+  "settingsLanguageSheetTitle": "Choose language",
+  "splitAddApp": "Add app",
+  "splitAddAppTitle": "Add application",
+  "splitAddAppHint": "Path to .exe or name (e.g. chrome.exe)",
+  "splitAddAppPickFile": "Browse…",
+  "splitAddAppInvalid": "Enter a valid .exe name or path",
+  "splitAddAppHintLinux": "Path to the program or its name (e.g. firefox)",
+  "splitAddAppInvalidLinux": "Enter a program name or path",
+  "splitAddAppAdded": "Added: {name}",
+  "@splitAddAppAdded": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "splitShowSystemApps": "Show system apps",
+  "splitHideSystemApps": "Hide system apps",
+  "splitProxyModeWarning": "Split tunneling is not applied in Proxy mode: all traffic goes through the system proxy. Switch the connection mode to TUN (in the side panel) so per-process rules work.",
+  "settingsLatestVersionInstalled": "You have the latest version",
+  "serversPingServer": "Ping server",
+  "serversCopyAddress": "Copy server address",
+  "serversCopiedToClipboard": "Copied to clipboard",
+  "serversCopyConfig": "Copy configuration",
+  "serversConfigCopied": "Configuration copied",
+  "serversDeleteServer": "Delete server",
+  "desktopConnectionMode": "Connection mode",
+  "desktopModeShort": "Mode",
+  "settingsDesktopTitle": "Windows",
+  "settingsDesktopTitleLinux": "Linux",
+  "settingsDesktopTitleMacos": "macOS",
+  "settingsDesktopSubtitle": "Tray, autostart, auto-connect",
+  "settingsMinimizeToTray": "Minimize to tray on close",
+  "settingsLaunchAtStartup": "Start with Windows",
+  "settingsLaunchAtLogin": "Start at login",
+  "settingsAutostartInTray": "Start in the tray, without a window",
+  "settingsAutostartAdminFailed": "Administrator rights were not granted",
+  "settingsAutoConnectOnAutostart": "Connect on autostart",
+  "settingsAutoConnectRequiresAutostart": "Enable \"Start with Windows\" first",
+  "settingsAutoConnectRequiresLogin": "Enable \"Start at login\" first",
+  "desktopTunServiceTitle": "Service for TUN",
+  "desktopTunServiceMessage": "TUN mode runs through the keqdroid service. It is installed once: Windows asks for permission, and after that TUN turns on without it and without a restart.",
+  "desktopTunServiceUpdateMessage": "The app was updated, and the keqdroid service for TUN needs updating too. Windows asks for permission.",
+  "desktopTunServiceMessageMacos": "TUN mode runs through the keqdroid service. It is installed once: macOS asks for an administrator password, and after that TUN turns on without it and without a restart.",
+  "desktopTunServiceUpdateMessageMacos": "The app was updated, and the keqdroid service for TUN needs updating too. macOS asks for an administrator password.",
+  "desktopTunServiceInstall": "Install the service",
+  "desktopTunServiceUpdate": "Update the service",
+  "desktopTunServiceCancel": "Cancel",
+  "desktopTunServiceFailed": "Could not install the service",
+  "trayConnect": "Connect",
+  "trayDisconnect": "Disconnect",
+  "trayOpenApp": "Open app",
+  "trayExit": "Exit",
+  "trayPickServer": "Select server…",
+  "trayModeProxy": "Proxy",
+  "trayModeTun": "TUN",
+  "trayStatusConnected": "Connected",
+  "trayStatusDisconnected": "Disconnected",
+  "trayStatusError": "Error",
+  "serversSortTitle": "Sort servers",
+  "serversSortDefault": "Default order",
+  "serversSortPing": "Ping (low → high)",
+  "serversSortSpeed": "Speed (high → low)",
+  "serversSortName": "Name (A → Z)",
+  "updateActionSkip": "Skip this version",
+  "updateSizeLabel": "Size: {size}",
+  "@updateSizeLabel": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "updateOpenDownload": "Open download",
+  "updateNoticeProgressChannel": "Update download",
+  "updateNoticeResultChannel": "App updates",
+  "updateNoticeDownloading": "Downloading update {version}",
+  "@updateNoticeDownloading": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "updateNoticeReady": "Update {version} downloaded",
+  "@updateNoticeReady": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "updateNoticeReadyHint": "Tap to install",
+  "updateNoticeFailed": "Couldn't download the update",
+  "updateNoticeFailedHint": "Tap to try again",
+  "vpnConnectedGeneric": "VPN connected",
+  "serversImportedSummary": "Servers added: {added} of {total}",
+  "@serversImportedSummary": {
+    "placeholders": {
+      "added": {},
+      "total": {}
+    }
+  },
+  "sidebarJumpTitle": "Jump to",
+  "desktopRailCollapse": "Collapse panel",
+  "desktopRailExpand": "Expand panel",
+  "serversScrollToEnd": "Jump to end",
+  "serversScrollToTop": "Jump to top",
+  "serversJumpToActive": "Show in list",
+  "exitIpLabel": "IP that websites see",
+  "serversAutoSelect": "Auto",
+  "serversAutoSelectTooltip": "The app picks the server in this subscription and switches when it stops working",
+  "serversAutoSkipHint": "Auto skips the marked ones",
+  "serversAutoSkipDone": "Done",
+  "serversAutoSkipKeepOne": "Auto needs at least one server",
+  "serversManualGroup": "Manual servers",
+  "serversTabServers": "Servers",
+  "serversTabGroups": "Groups · {count}",
+  "@serversTabGroups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverGroupsInactive": "Work while a server of this subscription is selected",
+  "serverGroupPickHint": "Only for these sites, everything else stays as it is",
+  "serverGroupNow": "now {name}",
+  "@serverGroupNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGroupAuto": "picks by itself",
+  "serverGroupMainHint": "Everything not sent to other groups goes here",
+  "serverGroupViaHint": "Works when chosen in {name}",
+  "@serverGroupViaHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGroupServersHint": "Picks the fastest by itself. Pick a server to stay on it",
+  "serverGroupAutomatically": "Automatically",
+  "serverGroupPinned": "pinned {name}",
+  "@serverGroupPinned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serversEmptyGroupHint": "No servers in this subscription",
+  "statsInLabel": "In",
+  "statsTimeLabel": "Time",
+  "statsDownloadLabel": "Download speed",
+  "statsUploadLabel": "Upload speed",
+  "statsSplitVpnTag": "VPN",
+  "statsSplitDirectTag": "direct",
+  "statsSplitVpnLabel": "Through the VPN",
+  "statsSplitDirectLabel": "Bypassing the VPN",
+  "statsSplitTotalLabel": "Transferred",
+  "qrScanTitle": "Scan QR code",
+  "qrScanHint": "Point the camera at a QR code",
+  "qrScanCameraError": "Camera unavailable",
+  "serversScanQrHint": "Server link or subscription link",
+  "desktopQrTitle": "QR code",
+  "desktopQrHint": "From the screen or a picture",
+  "desktopQrFromScreen": "From the screen",
+  "desktopQrFromScreenHint": "A code that is open on the screen right now",
+  "desktopQrFromImage": "From a picture",
+  "desktopQrFromImageHint": "PNG, JPG, WebP or BMP with a QR code",
+  "desktopQrNotFoundScreen": "No QR code found on the screen",
+  "desktopQrNotFoundImage": "No QR code found in the picture",
+  "desktopQrCaptureFailed": "Could not capture the screen",
+  "qrSubscriptionAdded": "Subscription added: {name}",
+  "@qrSubscriptionAdded": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "qrNotSubscriptionLink": "QR code doesn't contain a subscription link",
+  "routingProfileImported": "Routing profile added: {name}",
+  "routingProfileFromProvider": "From the provider",
+  "routingProfileLockedHint": "The provider sends these rules. To edit them, turn on “{setting}”: the profile becomes yours.",
+  "routingShareSkipped": "Routes for chosen apps, through another server, with a protocol or a port and with links to lists won't go into the link: {count}",
+  "@routingShareSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@routingProfileLockedHint": {
+    "placeholders": {
+      "setting": {}
+    }
+  },
+  "@routingProfileImported": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "tvReceiveTitle": "Receive from phone",
+  "tvReceiveSubtitle": "A subscription from your phone over Wi-Fi",
+  "tvReceiveHint": "Scan the code in keqdroid on your phone. The phone and the TV must be on the same Wi-Fi network.",
+  "tvReceiveWaiting": "Waiting for a subscription…",
+  "tvReceiveGot": "Received: {name}",
+  "@tvReceiveGot": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "tvReceiveFailed": "Couldn't add it: {error}",
+  "@tvReceiveFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "tvReceiveNoNetwork": "The TV isn't connected to a network",
+  "tvSendTitle": "Send to TV",
+  "tvSendPick": "Which subscription do you want to send?",
+  "tvSendAction": "Send",
+  "tvSendDone": "Subscription sent to the TV",
+  "tvSendNothing": "There are no subscriptions on this phone to send",
+  "tvSendUnreachable": "The TV isn't responding. Check that the phone and the TV are on the same Wi-Fi network and the receive screen is open on the TV.",
+  "tvSendExpired": "This code has expired. Reopen the receive screen on the TV and scan the new code.",
+  "tvSendRejected": "The TV didn't add the subscription: {error}",
+  "@tvSendRejected": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsHotkeysTitle": "Hotkeys",
+  "settingsHotkeysSubtitle": "Shortcuts for connection, mode and servers",
+  "hotkeysHintGlobal": "Hotkeys work system-wide, even when the window is hidden in the tray. All hotkeys are disabled until you assign them.",
+  "hotkeysHintInApp": "On Linux hotkeys work while the app window is focused. All hotkeys are disabled until you assign them.",
+  "hotkeysHintPortal": "Hotkeys work system-wide, even from the tray. The system confirms each shortcut in its own dialog, and if you pick a different one there, that one works. All hotkeys are disabled until you assign them.",
+  "hotkeyActionToggleConnection": "Connect / disconnect",
+  "hotkeyActionToggleTun": "Switch TUN / Proxy",
+  "hotkeyActionBestPing": "Switch to the best-ping server",
+  "hotkeyActionToggleWindow": "Show / hide window",
+  "hotkeyNotSet": "Not set",
+  "hotkeyPressKeys": "Press a shortcut…",
+  "hotkeyRecordingHint": "Esc cancels, Backspace clears",
+  "hotkeyNeedsModifier": "Use a modifier (Ctrl/Alt/Shift/Win) or an F-key",
+  "hotkeyConflictTaken": "Shortcut {combo} is already taken by another app",
+  "@hotkeyConflictTaken": {
+    "placeholders": {
+      "combo": {}
+    }
+  },
+  "hotkeyClearTooltip": "Clear shortcut",
+  "hotkeyNoPingData": "No ping results yet, run a ping test first",
+  "clipboardNoSubscriptionLink": "Clipboard has no subscription link (http/https)",
+  "clipboardAdding": "Adding…",
+  "splitTunnelingReconnectHint": "Changes apply after reconnecting the VPN",
+  "serversDeleteConfirm": "Are you sure you want to delete \"{name}\"?",
+  "@serversDeleteConfirm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "errorTunAdminMessage": "TUN mode on Windows needs Administrator rights.",
+  "errorTunAdminMessageMacos": "TUN mode on macOS needs administrator rights.",
+  "errorTunAdminAction": "Turn TUN on again in the sidebar: the app offers to install its service. Or switch to Proxy mode.",
+  "errorTunAdapterRefusedTitle": "Windows Refused the Adapter",
+  "errorTunAdapterRefusedMessage": "Windows refused the TUN adapter three times in a row. The server is fine.",
+  "errorTunAdapterRefusedAction": "Connect again in a minute or restart the computer. Proxy mode still works.",
+  "errorPolkitMissingTitle": "Polkit Required",
+  "errorPolkitMissingMessage": "TUN mode starts the core as root through pkexec, and polkit is not installed.",
+  "errorPolkitMissingAction": "Install polkit together with an authentication agent, run the app as root (sudo -E keqdroid), or switch to Proxy mode in settings.",
+  "errorPolkitNoAgentTitle": "Polkit Required",
+  "errorPolkitNoAgentMessage": "Nothing answered the request for root: no polkit authentication agent is running.",
+  "errorPolkitNoAgentAction": "Start a polkit agent for your desktop (polkit-gnome, lxqt-policykit and the like), or switch to Proxy mode in settings.",
+  "errorVpnPermissionMessage": "VPN permission was not granted.",
+  "errorVpnPermissionAction": "Allow VPN permission in the system dialog and try again.",
+  "errorHwidBindMessage": "Provider requires HWID binding for this device.",
+  "errorHwidBindAction": "Bind this device in provider panel, then refresh subscription.",
+  "errorDeviceLimitMessage": "Provider refused subscription due to device limit.",
+  "errorDeviceLimitAction": "Remove old devices in provider panel or raise device limit.",
+  "errorConfigInvalidMessage": "Subscription or server configuration is invalid.",
+  "errorConfigInvalidAction": "Check URL/config format and import a valid subscription link.",
+  "errorAuthDeniedMessage": "Access to subscription is denied by provider.",
+  "errorAuthDeniedAction": "Check token/credentials and verify subscription has not expired.",
+  "errorSubUrlInvalidMessage": "Subscription link is missing or expired.",
+  "errorSubUrlInvalidAction": "Request a fresh URL from provider and update it in app.",
+  "errorSubInsecureHttpMessage": "Subscription link uses plain http, updates are blocked.",
+  "errorSubInsecureHttpAction": "Replace the link with its https:// version.",
+  "subInsecureHttpWarning": "http link, updates are blocked",
+  "subSwitchToHttps": "Switch to https",
+  "errorNetworkMessage": "Cannot reach server right now.",
+  "errorNetworkAction": "Check internet, DNS, and server availability, then retry.",
+  "errorUnknownAction": "Retry operation. If issue repeats, check server and app settings.",
+  "errorFileDialogMessage": "This desktop session has no file chooser: neither an XDG portal backend nor zenity/kdialog.",
+  "errorFileDialogAction": "Install xdg-desktop-portal-gtk (or zenity), or paste the config text instead of picking a file.",
+  "errorTunAdminTitle": "Permission Required",
+  "errorVpnPermissionTitle": "Permission Required",
+  "errorHwidBindTitle": "Device Binding Required",
+  "errorDeviceLimitTitle": "Device Limit Reached",
+  "errorProviderNoHostsTitle": "Provider Configuration Required",
+  "errorConfigInvalidTitle": "Configuration Error",
+  "errorAuthDeniedTitle": "Authorization Failed",
+  "errorSubUrlInvalidTitle": "Subscription URL Invalid",
+  "errorSubInsecureHttpTitle": "Insecure Subscription URL",
+  "errorNetworkTitle": "Network Error",
+  "errorUnknownTitle": "Operation Failed",
+  "errorFileDialogTitle": "No File Dialog",
+  "serversPin": "Pin server",
+  "serversUnpin": "Unpin server",
+  "serversRename": "Rename",
+  "serversRenameTitle": "Rename server",
+  "serversRenameHint": "Server name",
+  "serversRenameReset": "Reset",
+  "serversRenameOriginal": "Original name: {name}",
+  "@serversRenameOriginal": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "serversEditConfig": "Edit configuration",
+  "serverEditorTitle": "Server configuration",
+  "serverEditorSectionGeneral": "Server",
+  "serverEditorSectionSecurity": "Security",
+  "serverEditorSectionTransport": "Transport",
+  "serverEditorSectionProtocol": "Protocol settings",
+  "serverEditorAddress": "Address",
+  "serverEditorPort": "Port",
+  "serverEditorPassword": "Password",
+  "serverEditorMethod": "Encryption method",
+  "serverEditorEncryption": "Encryption",
+  "serverEditorSecurityMode": "Security mode",
+  "serverEditorFingerprint": "Fingerprint (uTLS)",
+  "serverEditorAlpn": "ALPN (comma-separated)",
+  "serverEditorAllowInsecure": "Allow insecure certificate (insecure)",
+  "serverEditorPbk": "Public key (pbk)",
+  "serverEditorSid": "Short ID (sid)",
+  "serverEditorSpx": "SpiderX (spx)",
+  "serverEditorPinnedCert": "Pinned certificate (SHA-256)",
+  "serverEditorVerifyCertName": "Verify certificate name",
+  "serverEditorPqv": "Post-quantum key (ML-DSA-65)",
+  "serverEditorEarlyData": "Early data, bytes",
+  "serverEditorPadding": "Padding, bytes",
+  "serverEditorExtra": "Extra (JSON)",
+  "serverEditorAuthority": "Authority",
+  "serverEditorSeed": "Seed",
+  "serverEditorHttpMethod": "HTTP method",
+  "serverEditorIssueVision": "Vision only works on TCP with TLS or REALITY.",
+  "serverEditorIssueFlow": "The core does not know this flow and will refuse the whole config.",
+  "serverEditorIssueRealityTransport": "REALITY does not run over this transport.",
+  "serverEditorIssueRealityKey": "REALITY needs the server public key.",
+  "serverEditorIssueEncryption": "Encryption must be none or an mlkem768x25519plus key.",
+  "serverEditorIssueNoSecurity": "Without TLS, REALITY or Encryption the core only allows private addresses.",
+  "serverEditorTransportType": "Type",
+  "serverEditorPath": "Path",
+  "serverEditorServiceName": "gRPC service name",
+  "serverEditorMode": "Mode",
+  "serverEditorHeaderType": "Header type",
+  "serverEditorAuth": "Auth password",
+  "serverEditorObfs": "Obfuscation (obfs)",
+  "serverEditorObfsPassword": "Obfuscation password",
+  "serverEditorUp": "Upload, Mbps",
+  "serverEditorDown": "Download, Mbps",
+  "serverEditorMport": "Port hopping (mport)",
+  "serverEditorHopInterval": "Hop interval, s",
+  "serverEditorPinSha256": "Certificate pinning (SHA-256)",
+  "serverEditorRawConfig": "Raw config",
+  "serverEditorRawOnlyNote": "This format is edited as raw text",
+  "serverEditorSubscriptionNote": "This server comes from a subscription: your edits are kept when it refreshes.",
+  "serverEditorOverriddenNote": "Config edited manually, so subscription updates no longer replace it.",
+  "serverEditorRevert": "Restore subscription config",
+  "serverEditorSaved": "Configuration saved",
+  "serverEditorReconnecting": "Configuration saved, reconnecting…",
+  "serverEditorInvalidPort": "Invalid port",
+  "serverEditorServerMissing": "Server no longer exists",
+  "appearanceTabGeneral": "General",
+  "appearanceTabThemes": "Themes",
+  "appearanceAmoled": "Pure black (AMOLED)",
+  "appearanceAmoledNeedsDark": "Available with the dark theme on",
+  "appearanceHalloween": "Show holiday decorations",
+  "appearanceHalloweenUntil": "Until November 2",
+  "appearanceHaptics": "Vibration",
+  "appearanceShowTraffic": "Traffic speed and volume",
+  "appearanceShowTime": "Connection time",
+  "appearanceShowTrafficSplit": "VPN and direct traffic separately",
+  "appearanceWaveLatencyColor": "Wave colour by ping",
+  "appearanceFontTitle": "Font",
+  "appearanceFontSystem": "System",
+  "settingsResetConfirmTitle": "Reset settings?",
+  "settingsResetConfirmAction": "Reset",
+  "settingsXrayResetConfirm": "This restores the default Xray core, TUN and local port settings. This can't be undone.",
+  "settingsPermissionsTitle": "Permissions",
+  "settingsPermissionsSubtitle": "App permissions you can review and revoke",
+  "settingsPermNotifTitle": "Notifications",
+  "settingsPermNotifDesc": "VPN status bar and subscription-update alerts",
+  "settingsPermBatteryTitle": "Unrestricted background work",
+  "settingsPermBatteryDesc": "Without it the system can block starting the VPN from the tile",
+  "settingsPermAutostartTitle": "Autostart",
+  "settingsPermAutostartDesc": "Firmware setting: without it the VPN may not start from the tile and may shut down in the background",
+  "settingsPermAutostartHint": "Find auto-launch and background activity (usually under Battery) and allow them",
+  "settingsPermStatusGranted": "Granted",
+  "settingsPermStatusDenied": "Denied",
+  "settingsPermCameraTitle": "Camera",
+  "settingsPermCameraDesc": "Scan config QR codes",
+  "settingsPermInstallTitle": "Install apps",
+  "settingsPermInstallDesc": "Install app updates",
+  "settingsPermOpenAppSettings": "Open app settings",
+  "settingsPermRevokeHint": "Revoke any permission in the system app settings.",
+  "settingsPermTunHeader": "TUN mode (Linux)",
+  "settingsPermTunHeaderMacos": "TUN mode (macOS)",
+  "settingsPermTunPasswordlessTitle": "Passwordless TUN",
+  "settingsPermTunDisabled": "Passwordless TUN disabled",
+  "appearanceNotifSectionTitle": "Notifications",
+  "appearanceNotifSpeedTitle": "Connection speed in notification",
+  "appearanceNotifUptimeTitle": "Connection time in notification",
+  "appearanceNotifSubUpdatesTitle": "Subscription update notifications",
+  "tunRememberInstalled": "Passwordless TUN enabled",
+  "tunRememberFailed": "Could not change TUN authorization",
+  "settingsRoutingPresetRefilterTitle": "Blocked in Russia (Re-filter)",
+  "settingsRoutingPresetWhitelistTitle": "Russian mobile whitelists",
+  "settingsRoutingGeoUnknownTitle": "Missing from the geo databases, will be ignored",
+  "settingsRoutingGeoPickerTooltip": "Insert a geo code",
+  "settingsRoutingGeoPickerTitle": "Geo codes in the bundled databases",
+  "settingsRoutingGeoPickerSearchHint": "Search, e.g. telegram",
+  "settingsRoutingGeoPickerEmpty": "No codes match",
+  "settingsRoutingGeoPickerGeosite": "Domains (geosite)",
+  "settingsRoutingGeoPickerGeoip": "IP ranges (geoip)",
+  "settingsConnectionsTitle": "Connections",
+  "connectionsEmpty": "No connections captured yet.",
+  "connectionsUnavailable": "Connection list is unavailable.",
+  "connectionsFilterHint": "Filter by domain, IP, process or rule",
+  "connectionsCount": "{count, plural, =0{no connections} =1{1 connection} other{{count} connections}}",
+  "@connectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionsPause": "Pause updates",
+  "connectionsResume": "Resume updates",
+  "connectionsPaused": "Paused",
+  "connectionsSourceApi": "live from core",
+  "connectionsSourceLog": "from core log",
+  "connectionsSourceUnavailable": "no source",
+  "connectionsRuleHint": "The core logs domains and the matched rule only at log level Info.",
+  "connectionsRuleHintAction": "Set Info",
+  "connectionsRuleHintApplied": "Core log level set to Info, reconnect to apply",
+  "connectionsRuleDefault": "no rule (default action)",
+  "connectionsRuleViaCore": "decided inside the core (needs Info logs)",
+  "connectionsRuleViaCoreUnseen": "the core decides, its decision is not in the log",
+  "@connectionsRuleViaCoreUnseen": {},
+  "connectionsVerdictCore": "CORE",
+  "connectionsVerdictProxy": "PROXY",
+  "connectionsVerdictDirect": "DIRECT",
+  "connectionsVerdictBlock": "BLOCKED",
+  "connectionsClosed": "closed",
+  "connectionsAppNamesHint": "App names come from the system, and it knows only live connections, so closed ones stay unnamed.",
+  "connectionsSplitTunnelNote": "Apps kept out of the tunnel are not listed here: Android routes them past it. A row with the outside-vpn rule means such an app pushed a connection into the tunnel itself and the core refused it.",
+  "connectionsDetailsIp": "IP",
+  "connectionsDetailsApp": "app",
+  "connectionsDetailsRule": "rule",
+  "connectionsDetailsExit": "exit",
+  "connectionsDetailsInbound": "inbound",
+  "connectionsDetailsSource": "source",
+  "connectionsDetailsStarted": "started",
+  "connectionsDetailsFirst": "first",
+  "connectionsDetailsTraffic": "traffic",
+  "connectionsDetailsOpenFor": "open for {time}",
+  "@connectionsDetailsOpenFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionsDetailsRouteNamed": "route \"{name}\"",
+  "@connectionsDetailsRouteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionsDetailsRouteFinal": "no route matched",
+  "connectionsDetailsExitActive": "{protocol}, the server the app is connected to",
+  "@connectionsDetailsExitActive": {
+    "placeholders": {
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionsDetailsExitRoute": "{protocol}, the server of the route",
+  "@connectionsDetailsExitRoute": {
+    "placeholders": {
+      "protocol": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionsDetailsExitDirect": "bypassing the VPN, from this device's own address",
+  "connectionsDetailsExitBlock": "the connection is dropped",
+  "connectionsDetailsCopy": "Copy",
+  "connectionsDetailsMembers": "Connections: {count}",
+  "@connectionsDetailsMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionsDetailsMore": "{count} more",
+  "@connectionsDetailsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionsDetailsOpen": "open",
+  "connectionsDetailsLists": "In the ready-made lists",
+  "connectionsDetailsListRouteOn": "route on",
+  "connectionsDetailsListUnknown": "not in the base",
+  "subscriptionsExpiredOn": "Subscription expired {when}",
+  "@subscriptionsExpiredOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionsExpiredHint": "The provider no longer updates the server list. Renew the subscription to keep it working.",
+  "subscriptionsExpiringNotifTitle": "Subscription ends soon",
+  "subscriptionsExpiringNotifBody": "\"{name}\" ends on {date}. Renew it to keep the servers working.",
+  "@subscriptionsExpiringNotifBody": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "subscriptionsExpiredNotifTitle": "Subscription expired",
+  "subscriptionsExpiredNotifBody": "\"{name}\" expired on {date}. The provider has stopped updating the server list. Renew it to keep the servers working.",
+  "@subscriptionsExpiredNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chainTitle": "Proxy chain",
+  "chainNew": "New chain",
+  "chainCreate": "Build a chain",
+  "chainCreateDesc": "Send traffic through several servers in a row",
+  "chainGroupTitle": "Chains",
+  "chainNameLabel": "Chain name",
+  "chainNameHint": "Leave empty to name it by the route",
+  "chainHint": "Traffic goes top to bottom. The first node is the one this device connects to; the last one is the address sites see.",
+  "chainDeviceNode": "This device",
+  "chainInternetNode": "Internet",
+  "chainAddNode": "Add node",
+  "chainRemoveNode": "Remove node",
+  "chainExitNodeHint": "Exit node, sites see this address",
+  "chainNodeMissing": "Server is gone, using the saved copy",
+  "chainSave": "Save chain",
+  "chainNeedsTwoNodes": "A chain needs at least two nodes",
+  "chainPickNode": "Choose a server",
+  "chainPickSearch": "Search servers",
+  "chainPickEmpty": "No servers here can be a chain node for {core}. Another core can be picked in About.",
+  "@chainPickEmpty": {
+    "placeholders": {
+      "core": {
+        "type": "String"
+      }
+    }
+  },
+  "chainEdit": "Edit chain",
+  "chainDelete": "Delete chain",
+  "chainRouteLabel": "Route",
+  "chainMaxNodes": "A chain holds at most {max} nodes",
+  "chainDeleteConfirm": "Delete the chain \"{name}\"? The servers it uses stay in the list.",
+  "chainNodesCount": "{count, plural, =0{no nodes} =1{1 node} other{{count} nodes}}",
+  "@chainMaxNodes": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@chainDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@chainNodesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsInternalsTitle": "About",
+  "settingsInternalsSubtitle": "Version, cores, geo databases and current session",
+  "aboutTelegramChat": "Telegram chat",
+  "aboutDocs": "Documentation",
+  "settingsCoreXraySubtitle": "Default core. Runs links, chains and ready-made Xray configs.",
+  "settingsCoreMihomoSubtitle": "Clash-compatible core. Ready-made xray configs stay on Xray.",
+  "settingsCoreHint": "Applies on the next connection, the running session is not restarted.",
+  "settingsProxyAuthTitle": "Proxy password",
+  "settingsProxyAuthSubtitle": "Any app on the device can use the proxy",
+  "settingsProxyAuthUser": "Username",
+  "settingsProxyAuthPass": "Password",
+  "settingsTunnelModeSection": "Connection mode",
+  "settingsTunnelModeVpn": "VPN",
+  "settingsTunnelModeVpnSubtitle": "All device traffic goes through the tunnel",
+  "settingsTunnelModeProxy": "Proxy",
+  "settingsTunnelModeProxySubtitle": "Local proxy only, no system VPN",
+  "settingsCoreSkipClash": "The active server is a ready-made Clash config, and only mihomo can run it, no matter which core is selected.",
+  "settingsCoreSkipClashTemplate": "The active server's subscription came with groups for mihomo: its servers run on mihomo whichever core is selected, until Ignore provider rules is on.",
+  "settingsCoreSkipCustom": "The active server is a ready-made Xray JSON config, so it runs on libxray whatever core you pick. mihomo needs a subscription with plain links.",
+  "settingsCoreSkipChainXrayOnly": "The active server is a proxy chain with nodes mihomo cannot link, so it runs on Xray no matter which core is selected.",
+  "settingsCoreSkipChainMihomoOnly": "The active server is a proxy chain with a node only mihomo can link, such as an AmneziaWG profile, so it runs on mihomo no matter which core is selected.",
+  "settingsCoreSkipAwg": "The active server is an AmneziaWG profile, and it runs on mihomo no matter which core is selected.",
+  "settingsCoreSkipPlatform": "The mihomo core is not bundled for this platform, so the connection runs on the Xray core instead.",
+  "settingsCoreSkipLinkXrayOnly": "The active server's link uses a transport mihomo has no fields for in this protocol, so it runs on Xray no matter which core is selected.",
+  "settingsCoreSkipLinkMihomoOnly": "The active server's link uses a transport Xray 26 removed, so it runs on mihomo no matter which core is selected.",
+  "settingsInternalsCores": "Cores",
+  "settingsInternalsGeo": "Geo databases",
+  "settingsInternalsSession": "Current session",
+  "settingsInternalsExits": "Why the app was closed",
+  "settingsInternalsExitsHint": "The system keeps these records itself. If the VPN turned off in the background, copy them with the button at the top and send them.",
+  "settingsInternalsExitSystem": "Stopped by the system or firmware",
+  "settingsInternalsExitMemory": "The system ran out of memory",
+  "settingsInternalsExitCrash": "The app crashed",
+  "settingsInternalsExitUser": "Closed manually",
+  "settingsInternalsExitUserOrUpdate": "Closed manually or by an update",
+  "settingsInternalsExitUpdate": "App update or permission change",
+  "settingsInternalsExitSelf": "The app exited on its own",
+  "settingsInternalsExitVpnOn": "VPN was on",
+  "appLogTitle": "App log",
+  "appLogSubtitle": "What happened and what failed, by part of the app",
+  "appLogSourceApp": "App",
+  "appLogSourceAppDesc": "Interface, subscriptions, connecting",
+  "appLogSourceNative": "Native part",
+  "appLogSourceNativeDesc": "VPN service, Quick Settings tile, connect window",
+  "appLogSourceExitsDesc": "System records: when and why the app was closed",
+  "appLogProblems": "{count, plural, =0{No problems} =1{1 problem} other{{count} problems}}",
+  "@appLogProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appLogOnlyProblems": "Problems only",
+  "appLogEmpty": "Nothing here yet",
+  "appLogCopyAll": "Copy the whole log",
+  "appLogShareFile": "Send the log as a file",
+  "settingsInternalsBuild": "App and device",
+  "settingsInternalsCopyAll": "Copy report",
+  "settingsInternalsCopied": "Report copied to clipboard",
+  "settingsInternalsNoCores": "No cores are bundled for this platform",
+  "settingsInternalsCoreMissing": "not found",
+  "settingsInternalsVersionFromEngines": "built from source",
+  "settingsInternalsRoleCore": "Proxy engine and TUN",
+  "settingsInternalsRoleProxy": "Proxy engine",
+  "settingsInternalsRoleTun": "TUN device",
+  "settingsInternalsGeoCodes": "codes: {count}",
+  "@settingsInternalsGeoCodes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsInternalsGeoTrimmed": "Country database is the trimmed one",
+  "settingsInternalsGeoTrimmedHint": "Only the codes the app's own presets need; a rule with any other country is dropped.",
+  "settingsInternalsGeoDownload": "Download the full database",
+  "settingsInternalsGeoDownloadFailed": "Could not download: {error}",
+  "@settingsInternalsGeoDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsInternalsStatus": "Status",
+  "settingsInternalsStatusError": "Error",
+  "settingsInternalsEngine": "Engine",
+  "settingsInternalsMode": "Mode",
+  "settingsInternalsPorts": "Local ports",
+  "settingsInternalsClashPort": "Clash API port",
+  "settingsInternalsUptime": "Uptime",
+  "settingsInternalsCorePids": "Core processes",
+  "settingsInternalsElevated": "Administrator",
+  "settingsInternalsYes": "yes",
+  "settingsInternalsNo": "no",
+  "settingsInternalsAppVersion": "App version",
+  "settingsInternalsPackage": "Package",
+  "settingsInternalsOs": "System",
+  "settingsInternalsAbi": "Architecture",
+  "settingsInternalsDart": "Dart",
+  "settingsInternalsBuildMode": "Build",
+  "settingsInternalsUnavailable": "—",
+  "appearanceCustomColorTitle": "Custom color",
+  "appearanceCustomColorSheetTitle": "Your color",
+  "appearanceCustomColorHue": "Hue",
+  "appearanceCustomColorSaturation": "Saturation",
+  "appearanceCustomColorBrightness": "Brightness",
+  "appearanceCustomColorHex": "HEX code",
+  "appearanceCustomColorInvalid": "Six hex digits, for example 7B2CBF",
+  "appearanceCustomColorApply": "Apply",
+  "appearanceCustomColorVariant": "Palette",
+  "appearanceCustomColorVariantCalm": "Calm",
+  "appearanceCustomColorVariantVibrant": "Vibrant",
+  "appearanceCustomColorVariantExact": "Exact",
+  "appearanceCustomColorVariantHint": "Saturation and brightness only tell on Exact: the other two pick them for you.",
+  "appearanceUiScaleTitle": "Interface size",
+  "appearanceUiScaleSubtitle": "The whole interface, on top of the system scale.",
+  "appearanceIconShapeTitle": "Icon shape",
+  "appearanceIconShapeCircle": "Circle",
+  "subscriptionCardThemeTitle": "Backdrop",
+  "subscriptionCardThemeNone": "None",
+  "subscriptionCardThemeInServers": "Show in server list",
+"subscriptionCardLookTitle": "Card look",
+  "subscriptionCardVeilTitle": "Image dimming",
+  "subscriptionCardVeilNone": "Off",
+  "subscriptionCardVeilLight": "Light",
+  "subscriptionCardVeilMedium": "Medium",
+  "subscriptionCardVeilStrong": "Heavy",
+  "subscriptionCardAutoSelect": "Auto button",
+  "subscriptionCardAutoSelectHint": "The app picks and switches the server itself",
+  "subscriptionCardContentTitle": "What to show",
+  "subscriptionCardPresetFull": "Full",
+  "subscriptionCardPresetCompact": "Compact",
+  "subscriptionCardPresetMinimal": "Minimal",
+  "subscriptionCardPresetCustom": "Custom",
+  "subscriptionCardElementAnnounce": "Provider announcement",
+  "subscriptionCardElementUsage": "Traffic",
+  "subscriptionCardElementMeta": "Expiry and last update",
+  "subscriptionCardElementActions": "Buttons",
+  "subscriptionCardContentHint": "Warnings are always shown: expired subscription, insecure link, failed update.",
+  "appearanceIconShapeSquare": "Square",
+  "appearanceIconShapeArch": "Arch",
+  "appearanceSectionServers": "Server list",
+  "appearanceSectionUnderButton": "Under the connect button",
+  "appearanceSectionConnectPanel": "Main screen",
+  "appearanceConnectPanelLegacy": "Legacy",
+  "appearanceConnectPanelModern": "Modern",
+  "appearanceBarMainland": "Mainland",
+  "appearanceBarIslands": "Islands",
+  "appearancePartTop": "Top of the screen",
+  "appearancePartBottom": "Bottom bar",
+  "appearanceSectionFeel": "Touch feedback",
+  "appearanceIconShapeClover": "Clover",
+  "appearanceIconShapeCookie": "Cookie",
+  "appearanceIconShapeFlower": "Flower",
+  "appearanceIconShapeSlanted": "Slanted",
+  "appearanceIconShapePill": "Pill",
+  "appearanceIconShapeGem": "Gem",
+  "appearanceIconShapeSunny": "Sunny",
+  "appearanceIconShapePuffy": "Puffy",
+  "appearanceIconShapePebble": "Pebble",
+  "cardImageRejectAspect": "This image is too tall for a card. Pick a wide one, roughly from 3:2 to 5:1.",
+  "cardImageRejectSmall": "Image is too small: at least {width} px wide.",
+  "@cardImageRejectSmall": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
+  },
+  "cardImageRejectLarge": "Image is too large: at most {width} px wide.",
+  "@cardImageRejectLarge": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      }
+    }
+  },
+  "cardImageRejectUnreadable": "Could not read this image.",
+  "backupTransferTitle": "To another device",
+  "backupTransferOpen": "Move to another device",
+  "backupTransferReceive": "Receive a backup",
+  "backupTransferReceiveHint": "From another device on this network",
+  "backupTransferGive": "Send a backup",
+  "backupTransferGiveHint": "To another device on this network",
+  "backupTransferScan": "Scan a code",
+  "backupTransferScanHint": "From another device's screen",
+  "backupTransferHowTo": "On the other device, open Backup & restore and scan the code. Both devices must be on the same Wi-Fi network.",
+  "backupTransferWaitingReceive": "Waiting for the backup…",
+  "backupTransferWaitingGive": "Waiting for the backup to be taken…",
+  "backupTransferGiven": "The backup was taken",
+  "backupTransferNoNetwork": "This device is not connected to a network",
+  "backupTransferSendTitle": "Send the backup",
+  "backupTransferSendMessage": "This device's backup goes to {host}. You choose there what to restore from it.",
+  "@backupTransferSendMessage": {
+    "placeholders": {
+      "host": {}
+    }
+  },
+  "backupTransferSendAction": "Send",
+  "backupTransferSent": "Backup sent",
+  "backupTransferFetchTitle": "Receive a backup",
+  "backupTransferFetching": "Taking the backup from {host}…",
+  "@backupTransferFetching": {
+    "placeholders": {
+      "host": {}
+    }
+  },
+  "backupTransferRetry": "Try again",
+  "backupTransferNotOurCode": "This is not a keqdroid backup code",
+  "backupTransferUnreachable": "The device does not answer. Both must be on the same Wi-Fi network, and on a computer keqdroid must be allowed in the firewall",
+  "backupTransferExpired": "The code was already used or closed. Open it again on the other device",
+  "backupTransferRejected": "Could not transfer the backup: {error}",
+  "@backupTransferRejected": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "backupFromReleaseBuild": "This backup was made by a keqdroid release, and this build does not have its key"
+}

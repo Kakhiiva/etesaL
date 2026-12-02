@@ -1,0 +1,1590 @@
+{
+  "@@locale": "de",
+  "appTitle": "keqdroid",
+  "vpnConnectedTo": "Verbunden mit: {serverName}",
+  "@vpnConnectedTo": {
+    "placeholders": {
+      "serverName": {}
+    }
+  },
+  "vpnConnecting": "Verbinden…",
+  "vpnDisconnecting": "Wird getrennt…",
+  "vpnTapToConnect": "Tippe, um dich mit {serverName} zu verbinden",
+  "@vpnTapToConnect": {
+    "placeholders": {
+      "serverName": {}
+    }
+  },
+  "vpnSelectServer": "Wähle unten einen Server aus",
+  "vpnSelectServerFirst": "Wähle zuerst einen Server aus",
+  "updateTitle": "Update verfügbar",
+  "updateWhatsNew": "Neuerungen:",
+  "updateActionLater": "Später",
+  "updateActionNow": "Aktualisieren",
+  "updateApplying": "Update wird installiert…",
+  "errorSubscriptionTitle": "Abonnementfehler",
+  "errorConnectionPermission": "Verbindung fehlgeschlagen: Berechtigung",
+  "errorConnectionNetwork": "Verbindung fehlgeschlagen: Netzwerk",
+  "errorConnectionConfig": "Verbindung fehlgeschlagen: Konfiguration",
+  "errorConnectionAuth": "Verbindung fehlgeschlagen: Authentifizierung",
+  "errorConnectionGeneric": "Verbindungsfehler",
+  "errorProviderConfigTitle": "Einrichtung beim Anbieter erforderlich",
+  "errorProviderNoHostsMessage": "Der Anbieter hat diesem Abonnement keine Hosts zugewiesen.",
+  "errorProviderNoHostsAction": "Öffne das Panel des Anbieters, füge Hosts hinzu oder weise sie zu und aktualisiere dann das Abonnement.",
+  "errorActionLabel": "Aktion: {action}",
+  "@errorActionLabel": {
+    "placeholders": {
+      "action": {}
+    }
+  },
+  "splitTunnelingTitle": "Split-Tunneling",
+  "splitModeAllApps": "Alle Apps",
+  "splitModeSelectedOnly": "Nur ausgewählte",
+  "splitModeAllExceptSelected": "Alle außer ausgewählten",
+  "splitSearchHint": "Apps suchen…",
+  "splitNoAppsFound": "Keine Apps gefunden",
+  "splitFailedLoadApps": "Apps konnten nicht geladen werden: {error}",
+  "@splitFailedLoadApps": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "splitSelectedAppsCount": "Ausgewählte Apps: {count}",
+  "@splitSelectedAppsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitHideSystemApps": "System-Apps ausblenden",
+  "splitShowSystemApps": "System-Apps anzeigen",
+  "splitAddRussianAppsBypass": "Russische Apps vom VPN ausschließen",
+  "splitClear": "Leeren",
+  "splitNoRussianAppsFound": "Keine russischen Apps in der Liste der installierten Apps gefunden",
+  "splitRussianAppsAlreadyAdded": "Alle russischen Apps sind bereits ausgeschlossen",
+  "splitAddedRussianApps": "Russische Apps ausgeschlossen: {count}",
+  "@splitAddedRussianApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navServers": "Server",
+  "navSubscriptions": "Abonnements",
+  "navSettings": "Einstellungen",
+  "serversEmptyTitle": "Noch keine Server",
+  "serversEmptyHint": "Füge auf dem Tab „Abonnements“ ein Abonnement hinzu",
+  "subscriptionsTitle": "Abonnements",
+  "subscriptionsAddButton": "Abonnement hinzufügen",
+  "subscriptionsEmptyTitle": "Keine Abonnements",
+  "subscriptionsEmptyHint": "Tippe auf +, um eine Abonnement-URL hinzuzufügen",
+  "settingsTitle": "Einstellungen",
+  "settingsThemeTitle": "Erscheinungsbild",
+  "settingsSplitTitle": "Split-Tunneling",
+  "settingsRoutingTitle": "Routing",
+  "settingsSplitConfigured": "{count} Apps konfiguriert",
+  "@settingsSplitConfigured": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRoutingPresetsTitle": "Fertige Listen",
+  "settingsRoutingPresetRuTitle": "Russische Websites",
+  "settingsRoutingPresetIrTitle": "Iranische Websites",
+  "settingsRoutingPresetAdsTitle": "Werbung und Tracker",
+  "settingsRoutingDirectTitle": "Direkt",
+  "settingsRoutingProxyTitle": "Über das VPN",
+  "settingsRoutingBlockTitle": "Blockieren",
+  "settingsRoutingFinalTitle": "Alles andere",
+  "settingsRoutingReconnect": "Neu verbinden",
+  "routingCheatSheetTitle": "So schreibst du Regeln",
+  "routingCheatSheetBody": "Eine Route liest sich „wer → was → wohin“. Unter „Eigene Websites“ ist jede Zeile eine Domain, eine IP, ein Geo-Tag oder ein Link zu einer Liste; wohin sie gehen, wählt die Route selbst: direkt, über das VPN oder blockiert.\n\n## Domains\nvk.com – die Domain selbst und alle ihre Subdomains\nru – alles, was auf .ru endet (nur das Wort, ohne Punkt)\n.example.com und *.example.com – dasselbe wie example.com\nfull:example.com – genau dieser Host, ohne Subdomains\nregexp:… – ein regulärer Ausdruck, falls es wirklich knifflig wird\n\n## IP-Adressen\n1.2.3.4 – eine einzelne Adresse\n10.0.0.0/8 – ein ganzer Bereich (CIDR)\n\n## GeoIP: nach Land\ngeoip:ru – alle russischen IPs. Statt ru geht jedes Land: us, de, cn, ua, kz…\nDazu fertige Pakete: geoip:private (LAN), geoip:telegram, geoip:google.\nDu willst nach Land filtern? Dann hier, geoip kennt sie alle.\n\n## GeoSite: fertige Listen\ngeosite:google, geosite:netflix, geosite:telegram, geosite:category-ads-all…\nDas sind keine Länder, sondern Kategorien von Diensten, die schon jemand für dich zusammengestellt hat.\nLänder gibt es hier kaum (nur geolocation-cn und geolocation-!cn), nach Land geht es also mit geoip.\n\n## Am PC\nGeo funktioniert wie auf dem Handy. Es braucht nur geoip.dat und geosite.dat neben keqdroid.exe. Im Release liegen sie schon dort. Wenn Geo-Regeln ignoriert werden, prüfe zuerst diese beiden Dateien.\n\n## Reihenfolge\nVon oben nach unten, wie auf dem Bildschirm: Blockieren, einzelne Apps, alle Apps. Bei allen Apps landet eine neue Route „Direkt“ über „Über das VPN“. Die Reihenfolge lässt sich ändern: Route gedrückt halten und nach oben oder unten ziehen. Dein Server geht immer zuerst direkt, sonst entsteht eine Schleife. Was zu keiner Route passt, folgt der Zeile „Alles andere“.",
+  "settingsRoutingItemCount": "{count, plural, =0{leer} =1{1 Eintrag} other{{count} Einträge}}",
+  "@settingsRoutingItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routePickEmpty": "Keine Server, die der aktuelle Kern als eigenen Ausgang nutzen kann. Eine fertige Konfiguration passt nur zu ihrem eigenen Kern, Ketten nur zu mihomo.",
+  "@routePickEmpty": {},
+  "settingsRoutingRouteCount": "{count, plural, =0{keine Routen} =1{1 Route} other{{count} Routen}}",
+  "@settingsRoutingRouteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routesSectionBlock": "Blockieren",
+  "@routesSectionBlock": {},
+  "routesSectionApps": "Apps",
+  "@routesSectionApps": {},
+  "routesSectionAllApps": "Alle Apps",
+  "@routesSectionAllApps": {},
+  "routesHint": "Die Listen „Direkt“, „Über das VPN“ und „Blockieren“ sind jetzt Routen. Tippe auf eine Route, um sie zu ändern.",
+  "@routesHint": {},
+  "routesHintDismiss": "Verstanden",
+  "@routesHintDismiss": {},
+  "routeNew": "Neue Route",
+  "@routeNew": {},
+  "routeNewSubtitle": "App, Websites oder fertige Liste",
+  "@routeNewSubtitle": {},
+  "routeNewSubtitleSites": "Websites oder fertige Liste",
+  "@routeNewSubtitleSites": {},
+  "routeEditorTitle": "Route",
+  "@routeEditorTitle": {},
+  "routeWho": "Wer",
+  "@routeWho": {},
+  "routeWhat": "Was",
+  "@routeWhat": {},
+  "routeWhere": "Wohin",
+  "@routeWhere": {},
+  "routeWhoAllSubtitle": "Alles, was über das VPN läuft",
+  "@routeWhoAllSubtitle": {},
+  "routeWhoApps": "Einzelne Apps",
+  "@routeWhoApps": {},
+  "routeWhoDone": "Fertig · {count}",
+  "@routeWhoDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeWhatAll": "Gesamter Datenverkehr",
+  "@routeWhatAll": {},
+  "routeWhatAllSubtitle": "Alles, was die App öffnet",
+  "@routeWhatAllSubtitle": {},
+  "routeWhatSites": "Eigene Websites",
+  "@routeWhatSites": {},
+  "routeWhatSitesSubtitle": "Domains, IPs und Links zu Listen",
+  "@routeWhatSitesSubtitle": {},
+  "routeWhatPresetValue": "Fertige Liste · {name}",
+  "@routeWhatPresetValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routeWhatSitesValue": "Eigene Websites · {entries}",
+  "@routeWhatSitesValue": {
+    "placeholders": {
+      "entries": {
+        "type": "String"
+      }
+    }
+  },
+  "routeWhereVpnSubtitle": "Über den Server, mit dem die App verbunden ist",
+  "@routeWhereVpnSubtitle": {},
+  "routeWhereDirectSubtitle": "Am VPN vorbei",
+  "@routeWhereDirectSubtitle": {},
+  "routeWhereBlockSubtitle": "Verbindungen werden nicht geöffnet",
+  "@routeWhereBlockSubtitle": {},
+  "routeWhereServers": "Anderer Server",
+  "@routeWhereServers": {},
+  "routeToVpn": "über das VPN",
+  "@routeToVpn": {},
+  "routeToDirect": "direkt",
+  "@routeToDirect": {},
+  "routeToBlock": "blockieren",
+  "@routeToBlock": {},
+  "routeAllTrafficShort": "gesamter Datenverkehr",
+  "@routeAllTrafficShort": {},
+  "routeDisabledShort": "aus",
+  "@routeDisabledShort": {},
+  "routeEnabled": "Route aktiv",
+  "@routeEnabled": {},
+  "routeDeleteConfirm": "Route löschen?",
+  "@routeDeleteConfirm": {},
+  "routeServerMissing": "Server fehlt, läuft über das VPN",
+  "@routeServerMissing": {},
+  "routeServerUnsupported": "der aktuelle Kern kann diesen Server nicht nutzen, läuft über das VPN",
+  "@routeServerUnsupported": {},
+  "routeProtocol": "Protokoll",
+  "@routeProtocol": {},
+  "routeProtocolAny": "Beliebig",
+  "@routeProtocolAny": {},
+  "routeProtocolAnySubtitle": "TCP und UDP",
+  "@routeProtocolAnySubtitle": {},
+  "routeProtocolTcpSubtitle": "Websites, Apps, Downloads",
+  "@routeProtocolTcpSubtitle": {},
+  "routeProtocolUdpSubtitle": "Anrufe, Spiele, QUIC",
+  "@routeProtocolUdpSubtitle": {},
+  "routePort": "Port",
+  "@routePort": {},
+  "routePortHint": "Alle Ports",
+  "@routePortHint": {},
+  "routePortHelp": "Leer bedeutet alle Ports. Einer, mehrere oder ein Bereich: 443, 80, 27000-27050",
+  "@routePortHelp": {},
+  "routePortsAll": "alle Ports",
+  "@routePortsAll": {},
+  "routePortValue": "Port {port}",
+  "@routePortValue": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "routePortsValue": "Ports {ports}",
+  "@routePortsValue": {
+    "placeholders": {
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "routePortsInvalid": "der Port ist keine Zahl von 1 bis 65535, die Route wirkt nicht",
+  "@routePortsInvalid": {},
+  "routeAllTrafficNeedsProtocol": "den gesamten Datenverkehr aller Apps regelt schon „Alles andere“, wähle ein Protokoll oder einen Port",
+  "@routeAllTrafficNeedsProtocol": {},
+  "routeWhatAllProtocolSubtitle": "Beliebige Websites, nur über das gewählte Protokoll",
+  "@routeWhatAllProtocolSubtitle": {},
+  "routeAppsUnsupported": "der aktuelle Kern unterscheidet keine Apps, die Route wirkt nicht",
+  "@routeAppsUnsupported": {},
+  "routeAppsNeedTun": "wirkt nur im TUN-Modus",
+  "routeAppsNeedVpn": "wirkt nur im VPN-Modus",
+  "routingProfileMain": "Hauptprofil",
+  "routingIgnoreProviderRules": "Regeln des Anbieters ignorieren",
+  "routingIgnoreProviderRulesHint": "Es gelten nur deine Routen",
+  "routingIgnoreFromProvider": "Vom Anbieter ignorieren",
+  "routingIgnoreProviderRulesChip": "Regeln",
+  "routingIgnoreProviderDnsChip": "DNS",
+  "routingIgnoreProviderDnsHint": "Es gilt das DNS aus den App-Einstellungen",
+  "routingProfileScopeAll": "Alle Abonnements und eigene Server",
+  "routingProfileScopeRest": "Übrige Abonnements und eigene Server",
+  "routingProfileRouteCount": "{count, plural, =0{keine Routen} =1{1 Route} other{{count} Routen}}",
+  "routingProfileFinal": "alles andere → {target}",
+  "routingProfileOff": "Aus: es gilt das Hauptprofil",
+  "routingProfileNoSubscriptions": "Mit keinem Abonnement verknüpft",
+  "routingProfileNew": "Neues Profil",
+  "routingProfileName": "Name",
+  "routingProfileForSubscriptions": "Für Abonnements",
+  "routingProfileSubOnOther": "jetzt im Profil „{name}“",
+  "routingProfileStartFrom": "Beginnen mit",
+  "routingProfileStartCopy": "Kopie des Hauptprofils",
+  "routingProfileStartCopyHint": "Dieselben Routen, danach passt du sie an das Abonnement an",
+  "routingProfileStartEmpty": "Leeres Profil",
+  "routingProfileStartEmptyHint": "Nur alles andere über das VPN",
+  "routingProfileCreate": "Erstellen",
+  "routingProfileNoSubscriptionsYet": "Noch keine Abonnements: ein Profil gilt für die Server von Abonnements",
+  "routingProfileRenameTitle": "Profil umbenennen",
+  "routingProfileSubscriptions": "Abonnements",
+  "routingProfileDeleteConfirm": "Profil „{name}“ löschen? Seine Abonnements kehren zum Hauptprofil zurück.",
+  "@routeAppsNeedTun": {},
+  "routeSplitExcluded": "Split-Tunneling leitet {apps} am VPN vorbei",
+  "@routeSplitExcluded": {
+    "placeholders": {
+      "apps": {
+        "type": "String"
+      }
+    }
+  },
+  "routeRefilterUnmatched": "„Alles andere“ läuft jetzt direkt",
+  "@routeRefilterUnmatched": {},
+  "settingsRoutingLinkDomains": "{count, plural, =1{1 Domain aus Links} other{{formatted} Domains aus Links}}",
+  "@settingsRoutingLinkDomains": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRoutingCountWithLinks": "{items}, {links}",
+  "@settingsRoutingCountWithLinks": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "links": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListDomainCount": "{count, plural, =1{1 Domain} other{{formatted} Domains}}",
+  "@ruleListDomainCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "formatted": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListLoaded": "{host} – {domains}, aktualisiert {when}",
+  "@ruleListLoaded": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "domains": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListLoadedStale": "{host} – {domains}, aktualisiert {when}; die neue Fassung wurde nicht geladen",
+  "@ruleListLoadedStale": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "domains": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListLoading": "{host} – wird geladen…",
+  "@ruleListLoading": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedNetwork": "{host} – nicht geladen, neuer Versuch bei der nächsten Verbindung",
+  "@ruleListFailedNetwork": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedInsecure": "{host} – der Link muss mit https beginnen",
+  "@ruleListFailedInsecure": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedHttp": "{host} – der Server antwortete mit {code}",
+  "@ruleListFailedHttp": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleListFailedTooLarge": "{host} – die Datei ist größer als 30 MB",
+  "@ruleListFailedTooLarge": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListFailedEmpty": "{host} – keine Domains in der Datei",
+  "@ruleListFailedEmpty": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleListMemoryWarning": "Mehr als {limit} Domains aus Links: Der Kern braucht deutlich mehr Speicher, und das System kann ihn im Hintergrund beenden.",
+  "@ruleListMemoryWarning": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAndroidColorsSubtitle": "Android-Farben · {mode}",
+  "@settingsAndroidColorsSubtitle": {
+    "placeholders": {
+      "mode": {}
+    }
+  },
+  "settingsSystemColorsSubtitle": "Systemfarben · {mode}",
+  "@settingsSystemColorsSubtitle": {
+    "placeholders": {
+      "mode": {}
+    }
+  },
+  "themeModeDark": "Dunkel",
+  "themeModeLight": "Hell",
+  "themeCustomizationTitle": "Erscheinungsbild",
+  "themeUseDynamicColors": "Dynamische Android-Farben verwenden",
+  "themePaletteHint": "Hell und Dunkel werden weiterhin separat umgeschaltet",
+  "themeUseSystemColors": "System-Akzentfarben verwenden",
+  "themeColorThemesTitle": "Farbdesigns",
+  "serversColumnsTitle": "Mehrere Spalten",
+  "serversColumnsNoRoom": "Passen bei dieser Oberflächengröße nicht",
+  "serversColumnsOnlyFit": "Bei dieser Oberflächengröße passen nur {count}",
+  "appearanceServerIconThemeColors": "Serversymbole ohne Flagge in Designfarben",
+  "settingsLanProxyTitle": "LAN-Proxy",
+  "settingsOff": "Aus",
+  "settingsLanSharingOnIp": "Freigabe auf {ip}",
+  "@settingsLanSharingOnIp": {
+    "placeholders": {
+      "ip": {}
+    }
+  },
+  "settingsLanFirewallHint": "Wenn sich andere Geräte nicht verbinden, öffne die Ports {ports} in der Firewall:",
+  "@settingsLanFirewallHint": {
+    "placeholders": {
+      "ports": {}
+    }
+  },
+  "settingsDeviceIpListTitle": "IP-Adressen des Geräts im Netzwerk:",
+  "settingsIpCopied": "IP kopiert",
+  "settingsSetupAnotherDeviceTitle": "Einrichtung auf einem anderen Gerät:",
+  "settingsSocks5PortLabel": "SOCKS5-Port",
+  "settingsHttpPortLabel": "HTTP-Port",
+  "settingsLanUsernameLabel": "Benutzername",
+  "settingsLanPasswordLabel": "Passwort",
+  "settingsLanAuthHint": "Sind beide Felder ausgefüllt, melden sich Geräte damit am Proxy an. Bleiben sie leer, gibt es kein Passwort und jeder in deinem Netzwerk kann den Proxy nutzen.",
+  "settingsLocalPortsTitle": "Lokale Proxy-Ports",
+  "settingsLocalPortsHint": "SOCKS5 und HTTP, Standard 2080 / 2081, müssen verschieden sein. Gilt ab der nächsten Verbindung.",
+  "settingsPortInvalid": "Gib einen Port zwischen 1 und 65535 ein",
+  "settingsPortsMustDiffer": "SOCKS- und HTTP-Port müssen sich unterscheiden",
+  "settingsTurnOffToChange": "Zum Ändern der Einstellung ausschalten",
+  "settingsProxyCopied": "{label} {address} kopiert",
+  "@settingsProxyCopied": {
+    "placeholders": {
+      "label": {},
+      "address": {}
+    }
+  },
+  "settingsXrayCoreTitle": "Kerneinstellungen",
+  "settingsXrayCoreSubtitle": "DNS, Mux, Fragmentierung, TUN und Protokolle",
+  "settingsXrayDnsSection": "DNS",
+  "settingsXrayDnsCustom": "Eigene DNS-Server",
+  "settingsXrayDnsCustomHint": "Eine Adresse pro Zeile (DoH, DoT oder unverschlüsselt)",
+  "settingsXrayDnsCustomHintXray": "Eine Adresse pro Zeile (DoH oder unverschlüsselt), DoT kann Xray nicht",
+  "settingsXrayDnsServers": "DNS-Server",
+  "settingsXrayDnsSplitDirect": "Eigener Resolver für direkte Domains",
+  "settingsXrayDnsSplitDirectHint": "Domains aus der Direkt-Liste löst der erste Server auf",
+  "settingsXrayDnsSplitDirectSystemHint": "Domains aus der Direkt-Liste löst das System-DNS auf",
+  "settingsXrayDnsHosts": "Eigene Adressen für Domains",
+  "settingsXrayDnsPolicy": "Resolver für einzelne Domains",
+  "settingsXrayDnsQueryStrategy": "Abfragestrategie",
+  "settingsXrayDnsDisableCache": "DNS-Cache deaktivieren",
+  "settingsXrayXmuxSection": "XMUX (XHTTP)",
+  "settingsXrayXmuxEnable": "XMUX selbst einstellen",
+  "settingsXrayXmuxEnableHint": "Sonst hält Xray bis zu 3 Verbindungen und ersetzt jede nach 600-900 Anfragen oder 30-50 Minuten",
+  "settingsXrayMuxSection": "Mux",
+  "settingsXrayMuxEnable": "Mux aktivieren",
+  "settingsXrayMuxEnableHint": "Mehrere Verbindungen in einer: weniger Handshakes, bei Downloads und Speedtests aber meist schlechter.",
+  "settingsXrayMuxParamsTitle": "Streams pro Verbindung",
+  "settingsXrayMuxParamsHint": "-1 schaltet das Multiplexing ab. TCP bis 128, UDP bis 1024.",
+  "settingsXrayMuxConcurrency": "TCP-Streams",
+  "settingsXrayMuxXudpConcurrency": "UDP-Streams (XUDP)",
+  "settingsXrayMuxUdp443Title": "QUIC (UDP/443)",
+  "settingsXrayMuxUdp443Reject": "Ablehnen",
+  "settingsXrayMuxUdp443Allow": "Über Mux leiten",
+  "settingsXrayMuxUdp443Skip": "Mux umgehen",
+  "settingsXrayGeneralSection": "Allgemein",
+  "settingsXrayLogLevel": "Protokollebene",
+  "settingsXrayDomainStrategy": "Routing-Domainstrategie",
+  "settingsXrayConcurrentDial": "Alle Adressen gleichzeitig anwählen",
+  "settingsXrayConcurrentDialHint": "Hilft, wenn ein Teil der Serveradressen gesperrt ist",
+  "settingsXraySniffing": "Domains im Datenverkehr erkennen (Sniffing)",
+  "settingsXraySniffingRouteOnly": "Erkannte Domain nur fürs Routing",
+  "settingsXrayDnsDefaultNote": "Standard: Cloudflare und Google DoH",
+  "settingsXrayXmuxParamsTitle": "Feineinstellung",
+  "settingsXrayXmuxParamsHint": "Leer nutzt den Xray-Standard. Zahl oder Bereich, z. B. 16-32.",
+  "settingsXraySniffingHint": "Zielprotokoll und Domain aus dem eingehenden Datenverkehr erkennen",
+  "settingsXraySniffingRouteOnlyHint": "Die erkannte Domain wählt nur die Regel; verbunden wird zur Adresse der App.",
+  "settingsXrayUdpPerAddress": "UDP je Zieladresse nach Regeln leiten",
+  "settingsXrayUdpPerAddressHint": "Der Ausgang folgt für jede Zieladresse den Regeln, nicht dem ersten Paket eines Sockets. P2P über STUN (Anrufe, Spiele, Torrents) kommt eventuell nicht direkt zustande, wenn die Regeln STUN-Server und Gegenstelle über verschiedene Ausgänge schicken.",
+  "settingsXrayResetDefaults": "Zurücksetzen",
+  "settingsXrayResetDone": "Xray-Kerneinstellungen wiederhergestellt",
+  "settingsXrayXmuxMaxConcurrency": "Max. Parallelität",
+  "settingsXrayXmuxMaxConnections": "Max. Verbindungen",
+  "settingsXrayXmuxOneOfTwo": "Nur eines von beiden",
+  "settingsXrayXmuxConnectionsIgnored": "Wird ignoriert, solange die Parallelität gesetzt ist",
+  "settingsXrayXmuxCMaxReuseTimes": "Limit für Verbindungs-Wiederverwendung",
+  "settingsXrayXmuxHMaxRequestTimes": "Max. Anfragen pro Stream",
+  "settingsXrayXmuxHMaxReusableSecs": "Stream-Wiederverwendungszeit (Sek.)",
+  "settingsXrayXmuxHKeepAlivePeriod": "Keep-Alive-Intervall (Sek.)",
+  "settingsXrayFragmentSection": "Fragmentierung",
+  "settingsXrayFragmentEnable": "TLS-ClientHello aufteilen",
+  "settingsXrayFragmentEnableHint": "Das erste Paket geht in Stücken hinaus, sodass DPI die SNI nicht lesen kann.",
+  "settingsXrayNoiseSection": "UDP-Rauschen",
+  "settingsXrayNoiseEnable": "Rauschen vor UDP senden",
+  "settingsXrayNoiseEnableHint": "Vor dem ersten echten Paket geht ein Paket mit Zufallsdaten an den Server. Für hysteria und mkcp, wo es kein ClientHello zum Aufteilen gibt.",
+  "settingsXrayNoiseKindTitle": "Was gesendet wird",
+  "settingsXrayNoiseKindRand": "Zufallsdaten",
+  "settingsXrayNoiseKindStr": "Eigenes Paket: Text",
+  "settingsXrayNoiseKindHex": "Eigenes Paket: Hex",
+  "settingsXrayNoiseKindBase64": "Eigenes Paket: Base64",
+  "settingsXrayNoisePacket": "Paket",
+  "settingsXrayNoiseRandLength": "Länge, Bytes",
+  "settingsXrayNoiseRandBytes": "Bytewerte (0-255)",
+  "settingsXrayNoiseDelay": "Verzögerung, ms",
+  "settingsXrayNoiseReset": "Wiederholung, Sek.",
+  "settingsXrayNoiseParamsHint": "Eine Zahl oder ein Bereich, z. B. 50-100. Leer überlässt es dem Kern.",
+  "settingsXrayFragmentPacketsTitle": "Was aufgeteilt wird",
+  "settingsXrayFragmentPacketsTlsHello": "Nur TLS-ClientHello",
+  "settingsXrayFragmentPacketsFirst": "Erste Pakete des Streams",
+  "settingsXrayFragmentParamsTitle": "Stückgröße und Verzögerung",
+  "settingsXrayFragmentParamsHint": "Zahl oder Bereich, z. B. 100-200.",
+  "settingsXrayFragmentLength": "Größe, Bytes",
+  "settingsXrayFragmentInterval": "Verzögerung, ms",
+  "settingsTunSection": "TUN-Modus",
+  "settingsTunSectionNote": "Gelten ab der nächsten Verbindung.",
+  "settingsTunStackTitle": "Netzwerk-Stack",
+  "settingsTunStackSystemHint": "OS-Stack: am schnellsten, braucht unter Windows eine Firewall-Regel. Unter Linux mit aktivem ufw oder firewalld läuft stattdessen gVisor.",
+  "settingsTunStackGvisorHint": "Userspace-Stack: kein Listener, keine Firewall-Regeln, etwas langsamer. Braucht einen Kern mit gVisor.",
+  "settingsTunStackMixedHint": "system für TCP, gVisor für UDP. Wie system braucht er unter Windows eine Firewall-Regel, unter Linux mit aktivem ufw oder firewalld läuft stattdessen gVisor. Braucht einen Kern mit gVisor.",
+  "settingsTunStackMipsHint": "Der eigene Userspace-Stack von mihomo statt gVisor: leichter, mit wählbarer TCP-Staukontrolle. Nur mit dem mihomo-Kern.",
+  "settingsTunMtu": "MTU",
+  "settingsTunMtuHint": "576–65535, Standard 9000",
+  "settingsTunUdpTimeout": "UDP-Timeout (Sek.)",
+  "settingsTunUdpTimeoutHint": "NAT-Lebensdauer inaktiver UDP-Sitzungen, Standard 300",
+  "settingsTunStrictRouteTitle": "Strenges Routing (strict route)",
+  "settingsTunStrictRouteHint": "Verhindert, dass DNS und Datenverkehr am TUN vorbeilaufen. Unter Windows blockiert es das DNS eines anderen aktiven VPN (z. B. Tailscale MagicDNS).",
+  "settingsTunAutoRoute": "Automatisches Routing (auto route)",
+  "settingsTunAutoRouteHint": "Fügt Systemrouten in den Tunnel ein. Ohne diese Option gelangt kein Datenverkehr ins TUN.",
+  "settingsTunIpv6Title": "IPv6",
+  "settingsTunIpv6Close": "Sperren",
+  "settingsTunIpv6Vpn": "Durch das VPN",
+  "settingsTunIpv6VpnHint": "Funktioniert mit Servern, die IPv6 haben",
+  "settingsTunIpv6Bypass": "Am VPN vorbei",
+  "settingsTunIpv6BypassHint": "Websites sehen deine echte IPv6-Adresse",
+  "settingsVpnModeSection": "VPN-Modus",
+  "settingsFakeIp": "Fake IP",
+  "settingsFakeIpHint": "Sofortige Auflösung über Fake-Adressen. Im Proxy-Modus ohne Wirkung.",
+  "settingsPingTitle": "Server-Ping",
+  "settingsPingMethodTitle": "Ping-Methode",
+  "settingsPingMethodTcp": "TCP-Ping",
+  "settingsPingMethodTcpHint": "Schnelle Erreichbarkeitsprüfung",
+  "settingsPingMethodIcmp": "ICMP-Ping",
+  "settingsPingMethodIcmpHint": "Echo an Server-IP (manche Server blockieren es)",
+  "settingsPingMethodUrl": "HTTP über Proxy",
+  "settingsPingMethodUrlHint": "Misst die GET-Latenz über den Server",
+  "settingsPingKeepAliveTitle": "Art der Messung",
+  "settingsPingKeepAlive": "Auf warmer Verbindung messen",
+  "settingsPingKeepAliveHint": "Die Anfrage geht zweimal hinaus und gezählt wird die zweite, also ohne Handshake. Aus: eine einzige Anfrage samt Aufwärmen, wie beim ersten Öffnen einer Website.",
+  "settingsPingAutoTitle": "Wann messen",
+  "settingsPingAuto": "Automatisch messen",
+  "settingsPingAutoHint": "Beim Öffnen der App und direkt nach dem Aktualisieren eines Abonnements",
+  "settingsPingMethodSpeed": "Geschwindigkeitstest",
+  "settingsPingMethodSpeedHint": "Lädt eine feste Datenmenge über den Server herunter und zeigt den Durchsatz in Mbit/s (funktioniert auch ohne VPN)",
+  "settingsPingTargetTitle": "HTTP-Test-URL",
+  "settingsPingTargetGstatic": "Google (generate_204)",
+  "settingsPingTargetCloudflare": "Cloudflare (trace)",
+  "settingsPingTargetMicrosoft": "Microsoft (connect test)",
+  "settingsPingTargetCustom": "Eigene URL",
+  "settingsPingCustomUrl": "URL",
+  "settingsPingCustomUrlHint": "Adresse für die GET-Anfrage (https:// oder http://)",
+  "settingsPingCustomUrlInvalid": "Ungültige oder unsichere URL (localhost und private Netzwerke sind nicht erlaubt)",
+  "subscriptionNameLabel": "Name",
+  "subscriptionNameHint": "Mein Abonnement",
+  "subscriptionUrlLabel": "URL",
+  "subscriptionUrlHint": "https://example.com/sub?token=...",
+  "subscriptionsAddSubscription": "Abonnement hinzufügen",
+  "subscriptionsAddAndFetch": "Hinzufügen und laden",
+  "subscriptionsEditSubscription": "Abonnement bearbeiten",
+  "subscriptionsCopyUrl": "URL kopieren",
+  "subscriptionsUrlCopied": "URL kopiert",
+  "subscriptionsShareButton": "Teilen (QR + Link)",
+  "subscriptionsShareAction": "Teilen",
+  "subscriptionsShareFailed": "Teilen fehlgeschlagen: {error}",
+  "@subscriptionsShareFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "subscriptionsQrSaved": "QR-Code gespeichert: {path}",
+  "@subscriptionsQrSaved": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "subscriptionsQrSaveFailed": "QR-Code konnte nicht gespeichert werden: {error}",
+  "@subscriptionsQrSaveFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "subscriptionsQrSaveTitle": "QR-Code speichern",
+  "subscriptionIdentityTitle": "Geräteidentität",
+  "subscriptionIdentityHint": "Was das Panel sieht: HWID, User-Agent und Geräte-Header. Gilt nur für dieses Abonnement.",
+  "subscriptionIdentityEnable": "Eigene Identität verwenden",
+  "subscriptionIdentityAppDefault": "App-Standard",
+  "subscriptionIdentityAppDefaultHint": "Echten Wert dieses Geräts senden",
+  "subscriptionIdentityHwid": "HWID",
+  "subscriptionIdentityHwidOff": "In den erweiterten Einstellungen ist „Geräte-HWID senden“ ausgeschaltet, daher wird keine HWID gesendet, auch keine eigene.",
+  "subscriptionIdentityUserAgent": "User-Agent",
+  "subscriptionIdentityDeviceOs": "Geräte-OS",
+  "subscriptionIdentityDeviceModel": "Gerätemodell",
+  "subscriptionIdentityOsVersion": "OS-Version",
+  "subscriptionIdentitySectionUsed": "Bereits verwendet",
+  "subscriptionIdentitySectionUaAndroid": "Android-Clients",
+  "subscriptionIdentitySectionUaApple": "iPhone- und iPad-Clients",
+  "subscriptionIdentitySectionUaDesktop": "Desktop-Clients",
+  "subscriptionIdentitySectionUaCores": "Kerne und reines HTTP",
+  "subscriptionIdentitySectionOs": "Betriebssysteme",
+  "subscriptionIdentitySectionApple": "iPhone und iPad",
+  "subscriptionIdentitySectionDesktop": "Desktop",
+  "subscriptionIdentitySectionAndroidRelease": "Android-Versionen",
+  "subscriptionIdentitySectionAndroidBuild": "Android-Builds",
+  "subscriptionIdentitySectionIosRelease": "iOS-Versionen",
+  "subscriptionIdentitySectionIosBuild": "iOS-Builds",
+  "subscriptionIdentitySearchOrEnter": "Suchen oder eigenen Wert eingeben",
+  "subscriptionIdentityUseTyped": "Diesen Wert verwenden",
+  "subscriptionIdentityReset": "Zurücksetzen",
+  "subscriptionIdentityApply": "Übernehmen",
+  "subscriptionProtocolsTitle": "Protokolle",
+  "subscriptionProtocolsHint": "Ausgeschaltete kommen beim Aktualisieren des Abonnements nicht in die Liste",
+  "subscriptionProtocolsAll": "{count, plural, =1{Alle, 1 Server} other{Alle, {count} Server}}",
+  "subscriptionProtocolsKept": "{total, plural, =1{{kept} von 1 Server} other{{kept} von {total} Servern}}",
+  "subscriptionProtocolsServerCount": "{count, plural, =1{1 Server} other{{count} Server}}",
+  "subscriptionProtocolsTakeAll": "Alle nehmen",
+  "subscriptionsDeleteSubscription": "Abonnement löschen",
+  "subscriptionsDeleteConfirm": "Möchtest du „{name}“ wirklich löschen?\n\nDadurch werden auch alle zugehörigen Server entfernt.",
+  "@subscriptionsDeleteConfirm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "subscriptionsRetry": "Erneut versuchen",
+  "subscriptionsCancel": "Abbrechen",
+  "subscriptionsDelete": "Löschen",
+  "subscriptionsSave": "Speichern",
+  "subscriptionsOff": "AUS",
+  "subscriptionsExpired": "Abgelaufen",
+  "subscriptionsEveryHour": "Jede Stunde",
+  "subscriptionsEveryHours": "Alle {hours} Stunden",
+  "@subscriptionsEveryHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsEveryDay": "Täglich",
+  "subscriptionsEveryDays": "Alle {days} Tage",
+  "@subscriptionsEveryDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsAutoUpdateInterval": "Aktualisierungsintervall",
+  "subscriptionsCurrentInterval": "alle {hours} Std.",
+  "@subscriptionsCurrentInterval": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsIntervalShort": "{hours} Std.",
+  "@subscriptionsIntervalShort": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsJustNow": "gerade eben",
+  "subscriptionsMinutesAgo": "vor {minutes} Min.",
+  "@subscriptionsMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsHoursAgo": "vor {hours} Std.",
+  "@subscriptionsHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsDaysAgo": "vor {days} Tg.",
+  "@subscriptionsDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsInDays": "in {days} Tg.",
+  "@subscriptionsInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsInHours": "in {hours} Std.",
+  "@subscriptionsInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "subscriptionsSoon": "bald",
+  "serversAddServer": "Server hinzufügen",
+  "serversPasteLinks": "Link(s) einfügen",
+  "serversPasteLinksHint": "Serverlinks oder komplette Konfiguration",
+  "serversImportFile": "Datei importieren",
+  "serversImportFileHint": "Datei mit Serverlinks oder Konfiguration",
+  "serversAddServerTitle": "Server hinzufügen",
+  "serversPasteVlessHint": "Ein Link pro Zeile oder eine komplette Konfiguration: Xray, Clash, sing-box, AmneziaWG",
+  "serversPasteHint": "vless://… oder hy2://host:port?auth=…",
+  "serversAdd": "Hinzufügen",
+  "serversManualServers": "Manuelle Server",
+  "serversRefreshSubscription": "Abonnement aktualisieren",
+  "serversPingAll": "Alle anpingen",
+  "settingsAdvanced": "Erweitert",
+  "settingsAdvancedSubtitle": "Kerneinstellungen, Ping, Routing, Diagnose und HWID",
+  "serverEditorJsonValid": "Gültige Xray-Konfiguration",
+  "serverEditorClashValid": "Gültige Clash-Konfiguration",
+  "serverEditorModeFields": "Felder",
+  "serverEditorModeText": "Text",
+  "serverEditorXhttpDetails": "XHTTP-Details",
+  "serverEditorXhttpPadding": "Auffüllung",
+  "serverEditorXhttpUplink": "Upload",
+  "serverEditorXhttpSession": "Sitzung",
+  "serverEditorXhttpXmux": "Multiplexing XMUX",
+  "serverEditorXhttpRest": "Weitere Parameter",
+  "serverEditorXhttpRestInvalid": "Kein JSON-Objekt, Änderungen hier werden nicht gespeichert",
+  "serverEditorXhttpShowAll": "Alle Parameter",
+  "serverEditorXhttpHideEmpty": "Leere ausblenden",
+  "serverEditorClashRest": "Weitere Clash-Schlüssel, unverändert",
+  "serverEditorJsonFormat": "Formatieren",
+  "subscriptionsCardMenu": "Mehr",
+  "subscriptionsAutoUpdateOff": "Nicht automatisch aktualisieren",
+  "subscriptionsProviderPage": "Abonnementseite",
+  "subscriptionsSupport": "Support",
+  "subscriptionsLinkOpenFailed": "Link konnte nicht geöffnet werden",
+  "settingsAdvancedGroupTraffic": "Datenverkehr und Kern",
+  "settingsAdvancedGroupSystem": "System",
+  "settingsAdvancedGroupDiagnostics": "Diagnose",
+  "settingsBackupRestore": "Sichern und wiederherstellen",
+  "settingsBackupRestoreSubtitle": "Export/Import: Split-Tunneling, Abonnements, Server, Einstellungen",
+  "settingsSelectAtLeastOne": "Wähle mindestens einen Abschnitt zum Exportieren",
+  "settingsBackupSaved": "Sicherung erfolgreich gespeichert",
+  "settingsSelectLocation": "Speicherort für die Sicherung wählen",
+  "settingsExportFile": "Datei exportieren",
+  "settingsImportFile": "Aus Datei importieren",
+  "settingsImportBackup": "Sicherung importieren",
+  "settingsChooseWhatToImport": "Ausgewählte Abschnitte ersetzen deine aktuellen Daten",
+  "settingsSplitTunnelingApps": "Split-Tunneling-Apps",
+  "settingsSubscriptions": "Abonnements",
+  "settingsServersActive": "Server (und aktiver Server)",
+  "settingsAppSettings": "App-Einstellungen",
+  "settingsImport": "Importieren",
+  "settingsExport": "Exportieren",
+  "settingsPickExportedFile": "Was wiederhergestellt wird, wählst du nach der Datei",
+  "settingsWorking": "Wird ausgeführt…",
+  "settingsImportedSections": "Importierte Abschnitte: {count}",
+  "@settingsImportedSections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsShareHwidTitle": "Geräte-HWID senden",
+  "settingsShareHwidOn": "Wird mit Abonnementanfragen gesendet",
+  "settingsShareHwidOff": "Wird nicht gesendet",
+  "settingsConnectionsLogsTitle": "Verbindungen und Protokolle",
+  "settingsConnectionsLogsSubtitle": "Aktive Verbindungen sowie App- und Kernprotokolle",
+  "settingsLogsTab": "Protokolle",
+  "settingsXrayCoreLogs": "Kernprotokoll",
+  "settingsXrayCoreLogsDesc": "Xray- und mihomo-Meldungen aus der aktuellen oder letzten Sitzung",
+  "settingsRefresh": "Aktualisieren",
+  "settingsCopyLogs": "Protokoll kopieren",
+  "settingsAppVersion": "App-Version",
+  "settingsChecking": "Wird geprüft…",
+  "settingsCheckFailed": "Prüfung fehlgeschlagen",
+  "settingsUpdateAvailable": "Update verfügbar",
+  "settingsUpToDate": "Aktuell",
+  "settingsNewVersionAvailable": "Neue Version verfügbar",
+  "settingsDownloading": "Wird heruntergeladen…",
+  "settingsCheckForUpdates": "Nach Updates suchen",
+  "settingsExportFailed": "Export fehlgeschlagen: {error}",
+  "@settingsExportFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsImportFailed": "Import fehlgeschlagen: {error}",
+  "@settingsImportFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsDownloadFailed": "Download fehlgeschlagen: {error}",
+  "@settingsDownloadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsCheckFailedError": "Prüfung fehlgeschlagen: {error}",
+  "@settingsCheckFailedError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsLanguageTitle": "Sprache",
+  "settingsLanguageSubtitle": "{language}",
+  "@settingsLanguageSubtitle": {
+    "placeholders": {
+      "language": {}
+    }
+  },
+  "settingsBehaviourTitle": "Updates und Benachrichtigungen",
+  "settingsBehaviourSubtitle": "Updates: {interval}",
+  "behaviourUpdatesSection": "App-Updates",
+  "behaviourUpdatePrompt": "Über neue Versionen informieren",
+  "behaviourEveryDay": "Täglich",
+  "behaviourEvery3Days": "Alle 3 Tage",
+  "behaviourEveryWeek": "Wöchentlich",
+  "settingsLanguageSystem": "Systemsprache",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageRussian": "Русский",
+  "settingsLanguageGerman": "Deutsch",
+  "settingsLanguageChinese": "中文",
+  "settingsLanguageFarsi": "فارسی",
+  "settingsLanguageSheetTitle": "Sprache wählen",
+  "splitAddApp": "App hinzufügen",
+  "splitAddAppTitle": "Anwendung hinzufügen",
+  "splitAddAppHint": "Pfad zur .exe oder Name (z. B. chrome.exe)",
+  "splitAddAppPickFile": "Durchsuchen…",
+  "splitAddAppInvalid": "Gib einen gültigen .exe-Namen oder Pfad ein",
+  "splitAddAppHintLinux": "Pfad zum Programm oder sein Name (z. B. firefox)",
+  "splitAddAppInvalidLinux": "Gib einen Programmnamen oder Pfad ein",
+  "splitAddAppAdded": "Hinzugefügt: {name}",
+  "@splitAddAppAdded": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "splitProxyModeWarning": "Im Proxy-Modus wird Split-Tunneling nicht angewendet, der gesamte Datenverkehr läuft über den System-Proxy. Wechsle den Verbindungsmodus in der Seitenleiste auf TUN, damit die Regeln pro Prozess greifen.",
+  "settingsLatestVersionInstalled": "Du hast die neueste Version",
+  "serversPingServer": "Server anpingen",
+  "serversCopyAddress": "Serveradresse kopieren",
+  "serversCopiedToClipboard": "In die Zwischenablage kopiert",
+  "serversCopyConfig": "Konfiguration kopieren",
+  "serversConfigCopied": "Konfiguration kopiert",
+  "serversDeleteServer": "Server löschen",
+  "desktopConnectionMode": "Verbindungsmodus",
+  "desktopModeShort": "Modus",
+  "settingsDesktopTitle": "Windows",
+  "settingsDesktopTitleLinux": "Linux",
+  "settingsDesktopTitleMacos": "macOS",
+  "settingsDesktopSubtitle": "Infobereich, Autostart, automatisches Verbinden",
+  "settingsMinimizeToTray": "Beim Schließen in den Infobereich minimieren",
+  "settingsLaunchAtStartup": "Mit Windows starten",
+  "settingsLaunchAtLogin": "Beim Anmelden starten",
+  "settingsAutostartInTray": "Im Infobereich starten, ohne Fenster",
+  "settingsAutostartAdminFailed": "Administratorrechte wurden nicht erteilt",
+  "settingsAutoConnectOnAutostart": "Bei Autostart verbinden",
+  "settingsAutoConnectRequiresAutostart": "Zuerst „Mit Windows starten“ aktivieren",
+  "settingsAutoConnectRequiresLogin": "Zuerst „Beim Anmelden starten“ aktivieren",
+  "desktopTunServiceTitle": "Dienst für TUN",
+  "desktopTunServiceMessage": "Der TUN-Modus läuft über den keqdroid-Dienst. Er wird einmal installiert: Windows fragt nach der Erlaubnis, danach schaltet sich TUN ohne Nachfrage und ohne Neustart ein.",
+  "desktopTunServiceUpdateMessage": "Die App wurde aktualisiert, der keqdroid-Dienst für TUN muss mit aktualisiert werden. Windows fragt nach der Erlaubnis.",
+  "desktopTunServiceMessageMacos": "Der TUN-Modus läuft über den keqdroid-Dienst. Er wird einmal installiert: macOS fragt nach dem Administratorpasswort, danach schaltet sich TUN ohne Nachfrage und ohne Neustart ein.",
+  "desktopTunServiceUpdateMessageMacos": "Die App wurde aktualisiert, der keqdroid-Dienst für TUN muss mit aktualisiert werden. macOS fragt nach dem Administratorpasswort.",
+  "desktopTunServiceInstall": "Dienst installieren",
+  "desktopTunServiceUpdate": "Dienst aktualisieren",
+  "desktopTunServiceCancel": "Abbrechen",
+  "desktopTunServiceFailed": "Der Dienst ließ sich nicht installieren",
+  "trayConnect": "Verbinden",
+  "trayDisconnect": "Trennen",
+  "trayOpenApp": "App öffnen",
+  "trayExit": "Beenden",
+  "trayPickServer": "Server wählen…",
+  "trayModeProxy": "Proxy",
+  "trayModeTun": "TUN",
+  "trayStatusConnected": "Verbunden",
+  "trayStatusDisconnected": "Getrennt",
+  "trayStatusError": "Fehler",
+  "serversSortTitle": "Server sortieren",
+  "serversSortDefault": "Standardreihenfolge",
+  "serversSortPing": "Ping (aufsteigend)",
+  "serversSortSpeed": "Geschwindigkeit (absteigend)",
+  "serversSortName": "Name (A → Z)",
+  "updateActionSkip": "Diese Version überspringen",
+  "updateSizeLabel": "Größe: {size}",
+  "@updateSizeLabel": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "updateOpenDownload": "Download öffnen",
+  "updateNoticeProgressChannel": "Update-Download",
+  "updateNoticeResultChannel": "App-Updates",
+  "updateNoticeDownloading": "Update {version} wird heruntergeladen",
+  "@updateNoticeDownloading": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "updateNoticeReady": "Update {version} heruntergeladen",
+  "@updateNoticeReady": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "updateNoticeReadyHint": "Tippe, um es zu installieren",
+  "updateNoticeFailed": "Update konnte nicht heruntergeladen werden",
+  "updateNoticeFailedHint": "Tippe, um es erneut zu versuchen",
+  "vpnConnectedGeneric": "VPN verbunden",
+  "serversImportedSummary": "Server hinzugefügt: {added} von {total}",
+  "@serversImportedSummary": {
+    "placeholders": {
+      "added": {},
+      "total": {}
+    }
+  },
+  "sidebarJumpTitle": "Schnellzugriff",
+  "desktopRailCollapse": "Leiste einklappen",
+  "desktopRailExpand": "Leiste ausklappen",
+  "serversScrollToEnd": "Zum Ende springen",
+  "serversScrollToTop": "Zum Anfang springen",
+  "serversJumpToActive": "In der Liste zeigen",
+  "exitIpLabel": "IP, die Websites sehen",
+  "serversAutoSelect": "Auto",
+  "serversAutoSelectTooltip": "Die App wählt den Server in diesem Abonnement selbst und wechselt, wenn er nicht mehr funktioniert",
+  "serversAutoSkipHint": "Auto überspringt Markierte",
+  "serversAutoSkipDone": "Fertig",
+  "serversAutoSkipKeepOne": "Auto braucht mindestens einen Server",
+  "serversManualGroup": "Manuelle Server",
+  "serversTabServers": "Server",
+  "serversTabGroups": "Gruppen · {count}",
+  "@serversTabGroups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverGroupsInactive": "Gelten, solange ein Server dieses Abonnements gewählt ist",
+  "serverGroupPickHint": "Nur für diese Seiten, alles andere bleibt, wie es ist",
+  "serverGroupNow": "jetzt {name}",
+  "@serverGroupNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGroupAuto": "wählt selbst",
+  "serverGroupMainHint": "Hierher geht alles, was nicht in andere Gruppen geht",
+  "serverGroupViaHint": "Wirkt, wenn in {name} gewählt",
+  "@serverGroupViaHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGroupServersHint": "Wählt selbst den schnellsten. Wähle einen Server, um bei ihm zu bleiben",
+  "serverGroupAutomatically": "Automatisch",
+  "serverGroupPinned": "fixiert {name}",
+  "@serverGroupPinned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serversEmptyGroupHint": "Keine Server in diesem Abonnement",
+  "statsInLabel": "Empfangen",
+  "statsTimeLabel": "Zeit",
+  "statsDownloadLabel": "Download",
+  "statsUploadLabel": "Upload",
+  "statsSplitVpnTag": "VPN",
+  "statsSplitDirectTag": "direkt",
+  "statsSplitVpnLabel": "Über das VPN",
+  "statsSplitDirectLabel": "Am VPN vorbei",
+  "statsSplitTotalLabel": "Übertragen",
+  "qrScanTitle": "QR-Code scannen",
+  "qrScanHint": "Richte die Kamera auf einen QR-Code",
+  "qrScanCameraError": "Kamera nicht verfügbar",
+  "serversScanQrHint": "Server- oder Abonnement-Link",
+  "desktopQrTitle": "QR-Code",
+  "desktopQrHint": "Vom Bildschirm oder aus einem Bild",
+  "desktopQrFromScreen": "Vom Bildschirm",
+  "desktopQrFromScreenHint": "Ein Code, der gerade auf dem Bildschirm offen ist",
+  "desktopQrFromImage": "Aus einem Bild",
+  "desktopQrFromImageHint": "PNG, JPG, WebP oder BMP mit QR-Code",
+  "desktopQrNotFoundScreen": "Auf dem Bildschirm wurde kein QR-Code gefunden",
+  "desktopQrNotFoundImage": "Im Bild wurde kein QR-Code gefunden",
+  "desktopQrCaptureFailed": "Der Bildschirm konnte nicht aufgenommen werden",
+  "qrSubscriptionAdded": "Abonnement hinzugefügt: {name}",
+  "@qrSubscriptionAdded": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "qrNotSubscriptionLink": "Der QR-Code enthält keinen Abonnement-Link",
+  "routingProfileImported": "Routing-Profil hinzugefügt: {name}",
+  "routingProfileFromProvider": "Vom Anbieter",
+  "routingProfileLockedHint": "Diese Regeln schickt der Anbieter. Zum Bearbeiten schalte „{setting}“ ein: Das Profil gehört dann dir.",
+  "routingShareSkipped": "Routen für einzelne Apps, über einen anderen Server, mit Protokoll oder Port und mit Links zu Listen kommen nicht in den Link: {count}",
+  "@routingShareSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@routingProfileLockedHint": {
+    "placeholders": {
+      "setting": {}
+    }
+  },
+  "@routingProfileImported": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "tvReceiveTitle": "Vom Smartphone empfangen",
+  "tvReceiveSubtitle": "Abonnement vom Smartphone über WLAN",
+  "tvReceiveHint": "Scanne den Code mit keqdroid auf dem Smartphone. Smartphone und Fernseher müssen im selben WLAN sein.",
+  "tvReceiveWaiting": "Warte auf ein Abonnement…",
+  "tvReceiveGot": "Empfangen: {name}",
+  "@tvReceiveGot": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "tvReceiveFailed": "Hinzufügen fehlgeschlagen: {error}",
+  "@tvReceiveFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "tvReceiveNoNetwork": "Der Fernseher ist mit keinem Netzwerk verbunden",
+  "tvSendTitle": "An Fernseher senden",
+  "tvSendPick": "Welches Abonnement möchtest du senden?",
+  "tvSendAction": "Senden",
+  "tvSendDone": "Abonnement an den Fernseher gesendet",
+  "tvSendNothing": "Auf diesem Smartphone gibt es keine Abonnements zum Senden",
+  "tvSendUnreachable": "Der Fernseher antwortet nicht. Prüfe, ob Smartphone und Fernseher im selben WLAN sind und der Empfangsbildschirm auf dem Fernseher geöffnet ist.",
+  "tvSendExpired": "Dieser Code ist abgelaufen. Öffne den Empfangsbildschirm auf dem Fernseher erneut und scanne den neuen Code.",
+  "tvSendRejected": "Der Fernseher hat das Abonnement nicht hinzugefügt: {error}",
+  "@tvSendRejected": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "settingsHotkeysTitle": "Tastenkürzel",
+  "settingsHotkeysSubtitle": "Kürzel für Verbindung, Modus und Server",
+  "hotkeysHintGlobal": "Kürzel funktionieren systemweit, auch wenn das Fenster im Infobereich versteckt ist. Alle Kürzel sind inaktiv, bis du sie zuweist.",
+  "hotkeysHintInApp": "Unter Linux funktionieren Kürzel, solange das App-Fenster im Fokus ist. Alle Kürzel sind inaktiv, bis du sie zuweist.",
+  "hotkeysHintPortal": "Kürzel funktionieren systemweit, auch aus dem Infobereich. Das System bestätigt jedes Kürzel in einem eigenen Dialog; wählst du dort ein anderes, gilt dieses. Alle Kürzel sind inaktiv, bis du sie zuweist.",
+  "hotkeyActionToggleConnection": "Verbinden / Trennen",
+  "hotkeyActionToggleTun": "TUN / Proxy umschalten",
+  "hotkeyActionBestPing": "Zum Server mit bestem Ping wechseln",
+  "hotkeyActionToggleWindow": "Fenster anzeigen / ausblenden",
+  "hotkeyNotSet": "Nicht belegt",
+  "hotkeyPressKeys": "Tasten drücken…",
+  "hotkeyRecordingHint": "Esc bricht ab, Rücktaste löscht",
+  "hotkeyNeedsModifier": "Modifikator (Strg/Alt/Umschalt/Win) oder F-Taste nötig",
+  "hotkeyConflictTaken": "Kürzel {combo} wird bereits von einer anderen App verwendet",
+  "@hotkeyConflictTaken": {
+    "placeholders": {
+      "combo": {}
+    }
+  },
+  "hotkeyClearTooltip": "Kürzel entfernen",
+  "hotkeyNoPingData": "Noch keine Ping-Ergebnisse, starte zuerst einen Ping-Test",
+  "clipboardNoSubscriptionLink": "Die Zwischenablage enthält keinen Abonnement-Link (http/https)",
+  "clipboardAdding": "Wird hinzugefügt…",
+  "splitTunnelingReconnectHint": "Änderungen gelten nach dem erneuten Verbinden des VPN",
+  "serversDeleteConfirm": "Server „{name}“ wirklich löschen?",
+  "@serversDeleteConfirm": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "errorTunAdminMessage": "Der TUN-Modus unter Windows benötigt Administratorrechte.",
+  "errorTunAdminMessageMacos": "Der TUN-Modus unter macOS benötigt Administratorrechte.",
+  "errorTunAdminAction": "Schalte TUN in der Seitenleiste erneut ein: die App bietet an, ihren Dienst zu installieren. Oder wechsle in den Proxy-Modus.",
+  "errorTunAdapterRefusedTitle": "Windows hat den Adapter abgelehnt",
+  "errorTunAdapterRefusedMessage": "Windows lehnte den TUN-Adapter dreimal ab, am Server liegt es nicht.",
+  "errorTunAdapterRefusedAction": "Verbinde dich in einer Minute erneut oder starte den Computer neu. Proxy geht weiter.",
+  "errorPolkitMissingTitle": "Polkit erforderlich",
+  "errorPolkitMissingMessage": "Der TUN-Modus startet den Kern über pkexec als root, und polkit ist nicht installiert.",
+  "errorPolkitMissingAction": "Installiere polkit samt Authentifizierungsagent, starte die App als root (sudo -E keqdroid) oder wechsle in den Einstellungen zum Proxy-Modus.",
+  "errorPolkitNoAgentTitle": "Polkit erforderlich",
+  "errorPolkitNoAgentMessage": "Die Anfrage nach root-Rechten blieb unbeantwortet: es läuft kein polkit-Authentifizierungsagent.",
+  "errorPolkitNoAgentAction": "Starte einen polkit-Agenten für deine Arbeitsumgebung (polkit-gnome, lxqt-policykit und ähnliche) oder wechsle in den Einstellungen zum Proxy-Modus.",
+  "errorVpnPermissionMessage": "Die VPN-Berechtigung wurde nicht erteilt.",
+  "errorVpnPermissionAction": "Erlaube die VPN-Berechtigung im Systemdialog und versuche es erneut.",
+  "errorHwidBindMessage": "Der Anbieter verlangt, dieses Gerät per HWID zu verknüpfen.",
+  "errorHwidBindAction": "Verknüpfe dieses Gerät im Panel des Anbieters und aktualisiere dann das Abonnement.",
+  "errorDeviceLimitMessage": "Der Anbieter hat das Abonnement wegen des Gerätelimits abgelehnt.",
+  "errorDeviceLimitAction": "Entferne alte Geräte im Panel des Anbieters oder erhöhe das Gerätelimit.",
+  "errorConfigInvalidMessage": "Die Abonnement- oder Serverkonfiguration ist ungültig.",
+  "errorConfigInvalidAction": "Prüfe den Link bzw. die Konfiguration und importiere einen gültigen Abonnement-Link.",
+  "errorAuthDeniedMessage": "Der Anbieter verweigert den Zugriff auf das Abonnement.",
+  "errorAuthDeniedAction": "Prüfe Token bzw. Zugangsdaten und ob das Abonnement noch gültig ist.",
+  "errorSubUrlInvalidMessage": "Der Abonnement-Link fehlt oder ist abgelaufen.",
+  "errorSubUrlInvalidAction": "Fordere eine neue URL vom Anbieter an und aktualisiere sie in der App.",
+  "errorSubInsecureHttpMessage": "Der Abonnement-Link nutzt unverschlüsseltes http, Updates sind blockiert.",
+  "errorSubInsecureHttpAction": "Ersetze den Link durch seine https-Version.",
+  "subInsecureHttpWarning": "http-Link, Updates blockiert",
+  "subSwitchToHttps": "Auf https umstellen",
+  "errorNetworkMessage": "Der Server ist derzeit nicht erreichbar.",
+  "errorNetworkAction": "Prüfe Internet, DNS und Servererreichbarkeit und versuche es erneut.",
+  "errorUnknownAction": "Versuche es erneut. Tritt der Fehler weiterhin auf, prüfe Server und App-Einstellungen.",
+  "errorFileDialogMessage": "Diese Desktop-Sitzung hat keine Dateiauswahl: weder ein XDG-Portal-Backend noch zenity/kdialog.",
+  "errorFileDialogAction": "Installiere xdg-desktop-portal-gtk (oder zenity) oder füge den Konfigurationstext ein, statt eine Datei zu wählen.",
+  "errorTunAdminTitle": "Berechtigung erforderlich",
+  "errorVpnPermissionTitle": "Berechtigung erforderlich",
+  "errorHwidBindTitle": "Geräteverknüpfung erforderlich",
+  "errorDeviceLimitTitle": "Gerätelimit erreicht",
+  "errorProviderNoHostsTitle": "Einrichtung beim Anbieter erforderlich",
+  "errorConfigInvalidTitle": "Konfigurationsfehler",
+  "errorAuthDeniedTitle": "Autorisierung fehlgeschlagen",
+  "errorSubUrlInvalidTitle": "Ungültiger Abonnement-Link",
+  "errorSubInsecureHttpTitle": "Unsicherer Abonnement-Link",
+  "errorNetworkTitle": "Netzwerkfehler",
+  "errorUnknownTitle": "Vorgang fehlgeschlagen",
+  "errorFileDialogTitle": "Kein Dateidialog",
+  "serversPin": "Server anheften",
+  "serversUnpin": "Server loslösen",
+  "serversRename": "Umbenennen",
+  "serversRenameTitle": "Server umbenennen",
+  "serversRenameHint": "Servername",
+  "serversRenameReset": "Zurücksetzen",
+  "serversRenameOriginal": "Ursprünglicher Name: {name}",
+  "@serversRenameOriginal": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "serversEditConfig": "Konfiguration bearbeiten",
+  "serverEditorTitle": "Serverkonfiguration",
+  "serverEditorSectionGeneral": "Server",
+  "serverEditorSectionSecurity": "Sicherheit",
+  "serverEditorSectionTransport": "Transport",
+  "serverEditorSectionProtocol": "Protokolleinstellungen",
+  "serverEditorAddress": "Adresse",
+  "serverEditorPort": "Port",
+  "serverEditorPassword": "Passwort",
+  "serverEditorMethod": "Verschlüsselungsmethode",
+  "serverEditorEncryption": "Verschlüsselung",
+  "serverEditorSecurityMode": "Sicherheitsmodus",
+  "serverEditorFingerprint": "Fingerprint (uTLS)",
+  "serverEditorAlpn": "ALPN (durch Komma getrennt)",
+  "serverEditorAllowInsecure": "Unsicheres Zertifikat erlauben (insecure)",
+  "serverEditorPbk": "Öffentlicher Schlüssel (pbk)",
+  "serverEditorSid": "Short ID (sid)",
+  "serverEditorSpx": "SpiderX (spx)",
+  "serverEditorPinnedCert": "Gepinntes Zertifikat (SHA-256)",
+  "serverEditorVerifyCertName": "Zertifikatsname prüfen",
+  "serverEditorPqv": "Post-Quanten-Schlüssel (ML-DSA-65)",
+  "serverEditorEarlyData": "Early Data, Bytes",
+  "serverEditorPadding": "Padding, Bytes",
+  "serverEditorExtra": "Extra (JSON)",
+  "serverEditorAuthority": "Authority",
+  "serverEditorSeed": "Seed",
+  "serverEditorHttpMethod": "HTTP-Methode",
+  "serverEditorIssueVision": "Vision läuft nur über TCP mit TLS oder REALITY.",
+  "serverEditorIssueFlow": "Diesen Flow kennt der Kern nicht und verwirft die ganze Konfiguration.",
+  "serverEditorIssueRealityTransport": "Über diesen Transport läuft REALITY nicht.",
+  "serverEditorIssueRealityKey": "REALITY braucht den öffentlichen Schlüssel des Servers.",
+  "serverEditorIssueEncryption": "Encryption muss none oder ein mlkem768x25519plus-Schlüssel sein.",
+  "serverEditorIssueNoSecurity": "Ohne TLS, REALITY oder Encryption erlaubt der Kern nur private Adressen.",
+  "serverEditorTransportType": "Typ",
+  "serverEditorPath": "Pfad",
+  "serverEditorServiceName": "gRPC-Dienstname",
+  "serverEditorMode": "Modus",
+  "serverEditorHeaderType": "Header-Typ",
+  "serverEditorAuth": "Auth-Passwort",
+  "serverEditorObfs": "Verschleierung (obfs)",
+  "serverEditorObfsPassword": "Verschleierungs-Passwort",
+  "serverEditorUp": "Upload, Mbit/s",
+  "serverEditorDown": "Download, Mbit/s",
+  "serverEditorMport": "Port-Hopping (mport)",
+  "serverEditorHopInterval": "Hop-Intervall, s",
+  "serverEditorPinSha256": "Zertifikat-Pinning (SHA-256)",
+  "serverEditorRawConfig": "Roh-Konfiguration",
+  "serverEditorRawOnlyNote": "Dieses Format wird als Rohtext bearbeitet",
+  "serverEditorSubscriptionNote": "Server aus einem Abonnement: Deine Änderungen bleiben beim Aktualisieren erhalten.",
+  "serverEditorOverriddenNote": "Konfiguration manuell geändert, Abonnement-Updates ersetzen sie nicht mehr.",
+  "serverEditorRevert": "Konfiguration aus dem Abonnement wiederherstellen",
+  "serverEditorSaved": "Konfiguration gespeichert",
+  "serverEditorReconnecting": "Konfiguration gespeichert, Verbindung wird neu aufgebaut…",
+  "serverEditorInvalidPort": "Ungültiger Port",
+  "serverEditorServerMissing": "Server existiert nicht mehr",
+  "appearanceTabGeneral": "Allgemein",
+  "appearanceTabThemes": "Designs",
+  "appearanceAmoled": "Reines Schwarz (AMOLED)",
+  "appearanceAmoledNeedsDark": "Nur mit dunklem Design verfügbar",
+  "appearanceHalloween": "Festliche Gestaltung anzeigen",
+  "appearanceHalloweenUntil": "Bis zum 2. November",
+  "appearanceHaptics": "Vibration",
+  "appearanceShowTraffic": "Geschwindigkeit und Datenmenge",
+  "appearanceShowTime": "Verbindungsdauer",
+  "appearanceShowTrafficSplit": "VPN- und Direktverkehr getrennt",
+  "appearanceWaveLatencyColor": "Wellenfarbe nach Ping",
+  "appearanceFontTitle": "Schriftart",
+  "appearanceFontSystem": "System",
+  "settingsResetConfirmTitle": "Einstellungen zurücksetzen?",
+  "settingsResetConfirmAction": "Zurücksetzen",
+  "settingsXrayResetConfirm": "Die Standardeinstellungen für den Xray-Kern, TUN und die lokalen Ports werden wiederhergestellt. Das kann nicht rückgängig gemacht werden.",
+  "settingsPermissionsTitle": "Berechtigungen",
+  "settingsPermissionsSubtitle": "App-Berechtigungen ansehen und widerrufen",
+  "settingsPermNotifTitle": "Benachrichtigungen",
+  "settingsPermNotifDesc": "VPN-Statusbenachrichtigung und Hinweise zu Abonnement-Updates",
+  "settingsPermBatteryTitle": "Uneingeschränkte Hintergrundaktivität",
+  "settingsPermBatteryDesc": "Ohne sie kann das System den VPN-Start über die Kachel blockieren",
+  "settingsPermAutostartTitle": "Autostart",
+  "settingsPermAutostartDesc": "Firmware-Einstellung: Ohne sie startet das VPN eventuell nicht über die Kachel und schaltet sich im Hintergrund ab",
+  "settingsPermAutostartHint": "Suche Autostart und Hintergrundaktivität (meist unter Akku) und erlaube beides",
+  "settingsPermStatusGranted": "Erteilt",
+  "settingsPermStatusDenied": "Verweigert",
+  "settingsPermCameraTitle": "Kamera",
+  "settingsPermCameraDesc": "Konfigurations-QR-Codes scannen",
+  "settingsPermInstallTitle": "Apps installieren",
+  "settingsPermInstallDesc": "App-Updates installieren",
+  "settingsPermOpenAppSettings": "App-Einstellungen öffnen",
+  "settingsPermRevokeHint": "Jede Berechtigung lässt sich in den App-Einstellungen des Systems widerrufen.",
+  "settingsPermTunHeader": "TUN-Modus (Linux)",
+  "settingsPermTunHeaderMacos": "TUN-Modus (macOS)",
+  "settingsPermTunPasswordlessTitle": "TUN ohne Passwort",
+  "settingsPermTunDisabled": "TUN ohne Passwort deaktiviert",
+  "appearanceNotifSectionTitle": "Benachrichtigungen",
+  "appearanceNotifSpeedTitle": "Verbindungsgeschwindigkeit in der Benachrichtigung",
+  "appearanceNotifUptimeTitle": "Verbindungsdauer in der Benachrichtigung",
+  "appearanceNotifSubUpdatesTitle": "Benachrichtigungen zu Abonnement-Updates",
+  "tunRememberInstalled": "TUN ohne Passwort aktiviert",
+  "tunRememberFailed": "TUN-Autorisierung konnte nicht geändert werden",
+  "settingsRoutingPresetRefilterTitle": "In Russland gesperrt (Re-filter)",
+  "settingsRoutingPresetWhitelistTitle": "Mobilfunk-Whitelists in Russland",
+  "settingsRoutingGeoUnknownTitle": "Nicht in den Geo-Datenbanken – wird ignoriert",
+  "settingsRoutingGeoPickerTooltip": "Geo-Code einfügen",
+  "settingsRoutingGeoPickerTitle": "Geo-Codes der mitgelieferten Datenbanken",
+  "settingsRoutingGeoPickerSearchHint": "Suche, z. B. telegram",
+  "settingsRoutingGeoPickerEmpty": "Keine Codes gefunden",
+  "settingsRoutingGeoPickerGeosite": "Domains (geosite)",
+  "settingsRoutingGeoPickerGeoip": "IP-Bereiche (geoip)",
+  "settingsConnectionsTitle": "Verbindungen",
+  "connectionsEmpty": "Noch keine Verbindungen erfasst.",
+  "connectionsUnavailable": "Verbindungsliste ist nicht verfügbar.",
+  "connectionsFilterHint": "Filter nach Domain, IP, Prozess oder Regel",
+  "connectionsCount": "{count, plural, =0{keine Verbindungen} =1{1 Verbindung} other{{count} Verbindungen}}",
+  "@connectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionsPause": "Aktualisierung pausieren",
+  "connectionsResume": "Aktualisierung fortsetzen",
+  "connectionsPaused": "Pausiert",
+  "connectionsSourceApi": "live aus dem Kern",
+  "connectionsSourceLog": "aus dem Kernprotokoll",
+  "connectionsSourceUnavailable": "keine Quelle",
+  "connectionsRuleHint": "Domains und die zutreffende Regel protokolliert der Kern nur bei Protokollebene Info.",
+  "connectionsRuleHintAction": "Info setzen",
+  "connectionsRuleHintApplied": "Protokollebene des Kerns auf Info gesetzt. Verbinde dich neu, um sie zu übernehmen",
+  "connectionsRuleDefault": "keine Regel (Standardaktion)",
+  "connectionsRuleViaCore": "entscheidet der Kern (braucht Protokollebene Info)",
+  "connectionsRuleViaCoreUnseen": "der Kern entscheidet, die Entscheidung fehlt im Log",
+  "@connectionsRuleViaCoreUnseen": {},
+  "connectionsVerdictCore": "KERN",
+  "connectionsVerdictProxy": "PROXY",
+  "connectionsVerdictDirect": "DIREKT",
+  "connectionsVerdictBlock": "BLOCKIERT",
+  "connectionsClosed": "geschlossen",
+  "connectionsAppNamesHint": "App-Namen liefert das System, und es kennt nur offene Verbindungen – geschlossene bleiben ohne Namen.",
+  "connectionsSplitTunnelNote": "Apps außerhalb des Tunnels stehen hier nicht: Android leitet sie daran vorbei. Eine Zeile mit der Regel outside-vpn heißt, dass so eine App selbst eine Verbindung in den Tunnel geschickt und der Kern sie abgewiesen hat.",
+  "connectionsDetailsIp": "IP",
+  "connectionsDetailsApp": "App",
+  "connectionsDetailsRule": "Regel",
+  "connectionsDetailsExit": "Ausgang",
+  "connectionsDetailsInbound": "Eingang",
+  "connectionsDetailsSource": "Quelle",
+  "connectionsDetailsStarted": "Beginn",
+  "connectionsDetailsFirst": "erste",
+  "connectionsDetailsTraffic": "Traffic",
+  "connectionsDetailsOpenFor": "offen seit {time}",
+  "connectionsDetailsRouteNamed": "Route „{name}“",
+  "connectionsDetailsRouteFinal": "keine Route hat gepasst",
+  "connectionsDetailsExitActive": "{protocol}, der Server, mit dem die App verbunden ist",
+  "connectionsDetailsExitRoute": "{protocol}, Server der Route",
+  "connectionsDetailsExitDirect": "am VPN vorbei, von der eigenen Adresse des Geräts",
+  "connectionsDetailsExitBlock": "die Verbindung wird verworfen",
+  "connectionsDetailsCopy": "Kopieren",
+  "connectionsDetailsMembers": "Verbindungen: {count}",
+  "connectionsDetailsMore": "{count} weitere",
+  "connectionsDetailsOpen": "offen",
+  "connectionsDetailsLists": "In den fertigen Listen",
+  "connectionsDetailsListRouteOn": "Route aktiv",
+  "connectionsDetailsListUnknown": "nicht in der Datenbank",
+  "subscriptionsExpiredOn": "Abonnement {when} abgelaufen",
+  "@subscriptionsExpiredOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionsExpiredHint": "Der Anbieter aktualisiert die Serverliste nicht mehr. Verlängere das Abonnement, damit es weiter funktioniert.",
+  "subscriptionsExpiringNotifTitle": "Abonnement läuft bald ab",
+  "subscriptionsExpiringNotifBody": "„{name}“ läuft am {date} ab. Verlängere das Abonnement, damit die Server weiter funktionieren.",
+  "@subscriptionsExpiringNotifBody": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  },
+  "subscriptionsExpiredNotifTitle": "Abonnement abgelaufen",
+  "subscriptionsExpiredNotifBody": "„{name}“ ist am {date} abgelaufen. Der Anbieter aktualisiert die Serverliste nicht mehr. Verlängere das Abonnement, damit die Server weiter funktionieren.",
+  "@subscriptionsExpiredNotifBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chainTitle": "Proxy-Kette",
+  "chainNew": "Neue Kette",
+  "chainCreate": "Kette bauen",
+  "chainCreateDesc": "Datenverkehr nacheinander über mehrere Server schicken",
+  "chainGroupTitle": "Ketten",
+  "chainNameLabel": "Name der Kette",
+  "chainNameHint": "Leer lassen, um sie nach der Route zu benennen",
+  "chainHint": "Der Datenverkehr läuft von oben nach unten. Mit dem ersten Knoten verbindet sich dieses Gerät, die Adresse des letzten sehen die Websites.",
+  "chainDeviceNode": "Dieses Gerät",
+  "chainInternetNode": "Internet",
+  "chainAddNode": "Knoten hinzufügen",
+  "chainRemoveNode": "Knoten entfernen",
+  "chainExitNodeHint": "Ausgangsknoten, seine Adresse sehen die Websites",
+  "chainNodeMissing": "Server gibt es nicht mehr, die gespeicherte Kopie wird verwendet",
+  "chainSave": "Kette speichern",
+  "chainNeedsTwoNodes": "Eine Kette braucht mindestens zwei Knoten",
+  "chainPickNode": "Server auswählen",
+  "chainPickSearch": "Server suchen",
+  "chainPickEmpty": "Hier taugt kein Server als Kettenknoten für {core}. Einen anderen Kern wählst du unter „Über die App“.",
+  "chainEdit": "Kette bearbeiten",
+  "chainDelete": "Kette löschen",
+  "chainRouteLabel": "Route",
+  "chainMaxNodes": "Eine Kette fasst höchstens {max} Knoten",
+  "chainDeleteConfirm": "Kette „{name}“ löschen? Die verwendeten Server bleiben in der Liste.",
+  "chainNodesCount": "{count, plural, =0{keine Knoten} =1{1 Knoten} other{{count} Knoten}}",
+  "@chainMaxNodes": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@chainDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@chainNodesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsInternalsTitle": "Über die App",
+  "settingsInternalsSubtitle": "Version, Kerne, Geo-Datenbanken und aktuelle Sitzung",
+  "aboutTelegramChat": "Telegram-Chat",
+  "aboutDocs": "Dokumentation",
+  "settingsCoreXraySubtitle": "Standard-Kern. Führt Links, Ketten und fertige Xray-Konfigurationen aus.",
+  "settingsCoreMihomoSubtitle": "Clash-kompatibler Kern. Fertige Xray-Konfigurationen bleiben bei Xray.",
+  "settingsCoreHint": "Gilt ab der nächsten Verbindung – die laufende Sitzung wird nicht neu gestartet.",
+  "settingsProxyAuthTitle": "Proxy-Passwort",
+  "settingsProxyAuthSubtitle": "Jede App auf dem Gerät kann den Proxy nutzen",
+  "settingsProxyAuthUser": "Benutzername",
+  "settingsProxyAuthPass": "Passwort",
+  "settingsTunnelModeSection": "Verbindungsmodus",
+  "settingsTunnelModeVpn": "VPN",
+  "settingsTunnelModeVpnSubtitle": "Gesamter Geräteverkehr durch den Tunnel",
+  "settingsTunnelModeProxy": "Proxy",
+  "settingsTunnelModeProxySubtitle": "Nur lokaler Proxy, kein System-VPN",
+  "settingsCoreSkipClash": "Der aktive Server ist eine fertige Clash-Konfiguration – sie läuft unabhängig von der Kernauswahl nur auf mihomo.",
+  "settingsCoreSkipClashTemplate": "Das Abonnement des aktiven Servers bringt Gruppen für mihomo mit: Seine Server laufen unabhängig von der Kernauswahl auf mihomo, bis „Regeln des Anbieters ignorieren“ an ist.",
+  "settingsCoreSkipCustom": "Der aktive Server ist eine fertige Xray-JSON-Konfiguration und läuft daher unabhängig vom gewählten Kern über libxray. mihomo braucht ein Abonnement mit normalen Links.",
+  "settingsCoreSkipChainXrayOnly": "Der aktive Server ist eine Proxy-Kette mit Knoten, die mihomo nicht verbinden kann – sie läuft unabhängig von der Kernauswahl auf Xray.",
+  "settingsCoreSkipChainMihomoOnly": "Der aktive Server ist eine Proxy-Kette mit einem Knoten, den nur mihomo verbinden kann, etwa einem AmneziaWG-Profil – sie läuft unabhängig von der Kernauswahl auf mihomo.",
+  "settingsCoreSkipAwg": "Der aktive Server ist ein AmneziaWG-Profil – er läuft unabhängig von der Kernauswahl auf mihomo.",
+  "settingsCoreSkipPlatform": "Der mihomo-Kern wird für diese Plattform nicht mitgeliefert – die Verbindung läuft über den Xray-Kern.",
+  "settingsCoreSkipLinkXrayOnly": "Der Link des aktiven Servers nutzt einen Transport, für den mihomo bei diesem Protokoll keine Felder hat – er läuft unabhängig von der Kernauswahl auf Xray.",
+  "settingsCoreSkipLinkMihomoOnly": "Der Link des aktiven Servers nutzt einen Transport, den Xray 26 entfernt hat – er läuft unabhängig von der Kernauswahl auf mihomo.",
+  "settingsInternalsCores": "Kerne",
+  "settingsInternalsGeo": "Geo-Datenbanken",
+  "settingsInternalsSession": "Aktuelle Sitzung",
+  "settingsInternalsExits": "Warum die App beendet wurde",
+  "settingsInternalsExitsHint": "Diese Einträge führt das System selbst. Wenn sich das VPN im Hintergrund abgeschaltet hat, kopiere sie mit der Schaltfläche oben und schicke sie uns.",
+  "settingsInternalsExitSystem": "Vom System oder der Firmware beendet",
+  "settingsInternalsExitMemory": "Dem System ging der Speicher aus",
+  "settingsInternalsExitCrash": "Die App ist abgestürzt",
+  "settingsInternalsExitUser": "Manuell beendet",
+  "settingsInternalsExitUserOrUpdate": "Manuell oder durch ein Update beendet",
+  "settingsInternalsExitUpdate": "App-Update oder geänderte Berechtigungen",
+  "settingsInternalsExitSelf": "Die App hat sich selbst beendet",
+  "settingsInternalsExitVpnOn": "VPN war an",
+  "appLogTitle": "App-Protokoll",
+  "appLogSubtitle": "Was passiert ist und was fehlschlug – nach App-Teilen",
+  "appLogSourceApp": "App",
+  "appLogSourceAppDesc": "Oberfläche, Abonnements, Verbindungsaufbau",
+  "appLogSourceNative": "Nativer Teil",
+  "appLogSourceNativeDesc": "VPN-Dienst, Kachel in den Schnelleinstellungen, Verbindungsfenster",
+  "appLogSourceExitsDesc": "Systemeinträge: wann und warum die App beendet wurde",
+  "appLogProblems": "{count, plural, =0{Keine Probleme} =1{1 Problem} other{{count} Probleme}}",
+  "appLogOnlyProblems": "Nur Probleme",
+  "appLogEmpty": "Noch leer",
+  "appLogCopyAll": "Gesamtes Protokoll kopieren",
+  "appLogShareFile": "Protokoll als Datei senden",
+  "settingsInternalsBuild": "App und Gerät",
+  "settingsInternalsCopyAll": "Bericht kopieren",
+  "settingsInternalsCopied": "Bericht kopiert",
+  "settingsInternalsNoCores": "Für diese Plattform werden keine Kerne mitgeliefert",
+  "settingsInternalsCoreMissing": "nicht gefunden",
+  "settingsInternalsVersionFromEngines": "aus dem Quellcode gebaut",
+  "settingsInternalsRoleCore": "Proxy-Engine und TUN",
+  "settingsInternalsRoleProxy": "Proxy-Engine",
+  "settingsInternalsRoleTun": "TUN-Gerät",
+  "settingsInternalsGeoCodes": "Codes: {count}",
+  "settingsInternalsGeoTrimmed": "Gekürzte Länderdatenbank",
+  "settingsInternalsGeoTrimmedHint": "Nur die Codes, die die Vorlagen der App brauchen; eine Regel mit einem anderen Land wird verworfen.",
+  "settingsInternalsGeoDownload": "Vollständige Datenbank laden",
+  "settingsInternalsGeoDownloadFailed": "Download fehlgeschlagen: {error}",
+  "settingsInternalsStatus": "Status",
+  "settingsInternalsStatusError": "Fehler",
+  "settingsInternalsEngine": "Engine",
+  "settingsInternalsMode": "Modus",
+  "settingsInternalsPorts": "Lokale Ports",
+  "settingsInternalsClashPort": "Clash-API-Port",
+  "settingsInternalsUptime": "Laufzeit",
+  "settingsInternalsCorePids": "Kernprozesse",
+  "settingsInternalsElevated": "Administrator",
+  "settingsInternalsYes": "ja",
+  "settingsInternalsNo": "nein",
+  "settingsInternalsAppVersion": "App-Version",
+  "settingsInternalsPackage": "Paket",
+  "settingsInternalsOs": "System",
+  "settingsInternalsAbi": "Architektur",
+  "settingsInternalsDart": "Dart",
+  "settingsInternalsBuildMode": "Build",
+  "settingsInternalsUnavailable": "—",
+  "appearanceCustomColorTitle": "Eigene Farbe",
+  "appearanceCustomColorSheetTitle": "Eigene Farbe",
+  "appearanceCustomColorHue": "Farbton",
+  "appearanceCustomColorSaturation": "Sättigung",
+  "appearanceCustomColorBrightness": "Helligkeit",
+  "appearanceCustomColorHex": "HEX-Code",
+  "appearanceCustomColorInvalid": "Sechs Hex-Ziffern, zum Beispiel 7B2CBF",
+  "appearanceCustomColorApply": "Übernehmen",
+  "appearanceCustomColorVariant": "Palette",
+  "appearanceCustomColorVariantCalm": "Ruhig",
+  "appearanceCustomColorVariantVibrant": "Kräftig",
+  "appearanceCustomColorVariantExact": "Exakt",
+  "appearanceCustomColorVariantHint": "Sättigung und Helligkeit wirken nur bei „Exakt“ – die anderen beiden wählen sie selbst.",
+  "appearanceUiScaleTitle": "Oberflächengröße",
+  "appearanceUiScaleSubtitle": "Die gesamte Oberfläche, zusätzlich zur Skalierung des Systems.",
+  "appearanceIconShapeTitle": "Symbolform",
+  "appearanceIconShapeCircle": "Kreis",
+  "subscriptionCardThemeTitle": "Hintergrund",
+  "subscriptionCardThemeNone": "Ohne",
+  "subscriptionCardThemeInServers": "In der Serverliste zeigen",
+  "subscriptionCardLookTitle": "Kartendesign",
+  "subscriptionCardVeilTitle": "Bild abdunkeln",
+  "subscriptionCardVeilNone": "Aus",
+  "subscriptionCardVeilLight": "Leicht",
+  "subscriptionCardVeilMedium": "Mittel",
+  "subscriptionCardVeilStrong": "Stark",
+  "subscriptionCardAutoSelect": "Taste „Auto“ anzeigen",
+  "subscriptionCardAutoSelectHint": "Die App wählt und wechselt den Server selbst",
+  "subscriptionCardContentTitle": "Was angezeigt wird",
+  "subscriptionCardPresetFull": "Vollständig",
+  "subscriptionCardPresetCompact": "Kompakt",
+  "subscriptionCardPresetMinimal": "Minimal",
+  "subscriptionCardPresetCustom": "Eigen",
+  "subscriptionCardElementAnnounce": "Ankündigung des Anbieters",
+  "subscriptionCardElementUsage": "Datenvolumen",
+  "subscriptionCardElementMeta": "Ablauf und Aktualisierung",
+  "subscriptionCardElementActions": "Schaltflächen",
+  "subscriptionCardContentHint": "Warnungen werden immer angezeigt: abgelaufenes Abonnement, unsicherer Link, fehlgeschlagene Aktualisierung.",
+  "appearanceIconShapeSquare": "Quadrat",
+  "appearanceIconShapeArch": "Bogen",
+  "appearanceSectionServers": "Serverliste",
+  "appearanceSectionUnderButton": "Unter der Verbinden-Schaltfläche",
+  "appearanceSectionConnectPanel": "Hauptbildschirm",
+  "appearanceConnectPanelLegacy": "Klassisch",
+  "appearanceConnectPanelModern": "Modern",
+  "appearanceBarMainland": "Festland",
+  "appearanceBarIslands": "Inseln",
+  "appearancePartTop": "Oberer Bereich",
+  "appearancePartBottom": "Untere Leiste",
+  "appearanceSectionFeel": "Touch-Feedback",
+  "appearanceIconShapeClover": "Kleeblatt",
+  "appearanceIconShapeCookie": "Keks",
+  "appearanceIconShapeFlower": "Blume",
+  "appearanceIconShapeSlanted": "Schräg",
+  "appearanceIconShapePill": "Pille",
+  "appearanceIconShapeGem": "Kristall",
+  "appearanceIconShapeSunny": "Sonne",
+  "appearanceIconShapePuffy": "Wolke",
+  "appearanceIconShapePebble": "Kiesel",
+  "cardImageRejectAspect": "Das Bild ist zu hoch für eine Karte. Nimm ein breites, etwa 3:2 bis 5:1.",
+  "cardImageRejectSmall": "Bild zu klein: mindestens {width} px breit.",
+  "cardImageRejectLarge": "Bild zu groß: höchstens {width} px breit.",
+  "cardImageRejectUnreadable": "Bild konnte nicht gelesen werden.",
+  "backupTransferTitle": "Auf ein anderes Gerät",
+  "backupTransferOpen": "Auf ein anderes Gerät übertragen",
+  "backupTransferReceive": "Sicherung empfangen",
+  "backupTransferReceiveHint": "Von einem anderen Gerät in diesem Netz",
+  "backupTransferGive": "Sicherung abgeben",
+  "backupTransferGiveHint": "An ein anderes Gerät in diesem Netz",
+  "backupTransferScan": "Code scannen",
+  "backupTransferScanHint": "Vom Bildschirm eines anderen Geräts",
+  "backupTransferHowTo": "Öffne auf dem anderen Gerät „Sichern und wiederherstellen“ und scanne den Code. Beide Geräte müssen im selben WLAN sein.",
+  "backupTransferWaitingReceive": "Warte auf die Sicherung…",
+  "backupTransferWaitingGive": "Warte, bis die Sicherung abgeholt wird…",
+  "backupTransferGiven": "Die Sicherung wurde abgeholt",
+  "backupTransferNoNetwork": "Dieses Gerät ist mit keinem Netz verbunden",
+  "backupTransferSendTitle": "Sicherung senden",
+  "backupTransferSendMessage": "Die Sicherung dieses Geräts geht an {host}. Dort wählst du, was daraus wiederhergestellt wird.",
+  "backupTransferSendAction": "Senden",
+  "backupTransferSent": "Sicherung gesendet",
+  "backupTransferFetchTitle": "Sicherung empfangen",
+  "backupTransferFetching": "Hole die Sicherung von {host}…",
+  "backupTransferRetry": "Noch einmal",
+  "backupTransferNotOurCode": "Das ist kein Sicherungscode von keqdroid",
+  "backupTransferUnreachable": "Das Gerät antwortet nicht. Beide müssen im selben WLAN sein, und auf einem Computer muss keqdroid in der Firewall erlaubt sein",
+  "backupTransferExpired": "Der Code wurde schon benutzt oder geschlossen. Öffne ihn auf dem anderen Gerät neu",
+  "backupTransferRejected": "Die Sicherung konnte nicht übertragen werden: {error}",
+  "backupFromReleaseBuild": "Diese Sicherung stammt von einer keqdroid-Veröffentlichung, und diesem Build fehlt ihr Schlüssel"
+}

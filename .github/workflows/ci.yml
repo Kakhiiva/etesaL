@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # the same as release.yml and the local SDK
+  FLUTTER_VERSION: '3.44.4'
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  # JVM tests of the Android native part (android/app/src/test), no device needed
+  android-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # the JDK the Robolectric flags in android/app/build.gradle.kts were checked on
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      # gradlew and local.properties are not in git, Flutter writes them
+      - run: flutter build apk --debug --config-only
+      - run: ./gradlew :app:testDebugUnitTest
+        working-directory: android
+      - run: ./gradlew :app:lintDebug
+        working-directory: android
+
+  macos-build:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - name: Test macOS TUN daemon
+        working-directory: tool/macos_tun_daemon
+        run: go test -race ./...
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # A fork PR has no release secrets; the script then uses the public dev key.
+      - run: bash tool/package_macos.sh all

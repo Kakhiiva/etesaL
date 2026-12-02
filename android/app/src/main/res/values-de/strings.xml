@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_connect_short">Verbinden</string>
+    <string name="shortcut_connect_long">VPN verbinden</string>
+    <string name="shortcut_disconnect_short">Trennen</string>
+    <string name="shortcut_disconnect_long">VPN trennen</string>
+    <string name="tile_connecting">Verbinden…</string>
+    <string name="tile_error_start">Das VPN konnte nicht über die Schnelleinstellungen gestartet werden. Öffne keqdroid.</string>
+    <string name="tile_error_open_app">keqdroid konnte nicht geöffnet werden. Starte die App manuell.</string>
+    <string name="tile_error_blocked">Das System hat den VPN-Start über die Schnelleinstellungen blockiert. Tippe noch einmal auf die Kachel.</string>
+    <string name="widget_description">Mit einem Tippen verbinden</string>
+    <string name="widget_status_off">Getrennt</string>
+    <string name="widget_status_connecting">Verbinden…</string>
+    <string name="widget_status_error">Fehler</string>
+    <string name="widget_clock_format">Verbunden · %s</string>
+    <string name="notif_action_connect">Verbinden</string>
+    <string name="notif_action_disconnect">Trennen</string>
+    <string name="notif_status_connecting">Verbinden…</string>
+    <string name="notif_status_connected">Verbunden</string>
+    <string name="notif_status_disconnected">Getrennt</string>
+    <string name="notif_status_error">Fehler</string>
+    <string name="notif_status_timeout">Zeitüberschreitung beim Verbinden</string>
+    <string name="notif_status_proxy">Proxy · %1$s</string>
+    <string name="notif_channel_name">VPN-Steuerung</string>
+    <string name="notif_channel_description">Status und Steuerung der VPN-Verbindung</string>
+</resources>

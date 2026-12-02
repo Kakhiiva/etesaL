@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_connect_short">اتصال</string>
+    <string name="shortcut_connect_long">اتصال به VPN</string>
+    <string name="shortcut_disconnect_short">قطع اتصال</string>
+    <string name="shortcut_disconnect_long">قطع اتصال VPN</string>
+    <string name="tile_connecting">در حال اتصال…</string>
+    <string name="tile_error_start">روشن کردن VPN از تنظیمات سریع ممکن نشد. keqdroid را باز کنید.</string>
+    <string name="tile_error_open_app">باز کردن keqdroid ممکن نشد. برنامه را دستی اجرا کنید.</string>
+    <string name="tile_error_blocked">سیستم اجازهٔ روشن کردن VPN از تنظیمات سریع را نداد. دوباره روی کاشی ضربه بزنید.</string>
+    <string name="widget_description">اتصال با یک لمس</string>
+    <string name="widget_status_off">قطع شده</string>
+    <string name="widget_status_connecting">در حال اتصال…</string>
+    <string name="widget_status_error">خطا</string>
+    <string name="widget_clock_format">متصل · %s</string>
+    <string name="notif_action_connect">اتصال</string>
+    <string name="notif_action_disconnect">قطع اتصال</string>
+    <string name="notif_status_connecting">در حال اتصال…</string>
+    <string name="notif_status_connected">متصل</string>
+    <string name="notif_status_disconnected">قطع شده</string>
+    <string name="notif_status_error">خطا</string>
+    <string name="notif_status_timeout">زمان اتصال به پایان رسید</string>
+    <string name="notif_status_proxy">پروکسی · %1$s</string>
+    <string name="notif_channel_name">کنترل VPN</string>
+    <string name="notif_channel_description">وضعیت و کنترل اتصال VPN</string>
+</resources>
